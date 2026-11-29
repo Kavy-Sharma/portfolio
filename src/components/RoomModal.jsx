@@ -429,6 +429,7 @@ export default function RoomModal({
                   className={`hot ${selectedHotspot === 'hatch' ? 'sel' : ''}`}
                   tabIndex="0"
                   role="button"
+                  data-room="hatch"
                   aria-label="Ceiling hatch"
                   onClick={() => handleHotspotSelect('hatch')}
                   onKeyDown={(e) => {

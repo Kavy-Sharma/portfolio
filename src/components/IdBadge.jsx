@@ -36,7 +36,9 @@ export default function IdBadge() {
           aria-label="Flip the ID card"
           onClick={() => setFlipped(!flipped)}
           onPointerMove={handlePointerMove}
+          onMouseMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
+          onMouseLeave={handlePointerLeave}
         >
           <span>
             {/* Front Face */}

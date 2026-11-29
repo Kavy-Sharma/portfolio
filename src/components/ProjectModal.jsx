@@ -498,6 +498,7 @@ export default function ProjectModal({
                   <button
                     type="button"
                     className="btn"
+                    data-flag="aegis"
                     onClick={() => onTriggerFlag && onTriggerFlag('aegis')}
                   >
                     ⚑ You read the weak part

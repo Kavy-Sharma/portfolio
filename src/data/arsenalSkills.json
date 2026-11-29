@@ -1,0 +1,105 @@
+{
+  "quadrants": [
+    {
+      "name": "Security testing",
+      "skills": [
+        "Web VAPT",
+        "Network VAPT",
+        "OWASP Top 10",
+        "SQL injection",
+        "XSS",
+        "CSRF",
+        "SSRF",
+        "Access control / IDOR",
+        "SSTI",
+        "Command injection",
+        "Path traversal",
+        "File upload"
+      ]
+    },
+    {
+      "name": "AI & defence",
+      "skills": [
+        "Prompt-injection defence",
+        "RBAC",
+        "Intrusion detection",
+        "WAF deployment",
+        "MITRE ATT&CK",
+        "Phishing & email (SPF/DMARC)",
+        "OSINT"
+      ]
+    },
+    {
+      "name": "Tools",
+      "skills": [
+        "Burp Suite",
+        "Nmap",
+        "Nessus",
+        "Metasploit",
+        "Wireshark",
+        "SafeLine",
+        "Docker",
+        "VirtualBox",
+        "Git / GitHub"
+      ]
+    },
+    {
+      "name": "Code & platforms",
+      "skills": [
+        "Python",
+        "Flask",
+        "MySQL",
+        "Streamlit",
+        "MATLAB",
+        "Linux",
+        "Ollama",
+        "MQTT",
+        "ESP32"
+      ]
+    }
+  ],
+  "used": {
+    "Web VAPT": "td",
+    "Network VAPT": "td",
+    "OWASP Top 10": "ps",
+    "SQL injection": "td",
+    "XSS": "td",
+    "Access control / IDOR": "td",
+    "SSRF": "phish",
+    "CSRF": "phish",
+    "Prompt-injection defence": "aegis",
+    "RBAC": "aegis",
+    "Intrusion detection": "sent",
+    "MITRE ATT&CK": "sent",
+    "WAF deployment": "safe",
+    "Phishing & email (SPF/DMARC)": "phish",
+    "OSINT": "phish",
+    "Burp Suite": "td",
+    "Nmap": "td",
+    "Nessus": "td",
+    "SafeLine": "safe",
+    "Docker": "safe",
+    "VirtualBox": "safe",
+    "Python": "aegis",
+    "Flask": "phish",
+    "MySQL": "phish",
+    "Streamlit": "sent",
+    "MATLAB": "drdo",
+    "Ollama": "aegis",
+    "MQTT": "aegis",
+    "ESP32": "aegis"
+  },
+  "projectTitles": {
+    "td": "TechDefence",
+    "ps": "PortSwigger",
+    "thm": "TryHackMe",
+    "aegis": "AegisAgent",
+    "phish": "PhishSim AI",
+    "sent": "SentinelFlow",
+    "safe": "SafeLine lab",
+    "drdo": "DRDO",
+    "ctf": "CTF and AI cert",
+    "notes": "Vulnerability Table",
+    "writeups": "Machine write-ups"
+  }
+}
