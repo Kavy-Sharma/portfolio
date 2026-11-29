@@ -101,6 +101,8 @@ async function makeResumePdf() {
 
   try {
     const page = await browser.newPage();
+    page.on('console', msg => console.log('PAGE LOG:', msg.text()));
+    page.on('pageerror', err => console.log('PAGE ERROR:', err.message));
     console.log(`Navigating to ${targetUrl}...`);
     await page.goto(targetUrl, { waitUntil: 'networkidle' });
     await page.waitForSelector('#resume-document', { timeout: 6000 });
