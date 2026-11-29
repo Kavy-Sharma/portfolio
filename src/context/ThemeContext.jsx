@@ -7,41 +7,30 @@ export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const queryTheme = params.get('theme') || params.get('mode');
-        if (queryTheme === 'attack' || queryTheme === 'defend') return queryTheme;
-        const saved = localStorage.getItem('portfolio-theme') || localStorage.getItem('mode');
-        if (saved === 'attack' || saved === 'defend') return saved;
-      } catch (e) {
-        // Fallback gracefully if localStorage is restricted
-      }
+        const saved = localStorage.getItem('mode') || localStorage.getItem('portfolio-theme');
+        if (saved === 'dark' || saved === 'attack') return 'dark';
+        if (saved === 'light' || saved === 'defend') return 'light';
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+      } catch (e) {}
     }
-    return 'defend';
+    return 'light';
   });
 
+  const isDark = theme === 'dark' || theme === 'attack';
+
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.setAttribute('data-mode', theme);
+    const val = isDark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', val);
+    document.documentElement.setAttribute('data-mode', val);
     try {
-      localStorage.setItem('portfolio-theme', theme);
-      localStorage.setItem('mode', theme);
-    } catch (e) {
-      // Ignore localStorage write failures (e.g. private mode)
-    }
-  }, [theme]);
+      localStorage.setItem('mode', val);
+      localStorage.setItem('portfolio-theme', val);
+    } catch (e) {}
+  }, [theme, isDark]);
 
-  // Track cursor position for subtle radial light behind elements
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-      document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-    };
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const setMode = (nextTheme, event) => {
-    if (nextTheme === theme) return;
+  const setMode = (nextMode, event) => {
+    const targetVal = (nextMode === 'dark' || nextMode === 'attack') ? 'dark' : 'light';
+    if (targetVal === theme) return;
 
     let x = window.innerWidth - 60;
     let y = 30;
@@ -56,14 +45,13 @@ export function ThemeProvider({ children }) {
 
     document.documentElement.style.setProperty('--x', `${x}px`);
     document.documentElement.style.setProperty('--y', `${y}px`);
-    document.documentElement.classList.remove('vt-back');
 
     const apply = () => {
       flushSync(() => {
-        setTheme(nextTheme);
+        setTheme(targetVal);
       });
-      document.documentElement.setAttribute('data-theme', nextTheme);
-      document.documentElement.setAttribute('data-mode', nextTheme);
+      document.documentElement.setAttribute('data-theme', targetVal);
+      document.documentElement.setAttribute('data-mode', targetVal);
     };
 
     if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -74,13 +62,11 @@ export function ThemeProvider({ children }) {
   };
 
   const toggleTheme = (event) => {
-    setMode(theme === 'defend' ? 'attack' : 'defend', event);
+    setMode(isDark ? 'light' : 'dark', event);
   };
 
-  const isAttack = theme === 'attack';
-
   return (
-    <ThemeContext.Provider value={{ theme, isAttack, toggleTheme, setMode }}>
+    <ThemeContext.Provider value={{ theme, isDark, isAttack: isDark, toggleTheme, setMode }}>
       {children}
     </ThemeContext.Provider>
   );

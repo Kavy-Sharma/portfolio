@@ -1,239 +1,267 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useScroll } from '../context/ScrollContext';
 
-export default function LockIntro({ onUnlocked }) {
-  const [hidden, setHidden] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const seen = sessionStorage.getItem('seen') === '1';
-      const skipHash = window.location.hash === '#skip';
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (seen || skipHash || reducedMotion) {
-        document.body.classList.add('in');
-        try {
-          sessionStorage.setItem('seen', '1');
-        } catch (e) {}
-        return true;
-      }
-    }
-    return false;
-  });
+export default function LockIntro({ isActive, onFinish }) {
+  const [prog, setProg] = useState(0);
+  const [opened, setOpened] = useState(false);
+  const [hidden, setHidden] = useState(!isActive);
 
-  const [isHolding, setIsHolding] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const holdingRef = useRef(false);
+  const runningRef = useRef(false);
+  const doneRef = useRef(false);
+  const lastTimeRef = useRef(0);
+  const pRef = useRef(0);
   const introRef = useRef(null);
-  const pinRefs = useRef([]);
-  const stateRef = useRef({
-    prog: 0,
-    holding: false,
-    fin: false,
-    last: 0,
-    raf: 0
-  });
+  const { stop, start } = useScroll();
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const drawPins = (prog) => {
-    pinRefs.current.forEach((pin, i) => {
-      if (!pin) return;
-      const f = clamp((prog - i * 0.15) / 0.15, 0, 1);
-      pin.setAttribute('transform', `translate(0 ${-f * 26})`);
-      if (f >= 1) {
-        pin.classList.add('set');
-      } else {
-        pin.classList.remove('set');
+  useEffect(() => {
+    if (isActive) {
+      setHidden(false);
+      setOpened(false);
+      pRef.current = 0;
+      setProg(0);
+      doneRef.current = false;
+      holdingRef.current = false;
+      document.body.classList.add('pre');
+      document.body.style.overflow = 'hidden';
+      stop();
+      if (introRef.current) {
+        introRef.current.style.maskImage = '';
+        introRef.current.style.webkitMaskImage = '';
       }
-    });
-  };
-
-  const finish = (skip) => {
-    if (stateRef.current.fin) return;
-    stateRef.current.fin = true;
-    document.body.style.overflow = '';
-    document.body.classList.add('in');
-    try {
-      sessionStorage.setItem('seen', '1');
-    } catch (e) {}
-
-    const el = introRef.current;
-    if (skip || !el) {
+    } else {
       setHidden(true);
-      if (onUnlocked) onUnlocked();
-      return;
+      document.body.classList.remove('pre');
+      document.body.style.overflow = '';
+      start();
     }
+  }, [isActive]);
 
-    stateRef.current.prog = 1;
-    drawPins(1);
-    setIsOpen(true);
-
-    setTimeout(() => {
-      const t0 = performance.now();
-      const duration = 1000;
-      const maxRadius = Math.hypot(window.innerWidth, window.innerHeight) / 1.5;
-
-      function step(now) {
-        const k = clamp((now - t0) / duration, 0, 1);
-        const ease = 1 - Math.pow(1 - k, 3);
-        const r = ease * maxRadius;
-        const mask = `radial-gradient(circle at 50% 46%, transparent ${r}px, #000 ${r + 2}px)`;
-        if (el) {
-          el.style.webkitMaskImage = mask;
-          el.style.maskImage = mask;
-        }
-
-        if (k < 1) {
-          requestAnimationFrame(step);
-        } else {
-          setHidden(true);
-          if (onUnlocked) onUnlocked();
-        }
-      }
-
-      requestAnimationFrame(step);
-    }, 700);
+  const release = () => {
+    holdingRef.current = false;
   };
 
   useEffect(() => {
-    if (hidden) return;
+    if (!isActive) return;
+    const handlePointerUp = () => release();
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [isActive]);
 
-    document.body.style.overflow = 'hidden';
+  const endIntro = async (skip = false) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    holdingRef.current = false;
 
-    function tick(t) {
-      if (stateRef.current.fin) return;
-      const dt = Math.min(0.05, (t - stateRef.current.last) / 1000 || 0);
-      stateRef.current.last = t;
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (stateRef.current.holding) {
-        stateRef.current.prog = Math.min(1, stateRef.current.prog + dt / 2.3);
-      } else {
-        const ledge = Math.floor(Math.min(stateRef.current.prog, 0.75) / 0.15) * 0.15;
-        stateRef.current.prog = Math.max(ledge, stateRef.current.prog - dt / 1.6);
-      }
-
-      drawPins(stateRef.current.prog);
-
-      if (stateRef.current.prog >= 1) {
-        finish(false);
-        return;
-      }
-
-      stateRef.current.raf = requestAnimationFrame(tick);
+    if (!skip) {
+      pRef.current = 1;
+      setProg(1);
+      setOpened(true);
+      await new Promise((r) => setTimeout(r, calm ? 0 : 750));
     }
 
-    stateRef.current.raf = requestAnimationFrame((t) => {
-      stateRef.current.last = t;
-      requestAnimationFrame(tick);
-    });
+    try {
+      localStorage.setItem('seen', '1');
+    } catch (e) {}
 
-    const handleKeyDown = (e) => {
-      if ((e.key === ' ' || e.key === 'Enter') && !stateRef.current.fin) {
-        e.preventDefault();
-        startHold();
+    document.body.style.overflow = '';
+    document.body.classList.remove('pre');
+    start();
+
+    const el = introRef.current;
+    if (skip || calm || !el) {
+      setHidden(true);
+      if (onFinish) onFinish();
+      return;
+    }
+
+    const t0 = performance.now();
+    const mr = Math.hypot(window.innerWidth, window.innerHeight) / 1.6;
+
+    const st = (t) => {
+      const k = Math.max(0, Math.min(1, (t - t0) / 1100));
+      const rr = (1 - Math.pow(1 - k, 3)) * mr;
+      const m = `radial-gradient(circle at 50% 46%, transparent ${rr}px, #000 ${rr + 2}px)`;
+      if (el) {
+        el.style.maskImage = m;
+        el.style.webkitMaskImage = m;
+      }
+      if (k < 1) {
+        requestAnimationFrame(st);
+      } else {
+        setHidden(true);
+        if (onFinish) onFinish();
       }
     };
-
-    const handleKeyUp = (e) => {
-      if (e.key === ' ' || e.key === 'Enter') {
-        endHold();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-    window.addEventListener('pointerup', endHold);
-    window.addEventListener('pointercancel', endHold);
-
-    return () => {
-      cancelAnimationFrame(stateRef.current.raf);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-      window.removeEventListener('pointerup', endHold);
-      window.removeEventListener('pointercancel', endHold);
-      document.body.style.overflow = '';
-    };
-  }, [hidden]);
-
-  const startHold = () => {
-    stateRef.current.holding = true;
-    setIsHolding(true);
+    requestAnimationFrame(st);
   };
 
-  const endHold = () => {
-    stateRef.current.holding = false;
-    setIsHolding(false);
+  const tick = (t) => {
+    if (doneRef.current) {
+      runningRef.current = false;
+      return;
+    }
+    const dt = Math.max(0, Math.min(0.05, (t - lastTimeRef.current) / 1000));
+    lastTimeRef.current = t;
+
+    const l = Math.floor(Math.min(pRef.current, 0.75) / 0.15) * 0.15;
+
+    if (holdingRef.current) {
+      pRef.current = Math.min(1, pRef.current + dt / 2.3);
+    } else {
+      // Pins slip back to the last set pin on release
+      pRef.current = Math.max(l, pRef.current - dt / 1.6);
+    }
+
+    setProg(pRef.current);
+
+    if (pRef.current >= 1) {
+      runningRef.current = false;
+      endIntro(false);
+      return;
+    }
+
+    // Keep animating if holding, or if slipping back towards the last set pin
+    if (holdingRef.current || pRef.current > l) {
+      requestAnimationFrame(tick);
+    } else {
+      runningRef.current = false;
+    }
+  };
+
+  const hold = () => {
+    holdingRef.current = true;
+    if (!runningRef.current && !doneRef.current) {
+      runningRef.current = true;
+      lastTimeRef.current = performance.now();
+      requestAnimationFrame(tick);
+    }
   };
 
   if (hidden) return null;
 
   return (
-    <section id="intro" ref={introRef} aria-label="Interactive Intro Lock">
-      <div id="introBox" className={isOpen ? 'open' : ''}>
-        <svg viewBox="0 0 400 400" role="img" aria-label="A padlock whose pins rise as you hold the button">
+    <div id="intro" className="layer" ref={introRef} data-lenis-prevent>
+      <div id="introBox" className={opened ? 'opened-lock' : ''}>
+        <svg
+          viewBox="0 0 400 400"
+          role="img"
+          aria-label="A padlock whose pins rise as you hold the button"
+        >
           <defs>
-            <linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="var(--sa)" />
-              <stop offset="55%" stopColor="var(--sb)" />
-              <stop offset="100%" stopColor="var(--sc)" />
+            <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="var(--sa)" />
+              <stop offset="0.55" stopColor="var(--sb)" />
+              <stop offset="1" stopColor="var(--sc)" />
             </linearGradient>
           </defs>
 
           {/* Shackle */}
           <path
             className="shackle"
-            d="M 120 190 V 120 a 80 80 0 0 1 160 0 V 190"
+            d="M120 190V120a80 80 0 0 1 160 0V190"
             fill="none"
             stroke="url(#steel)"
             strokeWidth="26"
             strokeLinecap="round"
           />
 
-          {/* Lock Body */}
-          <rect x="70" y="180" width="260" height="190" rx="34" fill="url(#steel)" stroke="var(--sc)" strokeWidth="2" />
-
-          {/* Tumbler Chamber */}
-          <rect x="105" y="204" width="190" height="84" rx="12" fill="var(--surf)" stroke="var(--sc)" />
-          <line x1="112" x2="288" y1="232" y2="232" stroke="var(--mu)" strokeDasharray="4 5" opacity="0.7" />
+          {/* Body */}
+          <rect
+            x="70"
+            y="180"
+            width="260"
+            height="190"
+            rx="34"
+            fill="url(#steel)"
+            stroke="var(--sc)"
+            strokeWidth="2"
+          />
+          <rect
+            x="105"
+            y="204"
+            width="190"
+            height="84"
+            rx="12"
+            fill="var(--surf)"
+            stroke="var(--sc)"
+          />
+          <line
+            x1="112"
+            x2="288"
+            y1="232"
+            y2="232"
+            stroke="var(--mu)"
+            strokeDasharray="4 5"
+            opacity="0.7"
+          />
 
           {/* 5 Pins */}
           <g id="pins">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <rect
-                key={i}
-                ref={(el) => (pinRefs.current[i] = el)}
-                x={123 + i * 35}
-                y={242}
-                width={22}
-                height={40}
-                rx={5}
-                className="pn"
-                fill="var(--sb)"
-              />
-            ))}
+            {[0, 1, 2, 3, 4].map((i) => {
+              const f = Math.max(0, Math.min(1, (prog - i * 0.15) / 0.15));
+              const isSet = f >= 1;
+              return (
+                <rect
+                  key={i}
+                  x={123 + i * 35}
+                  y={242}
+                  width={22}
+                  height={40}
+                  rx={5}
+                  className={`pn ${isSet ? 'set' : ''}`}
+                  fill={isSet ? 'var(--ac)' : 'var(--sb)'}
+                  transform={`translate(0, ${-f * 26})`}
+                  style={{ transition: 'fill 0.2s' }}
+                />
+              );
+            })}
           </g>
 
           {/* Keyhole */}
           <circle cx="200" cy="326" r="13" fill="var(--ink)" />
-          <path d="M 193 332 h 14 l 4 22 h -22 z" fill="var(--ink)" />
+          <path d="M193 332h14l4 22h-22z" fill="var(--ink)" />
         </svg>
-
-        <h2>Find the way in.</h2>
-        <p>Hold the button to pick the lock.</p>
-
-        <button
-          id="hold"
-          type="button"
-          className={isHolding ? 'down' : ''}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            startHold();
-          }}
-          aria-label="Hold to pick the lock. You can also hold the space bar."
-        >
-          Hold to pick
-        </button>
-
-        <button id="skip" type="button" onClick={() => finish(true)}>
-          Skip intro
-        </button>
       </div>
-    </section>
+
+      <h2>Find the way in.</h2>
+      <p style={{ color: 'var(--mu)' }}>Hold the button to pick the lock.</p>
+
+      <button
+        type="button"
+        className="btn p"
+        id="pick"
+        onPointerDown={(e) => {
+          e.preventDefault();
+          hold();
+        }}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onKeyDown={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            hold();
+          }
+        }}
+        onKeyUp={release}
+      >
+        Hold to pick
+      </button>
+
+      <button
+        type="button"
+        className="flag"
+        id="skip"
+        onClick={() => endIntro(true)}
+      >
+        Skip intro
+      </button>
+    </div>
   );
 }

@@ -1,94 +1,82 @@
 import React from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
-import { navigateWithReveal } from '../utils/transitionNavigate';
 
-export default function Header({ onOpenResume }) {
-  const { theme, isAttack, setMode } = useTheme();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const handleNavClick = (targetId) => (e) => {
-    e.preventDefault();
-    if (targetId === 'resume') {
-      if (onOpenResume) {
-        onOpenResume(e);
-        return;
-      }
-      navigateWithReveal(navigate, '/resume', e);
+export default function Header({
+  isDark,
+  onToggleTheme,
+  onOpenRoom,
+  onScrollTo
+}) {
+  const handleNav = (targetId) => () => {
+    if (onScrollTo) {
+      onScrollTo(targetId);
       return;
     }
-
-    if (targetId === 'table') {
-      if (location.pathname === '/') {
-        const el = document.getElementById('table');
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-      }
-      navigateWithReveal(navigate, '/notes', e);
-      return;
-    }
-
-    if (location.pathname !== '/') {
-      navigateWithReveal(navigate, `/#${targetId}`, e);
-      return;
-    }
-
     const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
-  const handleLogoClick = (e) => {
-    if (location.pathname !== '/') {
-      e.preventDefault();
-      navigateWithReveal(navigate, '/', e);
-    }
-  };
-
   return (
-    <header className="prototype-header">
-      <Link to="/" className="logo" onClick={handleLogoClick}>
-        Kavy<span style={{ color: 'var(--ac)' }}>.</span>
-      </Link>
+    <header>
+      <span className="logo">
+        Kavy<i>.</i>
+      </span>
 
-      <nav className="nav-links" aria-label="Main Navigation">
-        <a href="#building" onClick={handleNavClick('building')}>
-          Work
-        </a>
-        <a href="#table" onClick={handleNavClick('table')}>
-          Vulnerability Table
-        </a>
-        <a href="#ground" onClick={handleNavClick('ground')}>
-          Contact
-        </a>
-        <a href="/resume" id="rl" onClick={handleNavClick('resume')}>
-          Resume
-        </a>
+      <div className="row">
+        <button
+          type="button"
+          className="btn"
+          data-go="journey"
+          onClick={handleNav('journey')}
+        >
+          Journey
+        </button>
+        <button
+          type="button"
+          className="btn"
+          data-go="skills"
+          onClick={handleNav('skills')}
+        >
+          Arsenal
+        </button>
+        <button
+          type="button"
+          className="btn"
+          data-go="about"
+          onClick={handleNav('about')}
+        >
+          Who I am
+        </button>
+        <button
+          type="button"
+          className="btn"
+          data-go="room"
+          onClick={onOpenRoom}
+        >
+          Come in
+        </button>
 
         {/* Day / Night Toggle Pill */}
         <div className="tog" role="group" aria-label="Display Mode">
           <button
             type="button"
-            data-m="defend"
-            aria-pressed={!isAttack}
-            onClick={(e) => setMode('defend', e)}
+            data-mode="light"
+            aria-pressed={!isDark}
+            onClick={(e) => onToggleTheme && onToggleTheme('light', e)}
           >
             Defend &middot; day
           </button>
           <button
             type="button"
-            data-m="attack"
-            aria-pressed={isAttack}
-            onClick={(e) => setMode('attack', e)}
+            data-mode="dark"
+            aria-pressed={isDark}
+            onClick={(e) => onToggleTheme && onToggleTheme('dark', e)}
           >
             Attack &middot; night
           </button>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }
