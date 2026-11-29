@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DrdoSimulation from './DrdoSimulation';
+import { navigateWithReveal } from '../utils/transitionNavigate';
 
 export const ORDER = [
   'phish',
@@ -36,6 +38,7 @@ export default function ProjectModal({
   onToggleTheme,
   onTriggerFlag
 }) {
+  const navigate = useNavigate();
   const [boardState, setBoardState] = useState('ok'); // 'ok' or 'block'
   const [gateStates, setGateStates] = useState(Array(9).fill('')); // '', 'ok', 'wait', 'no'
   const [verdictText, setVerdictText] = useState('A simplified replay in your browser, not the real engine.');
@@ -613,7 +616,15 @@ export default function ProjectModal({
                   </p>
                 </div>
                 <div style={{ minWidth: 0 }}>
-                  <a className="btn p" href="/notes">
+                  <a
+                    className="btn p"
+                    href="/notes"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onClose && onClose(e);
+                      navigateWithReveal(navigate, '/notes', e);
+                    }}
+                  >
                     Open the full table &rarr;
                   </a>
                 </div>

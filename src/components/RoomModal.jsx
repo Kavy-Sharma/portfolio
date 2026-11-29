@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { navigateWithReveal } from '../utils/transitionNavigate';
 
 const MAIL = 'kavysharma196@gmail.com';
 
@@ -10,10 +12,12 @@ export default function RoomModal({
   flagsCount = 0,
   onToast
 }) {
+  const navigate = useNavigate();
   const [selectedHotspot, setSelectedHotspot] = useState(null);
   const [noteName, setNoteName] = useState('');
   const [noteFrom, setNoteFrom] = useState('');
   const [noteMsg, setNoteMsg] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const rscrollRef = useRef(null);
   const infoRef = useRef(null);
 
@@ -117,6 +121,36 @@ export default function RoomModal({
         await navigator.clipboard.writeText(text);
         copied = true;
       } catch (e) {}
+    }
+
+    // Try sending directly via Web3Forms API using the key from env
+    const formKey = import.meta.env.VITE_FORM_KEY || import.meta.env.FORM_KEY || '885a2c8a-0b6e-4e9d-92b4-b1dd793e3035';
+    if (formKey && noteMsg.trim()) {
+      setIsSending(true);
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: formKey,
+            name: noteName || 'Anonymous Visitor',
+            from_entity: noteFrom || 'Portfolio Visitor',
+            message: noteMsg,
+            email: 'kavysharma196@gmail.com',
+            subject: `Portfolio Room Note from ${noteName || 'Visitor'}`
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (onToast) onToast('Note sent to Kavy and copied to clipboard.');
+          setNoteMsg('');
+          setIsSending(false);
+          return;
+        }
+      } catch (err) {
+        // Fall through to clipboard toast on network error
+      }
+      setIsSending(false);
     }
 
     if (copied) {
@@ -804,8 +838,9 @@ export default function RoomModal({
                     type="button"
                     className="btn p"
                     onClick={handleSealAndCopyNote}
+                    disabled={isSending}
                   >
-                    Seal and copy the note
+                    {isSending ? 'Sending note...' : 'Seal and send note'}
                   </button>
                   <a
                     className="btn"
@@ -818,7 +853,7 @@ export default function RoomModal({
                     Open in mail
                   </a>
                 </div>
-                <p className="mono">Copies your note. Paste it into an email.</p>
+                <p className="mono">Sends note directly to Kavy and copies to clipboard.</p>
               </div>
             </>
           )}
@@ -856,9 +891,12 @@ export default function RoomModal({
               <a
                 className="btn p"
                 style={{ display: 'inline-block', marginTop: '10px' }}
-                target="_blank"
-                rel="noopener noreferrer"
                 href="/resume"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onClose();
+                  navigateWithReveal(navigate, '/resume', e);
+                }}
               >
                 Take a copy
               </a>

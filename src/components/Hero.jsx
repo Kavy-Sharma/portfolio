@@ -1,6 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { navigateWithReveal } from '../utils/transitionNavigate';
 
 export default function Hero({ onOpenRoom, children }) {
+  const navigate = useNavigate();
+
+  const handleOpenResume = (e) => {
+    e.preventDefault();
+    navigateWithReveal(navigate, '/resume', e);
+  };
   return (
     <div className="hero">
       <div>
@@ -41,8 +49,7 @@ export default function Hero({ onOpenRoom, children }) {
           <a
             className="btn"
             href="/resume"
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={handleOpenResume}
           >
             Resume
           </a>

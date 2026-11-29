@@ -65,6 +65,23 @@ export function ThemeProvider({ children }) {
     setMode(isDark ? 'light' : 'dark', event);
   };
 
+  // Global 't' key shortcut to toggle theme anywhere on the site
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (
+        e.target &&
+        (e.target.matches('input, textarea, select') || e.target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === 't' || e.key === 'T') {
+        setMode(isDark ? 'light' : 'dark');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDark, theme]);
+
   return (
     <ThemeContext.Provider value={{ theme, isDark, isAttack: isDark, toggleTheme, setMode }}>
       {children}

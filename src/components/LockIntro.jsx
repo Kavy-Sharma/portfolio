@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useScroll } from '../context/ScrollContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function LockIntro({ isActive, onFinish }) {
+  const { isDark, setMode } = useTheme();
   const [prog, setProg] = useState(0);
   const [opened, setOpened] = useState(false);
   const [hidden, setHidden] = useState(!isActive);
@@ -148,6 +150,27 @@ export default function LockIntro({ isActive, onFinish }) {
 
   return (
     <div id="intro" className="layer" ref={introRef} data-lenis-prevent>
+      <div className="intro-theme-bar">
+        <div className="tog">
+          <button
+            type="button"
+            data-mode="light"
+            aria-pressed={!isDark}
+            onClick={(e) => setMode('light', e)}
+          >
+            Defend &middot; day
+          </button>
+          <button
+            type="button"
+            data-mode="dark"
+            aria-pressed={isDark}
+            onClick={(e) => setMode('dark', e)}
+          >
+            Attack &middot; night
+          </button>
+        </div>
+      </div>
+
       <div id="introBox" className={opened ? 'opened-lock' : ''}>
         <svg
           viewBox="0 0 400 400"

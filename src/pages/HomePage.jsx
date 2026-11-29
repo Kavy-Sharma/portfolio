@@ -146,15 +146,26 @@ export default function HomePage() {
     } catch (e) {}
 
     stop();
-    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
     if (clickEvent && clickEvent.clientX) {
-      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
-      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
-    } else {
-      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
-      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
+      x = clickEvent.clientX;
+      y = clickEvent.clientY;
+    } else if (clickEvent && clickEvent.currentTarget && typeof clickEvent.currentTarget.getBoundingClientRect === 'function') {
+      const rect = clickEvent.currentTarget.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top + rect.height / 2;
     }
 
+    try {
+      sessionStorage.setItem('lastOpenOrigin', JSON.stringify({ x, y }));
+    } catch (e) {}
+
+    document.documentElement.style.setProperty('--x', `${x}px`);
+    document.documentElement.style.setProperty('--y', `${y}px`);
+    document.documentElement.classList.remove('vt-back');
+
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!calm && document.startViewTransition) {
       document.startViewTransition(() => {
         navigate(`/project/${id}`);
@@ -164,22 +175,35 @@ export default function HomePage() {
     }
   };
 
-  // Close Any Open Layer and Return to Exact Earlier Scroll Position
+  // Close Any Open Layer and Return to Exact Earlier Scroll Position (Reverse View Transition)
   const handleCloseModal = (clickEvent) => {
-    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (clickEvent && clickEvent.clientX) {
-      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
-      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
-    } else {
-      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
-      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
-    }
+    let x = window.innerWidth / 2;
+    let y = window.innerHeight / 2;
+    try {
+      const saved = sessionStorage.getItem('lastOpenOrigin');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+          x = parsed.x;
+          y = parsed.y;
+        }
+      }
+    } catch (e) {}
 
+    document.documentElement.style.setProperty('--x', `${x}px`);
+    document.documentElement.style.setProperty('--y', `${y}px`);
+    document.documentElement.classList.add('vt-back');
+
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!calm && document.startViewTransition) {
-      document.startViewTransition(() => {
+      const vt = document.startViewTransition(() => {
         navigate('/');
       });
+      vt.finished.finally(() => {
+        document.documentElement.classList.remove('vt-back');
+      });
     } else {
+      document.documentElement.classList.remove('vt-back');
       navigate('/');
     }
   };
@@ -287,13 +311,10 @@ export default function HomePage() {
     try {
       localStorage.removeItem('seen');
       localStorage.removeItem('flags');
-      localStorage.removeItem('mode');
-      localStorage.removeItem('portfolio-theme');
       sessionStorage.removeItem('home_scroll_y');
     } catch (e) {}
 
     setFlags([]);
-    setMode('light');
     setShowLockIntro(true);
     savedYRef.current = 0;
     scrollTo(0, { immediate: true });

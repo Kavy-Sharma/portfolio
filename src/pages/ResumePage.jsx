@@ -1,11 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
 import resumeData from '../../data/resume.json';
 import statsData from '../../data/stats.json';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 
 export default function ResumePage() {
   const navigate = useNavigate();
+  const { isDark, setMode } = useTheme();
 
   const handleBack = (e) => {
     e.preventDefault();
@@ -28,6 +30,24 @@ export default function ResumePage() {
           &larr; Back to building
         </a>
         <div className="resume-actions">
+          <div className="tog">
+            <button
+              type="button"
+              data-mode="light"
+              aria-pressed={!isDark}
+              onClick={(e) => setMode('light', e)}
+            >
+              Defend &middot; day
+            </button>
+            <button
+              type="button"
+              data-mode="dark"
+              aria-pressed={isDark}
+              onClick={(e) => setMode('dark', e)}
+            >
+              Attack &middot; night
+            </button>
+          </div>
           <button type="button" onClick={handlePrint} className="resume-btn resume-btn-outline">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="6 9 6 2 18 2 18 9" />

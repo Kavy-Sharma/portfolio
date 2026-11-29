@@ -6,7 +6,7 @@ export default function Footer({
   onReset
 }) {
   return (
-    <footer className="row" style={{ marginTop: '50px' }}>
+    <footer className="row" style={{ marginTop: '50px', paddingBottom: 'clamp(36px, 6vh, 64px)' }}>
       <span className="mono">
         &copy; Kavy Sharma{' '}
         <button

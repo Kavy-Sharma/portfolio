@@ -216,8 +216,6 @@ export default function BuildingPrototype({ isDark, onOpenWindow, onOpenRoom, on
                 className="door"
                 id="door"
                 onClick={onOpenRoom}
-                onPointerEnter={() => onHoverWindow && onHoverWindow('contact')}
-                onPointerLeave={() => onLeaveWindow && onLeaveWindow()}
                 aria-label="Knock on the door"
               >
                 <span />

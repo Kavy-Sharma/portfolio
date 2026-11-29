@@ -1416,6 +1416,17 @@ input, textarea {
   cursor: pointer;
 }
 
+footer.row {
+  padding-bottom: clamp(36px, 6vh, 64px);
+}
+
+.intro-theme-bar {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 50;
+}
+
 /* Toast */
 #toast {
   position: fixed;
@@ -1613,6 +1624,7 @@ input, textarea {
   mix-blend-mode: normal;
 }
 
+/* Forward transition: circle expands outwards */
 ::view-transition-new(root) {
   animation: rev 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
 }
@@ -1623,6 +1635,28 @@ input, textarea {
   }
   to {
     clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  }
+}
+
+/* Reverse transition on Back / Close: circle shrinks back inwards into origin */
+:root.vt-back::view-transition-old(root),
+html.vt-back::view-transition-old(root) {
+  animation: rev-back 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+  z-index: 2;
+}
+
+:root.vt-back::view-transition-new(root),
+html.vt-back::view-transition-new(root) {
+  animation: none;
+  z-index: 1;
+}
+
+@keyframes rev-back {
+  from {
+    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+  }
+  to {
+    clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
   }
 }
 
@@ -1725,6 +1759,8 @@ input, textarea {
   align-items: center;
   position: relative;
   z-index: 1;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .resume-toolbar {
@@ -1986,6 +2022,103 @@ input, textarea {
   font-weight: 700;
 }
 
+/* Resume Screen Theme Sync (Dark / Attack Mode) */
+:root[data-theme="dark"] .resume-sheet,
+:root[data-theme="attack"] .resume-sheet {
+  background: var(--surf) !important;
+  color: var(--ink) !important;
+  border-color: var(--ln) !important;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45) !important;
+}
+
+:root[data-theme="dark"] .resume-header,
+:root[data-theme="attack"] .resume-header {
+  border-bottom-color: var(--ln) !important;
+}
+
+:root[data-theme="dark"] .resume-name,
+:root[data-theme="attack"] .resume-name {
+  color: var(--ink) !important;
+}
+
+:root[data-theme="dark"] .resume-tagline,
+:root[data-theme="attack"] .resume-tagline {
+  color: var(--mu) !important;
+}
+
+:root[data-theme="dark"] .resume-contact-bar,
+:root[data-theme="attack"] .resume-contact-bar {
+  color: var(--mu) !important;
+}
+
+:root[data-theme="dark"] .resume-contact-bar a,
+:root[data-theme="attack"] .resume-contact-bar a {
+  color: var(--ac) !important;
+}
+
+:root[data-theme="dark"] .resume-contact-bar .sep,
+:root[data-theme="attack"] .resume-contact-bar .sep {
+  color: var(--ln) !important;
+}
+
+:root[data-theme="dark"] .resume-sec-title,
+:root[data-theme="attack"] .resume-sec-title {
+  color: var(--ac) !important;
+  border-bottom-color: var(--ln) !important;
+}
+
+:root[data-theme="dark"] .resume-summary-text,
+:root[data-theme="attack"] .resume-summary-text {
+  color: var(--ink) !important;
+}
+
+:root[data-theme="dark"] .resume-item-title,
+:root[data-theme="attack"] .resume-item-title {
+  color: var(--ink) !important;
+}
+
+:root[data-theme="dark"] .resume-item-role,
+:root[data-theme="attack"] .resume-item-role {
+  color: var(--mu) !important;
+}
+
+:root[data-theme="dark"] .resume-item-period,
+:root[data-theme="attack"] .resume-item-period,
+:root[data-theme="dark"] .resume-item-loc,
+:root[data-theme="attack"] .resume-item-loc {
+  color: var(--mu) !important;
+}
+
+:root[data-theme="dark"] .resume-bullets li,
+:root[data-theme="attack"] .resume-bullets li {
+  color: var(--ink) !important;
+}
+
+:root[data-theme="dark"] .resume-bullets li::before,
+:root[data-theme="attack"] .resume-bullets li::before {
+  color: var(--ac) !important;
+}
+
+:root[data-theme="dark"] .resume-proj-link,
+:root[data-theme="attack"] .resume-proj-link {
+  color: var(--ac) !important;
+}
+
+:root[data-theme="dark"] .resume-skills-grid,
+:root[data-theme="attack"] .resume-skills-grid {
+  color: var(--ink) !important;
+}
+
+:root[data-theme="dark"] .resume-skill-cat,
+:root[data-theme="attack"] .resume-skill-cat {
+  color: var(--ac) !important;
+}
+
+:root[data-theme="dark"] .resume-skill-val,
+:root[data-theme="attack"] .resume-skill-val {
+  color: var(--ink) !important;
+}
+
 @media (max-width: 640px) {
   .resume-sheet {
     padding: 24px 18px !important;
@@ -2165,4 +2298,447 @@ input, textarea {
   .resume-skill-val {
     color: #222222 !important;
   }
+}
+
+/* ==========================================================================
+   Vulnerability Table (/notes) Layout & Interactions
+   ========================================================================== */
+.notes-page-wrap {
+  min-height: 100vh;
+  padding-bottom: 80px;
+  position: relative;
+  outline: none;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.notes-container {
+  position: relative;
+  max-width: 1200px;
+  margin: 20px auto 0;
+  padding: 0 16px;
+}
+
+.notes-header {
+  margin-bottom: 28px;
+  max-width: 760px;
+}
+
+.notes-title {
+  font: 800 clamp(32px, 5vw, 52px)/1.05 var(--d);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 12px 0 10px;
+}
+
+.notes-lead {
+  font-size: clamp(16px, 1.8vw, 19px);
+  color: var(--mu);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.notes-lead code {
+  font-family: var(--m);
+  font-size: 0.9em;
+  background: var(--surf);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--ln);
+}
+
+.chips-bar {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 24px 0 28px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chips-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.chip-btn {
+  font: 500 13px var(--m);
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  color: var(--mu);
+  padding: 7px 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.chip-btn:hover {
+  border-color: var(--ac);
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.chip-btn.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.chip-btn.on .cat-art-svg {
+  filter: brightness(1.2);
+}
+
+.search-wrap {
+  position: relative;
+  min-width: 260px;
+}
+
+.srch {
+  font: 13px var(--m);
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  color: var(--ink);
+  padding: 8px 32px 8px 14px;
+  border-radius: 99px;
+  outline: 0;
+  width: 100%;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.srch:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+.search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--mu);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+
+.cat-filter-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 22px;
+  background: var(--surf);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.cat-filter-banner:hover {
+  border-color: var(--ac);
+  transform: translateY(-2px);
+}
+
+.cat-filter-banner-art {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+}
+
+.cat-filter-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-filter-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.cat-filter-label {
+  font-size: 11px;
+  color: var(--ac);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.cat-filter-clear-btn {
+  background: none;
+  border: none;
+  color: var(--mu);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  transition: color 0.2s ease;
+}
+
+.cat-filter-clear-btn:hover {
+  color: var(--ac);
+}
+
+.cat-filter-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.cat-filter-desc {
+  font-size: 13px;
+  color: var(--mu);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Vulnerability Grid */
+.grid-vt {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.el {
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1), border-color 0.25s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 128px;
+  outline: none;
+  user-select: none;
+}
+
+.el:hover, .el:focus-visible {
+  border-color: var(--c);
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--c);
+  z-index: 2;
+}
+
+.el.off {
+  opacity: 0.1;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+.el .n {
+  font: 600 11px var(--m);
+  color: var(--mu);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.el .s {
+  font: 800 28px/1 var(--d);
+  color: var(--c);
+  display: block;
+  margin: 2px 0 6px;
+  letter-spacing: -0.02em;
+}
+
+.el .t {
+  font: 600 13px/1.25 var(--d);
+  color: var(--ink);
+  display: block;
+  margin-bottom: auto;
+}
+
+.vt-time {
+  font: 500 10px var(--m);
+  color: var(--mu);
+  margin-top: 10px;
+  display: block;
+  opacity: 0.75;
+}
+
+.notes-footer-nav {
+  margin-top: 50px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ln);
+}
+
+.notes-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ac);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.notes-back-link:hover {
+  text-decoration: underline;
+  transform: translateX(-3px);
+}
+
+@media (max-width: 680px) {
+  .grid-vt {
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 8px;
+  }
+  .chips-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-wrap {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Category SVG Interactive Hover Animations
+   ========================================================================== */
+.cat-art-svg {
+  display: block;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 1. Access: Arched Door Leaf swings open & light beam expands */
+.art-access .art-door-leaf {
+  transform-origin: 17px 55px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.art-access .art-door-light-beam {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  transform-origin: 32px 55px;
+}
+.chip-btn:hover .art-access .art-door-leaf,
+.cat-filter-banner:hover .art-access .art-door-leaf,
+.category-art:hover .art-access .art-door-leaf {
+  transform: perspective(80px) rotateY(-40deg) scaleX(0.8);
+}
+.chip-btn:hover .art-access .art-door-light-beam,
+.cat-filter-banner:hover .art-access .art-door-light-beam,
+.category-art:hover .art-access .art-door-light-beam {
+  opacity: 0.9;
+  transform: scaleY(1.4);
+}
+
+/* 2. Injection: Valve Wheel turns & pipe pulse flows */
+.art-injection .art-valve-wheel {
+  transform-origin: 32px 14px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chip-btn:hover .art-injection .art-valve-wheel,
+.cat-filter-banner:hover .art-injection .art-valve-wheel,
+.category-art:hover .art-injection .art-valve-wheel {
+  transform: rotate(180deg);
+}
+.chip-btn:hover .art-injection .art-pipe-pulse,
+.cat-filter-banner:hover .art-injection .art-pipe-pulse,
+.category-art:hover .art-injection .art-pipe-pulse {
+  animation: pipe-flow 0.8s linear infinite;
+}
+@keyframes pipe-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -28; }
+}
+
+/* 3. Files: Drawer slides out & blueprint sheet lifts */
+.art-files .art-drawer-top {
+  transform-origin: 32px 27px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.art-files .art-file-sheet {
+  transition: transform 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.chip-btn:hover .art-files .art-drawer-top,
+.cat-filter-banner:hover .art-files .art-drawer-top,
+.category-art:hover .art-files .art-drawer-top {
+  transform: translateY(5px);
+}
+.chip-btn:hover .art-files .art-file-sheet,
+.cat-filter-banner:hover .art-files .art-file-sheet,
+.category-art:hover .art-files .art-file-sheet {
+  transform: translateY(-4px) rotate(-4deg);
+}
+
+/* 4. Auth: Key turns in keyhole */
+.art-auth .art-room-key {
+  transform-origin: 16px 36px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chip-btn:hover .art-auth .art-room-key,
+.cat-filter-banner:hover .art-auth .art-room-key,
+.category-art:hover .art-auth .art-room-key {
+  transform: rotate(-30deg) translateX(3px);
+}
+
+/* 5. Logic: Interlocking gears rotate in opposite directions */
+.art-logic .art-gear-large {
+  transform-origin: 28px 32px;
+  transition: transform 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.art-logic .art-gear-small {
+  transform-origin: 44px 42px;
+  transition: transform 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+.chip-btn:hover .art-logic .art-gear-large,
+.cat-filter-banner:hover .art-logic .art-gear-large,
+.category-art:hover .art-logic .art-gear-large {
+  transform: rotate(90deg);
+}
+.chip-btn:hover .art-logic .art-gear-small,
+.cat-filter-banner:hover .art-logic .art-gear-small,
+.category-art:hover .art-logic .art-gear-small {
+  transform: rotate(-135deg);
+}
+
+/* 6. Network: Cable glow & LED blink */
+.chip-btn:hover .art-network .art-cable-2,
+.cat-filter-banner:hover .art-network .art-cable-2,
+.category-art:hover .art-network .art-cable-2 {
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 3px var(--ac));
+}
+.chip-btn:hover .art-network .art-net-led-1,
+.cat-filter-banner:hover .art-network .art-net-led-1,
+.category-art:hover .art-network .art-net-led-1 {
+  animation: led-blink 0.3s ease infinite alternate;
+}
+@keyframes led-blink {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+/* 7. Machines: Dial needle ticks forward & LED blinks */
+.art-machines .art-dial-needle {
+  transform-origin: 44px 38px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+.chip-btn:hover .art-machines .art-dial-needle,
+.cat-filter-banner:hover .art-machines .art-dial-needle,
+.category-art:hover .art-machines .art-dial-needle {
+  transform: rotate(60deg);
+}
+.chip-btn:hover .art-machines .art-mac-led-1,
+.cat-filter-banner:hover .art-machines .art-mac-led-1,
+.category-art:hover .art-machines .art-mac-led-1 {
+  animation: led-blink 0.3s ease infinite alternate;
 }
