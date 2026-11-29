@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import statsData from '../../data/stats.json';
 import CategoryArt from '../assets/art';
 
-// Aegis rotating frames (overview -> setup -> hardware, 1.8s each)
+// Aegis rotating frames (overview -> setup -> hardware blocked red LED, 1.8s each)
 const AEGIS_FRAMES = [
   {
     src: '/screens/aegis-overview.webp',
@@ -27,49 +27,7 @@ const AEGIS_FRAMES = [
   }
 ];
 
-// Helper component for blurred placeholder + lazy unclipped image
-function PreviewImage({ src, alt, bg = 'var(--bg)', width = 360, height = 210 }) {
-  const [loaded, setLoaded] = useState(false);
-
-  return (
-    <div
-      className={`preview-img-wrapper ${loaded ? 'is-loaded' : 'is-loading'}`}
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        overflow: 'hidden',
-        background: bg,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}
-    >
-      <div className="preview-blur-placeholder" aria-hidden="true" />
-      <img
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        className="preview-img"
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'contain',
-          objectPosition: 'center',
-          display: 'block',
-          opacity: loaded ? 1 : 0,
-          transition: 'opacity 0.3s ease-in-out'
-        }}
-      />
-    </div>
-  );
-}
-
-// Helper component for PortSwigger 3 rings SVG
+// PortSwigger 3 rings SVG component
 function PortSwiggerRings() {
   const apprentice = statsData?.portswigger?.apprentice || [31, 64];
   const practitioner = statsData?.portswigger?.practitioner || [67, 175];
@@ -106,7 +64,7 @@ function PortSwiggerRings() {
           paddingBottom: '6px'
         }}
       >
-        <b style={{ font: "700 13px var(--font-display)", color: 'var(--ink)' }}>PortSwigger Academy</b>
+        <b style={{ font: '700 13px var(--d)', color: 'var(--ink)' }}>PortSwigger Academy</b>
         <span className="mono" style={{ fontSize: '11px', color: 'var(--ac)', fontWeight: 600 }}>
           {totalLabs}+ labs solved
         </span>
@@ -154,41 +112,41 @@ function PortSwiggerRings() {
                 y={38}
                 textAnchor="middle"
                 fill="var(--ink)"
-                fontSize="12"
+                fontSize="11"
                 fontWeight="700"
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--m)"
               >
                 {t.solved}
               </text>
               <text
                 x={t.cx}
-                y={50}
+                y={49}
                 textAnchor="middle"
                 fill="var(--mu)"
                 fontSize="8.5"
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--m)"
               >
                 /{t.total}
               </text>
-              {/* Below label */}
+              {/* Label below ring */}
               <text
                 x={t.cx}
-                y={80}
+                y={84}
                 textAnchor="middle"
                 fill="var(--ink)"
-                fontSize="10"
+                fontSize="11"
                 fontWeight="600"
-                fontFamily="var(--font-body)"
+                fontFamily="var(--d)"
               >
                 {t.name}
               </text>
               <text
                 x={t.cx}
-                y={93}
+                y={96}
                 textAnchor="middle"
                 fill="var(--mu)"
-                fontSize="8.5"
-                fontFamily="var(--font-mono)"
+                fontSize="9"
+                fontFamily="var(--m)"
               >
                 {pct}%
               </text>
@@ -199,124 +157,113 @@ function PortSwiggerRings() {
 
       <div
         style={{
-          fontSize: '10.5px',
-          color: 'var(--mu)',
-          textAlign: 'center',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
           borderTop: '1px solid var(--ln)',
-          paddingTop: '6px'
+          paddingTop: '6px',
+          fontSize: '10px'
         }}
       >
-        Burp Suite Pro &middot; SQLi, XSS, CSRF, SSRF, IDOR, Race Conditions
+        <span className="mono" style={{ color: 'var(--mu)' }}>
+          Verified public profile
+        </span>
+        <span className="mono" style={{ color: 'var(--ac)', fontWeight: 600 }}>
+          Interactive /project/ps
+        </span>
       </div>
     </div>
   );
 }
 
-export default function FloatingPreview({ target, position }) {
-  const fpRef = useRef(null);
-  const [cachedTarget, setCachedTarget] = useState(target);
+export default function FloatingPreview({ hoveredId, isDark }) {
+  const [curPos, setCurPos] = useState({ x: -200, y: -200 });
+  const [curOn, setCurOn] = useState(false);
+  const [showFp, setShowFp] = useState(false);
   const [aegisIndex, setAegisIndex] = useState(0);
-  const isShowingRef = useRef(false);
 
-  const stateRef = useRef({
-    fx: 0,
-    fy: 0,
-    tx: 0,
-    ty: 0,
-    raf: 0
-  });
+  const targetPosRef = useRef({ x: 0, y: 0 });
+  const currentPosRef = useRef({ x: 0, y: 0 });
+  const fpRef = useRef(null);
+  const animFrameRef = useRef(null);
+  const activeHoverRef = useRef(hoveredId);
 
-  // Track target updates
+  activeHoverRef.current = hoveredId;
+
+  // Aegis rotating frames timer
   useEffect(() => {
-    if (target) {
-      setCachedTarget(target);
-    }
-  }, [target]);
-
-  // Aegis rotating frames (1.8s per frame)
-  useEffect(() => {
-    if (target?.id !== 'aegis') {
+    if (hoveredId !== 'aegis') {
       setAegisIndex(0);
       return;
     }
     const timer = setInterval(() => {
       setAegisIndex((prev) => (prev + 1) % AEGIS_FRAMES.length);
     }, 1800);
-
     return () => clearInterval(timer);
-  }, [target?.id]);
+  }, [hoveredId]);
 
-  // Position and spring follow loop
+  // Pointer listener for #cur and target position
   useEffect(() => {
-    if (typeof window !== 'undefined' && ('ontouchstart' in window || window.matchMedia('(hover: none)').matches)) {
-      return;
-    }
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+    if (calm || !fine) return;
 
-    if (!target || !position) {
-      isShowingRef.current = false;
-      return;
-    }
+    const handlePointerMove = (e) => {
+      const inBuilding = !!(e.target && e.target.closest && e.target.closest('.building'));
+      setCurOn(inBuilding);
+      setCurPos({ x: e.clientX, y: e.clientY });
 
-    let x = position.x + 22;
-    let y = position.y - 40;
-
-    // Flip side near screen right edge (card width is 360px)
-    if (x + 380 > window.innerWidth - 12) {
-      x = position.x - 382;
-    }
-    y = Math.max(16, Math.min(window.innerHeight - 250, y));
-
-    // Instant snap on first entrance
-    if (!isShowingRef.current) {
-      stateRef.current.fx = x;
-      stateRef.current.fy = y;
-      stateRef.current.tx = x;
-      stateRef.current.ty = y;
-      isShowingRef.current = true;
-      if (fpRef.current) {
-        fpRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1)`;
+      if (activeHoverRef.current) {
+        const tx = e.clientX + 380 > window.innerWidth ? e.clientX - 382 : e.clientX + 22;
+        const ty = Math.max(10, Math.min(window.innerHeight - 260, e.clientY - 60));
+        targetPosRef.current = { x: tx, y: ty };
       }
-    } else {
-      stateRef.current.tx = x;
-      stateRef.current.ty = y;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', handlePointerMove);
+  }, []);
+
+  // Lerp loop for smooth movement
+  useEffect(() => {
+    if (!hoveredId) {
+      setShowFp(false);
+      return;
     }
+
+    setShowFp(true);
+    let running = true;
 
     const loop = () => {
-      const s = stateRef.current;
-      s.fx += (s.tx - s.fx) * 0.22;
-      s.fy += (s.ty - s.fy) * 0.22;
+      const target = targetPosRef.current;
+      const current = currentPosRef.current;
+      current.x += (target.x - current.x) * 0.16;
+      current.y += (target.y - current.y) * 0.16;
 
       if (fpRef.current) {
-        fpRef.current.style.transform = `translate3d(${s.fx}px, ${s.fy}px, 0) scale(1)`;
+        fpRef.current.style.transform = `translate(${current.x}px, ${current.y}px)`;
       }
-      s.raf = requestAnimationFrame(loop);
+
+      if (running && activeHoverRef.current) {
+        animFrameRef.current = requestAnimationFrame(loop);
+      }
     };
 
-    if (!stateRef.current.raf) {
-      stateRef.current.raf = requestAnimationFrame(loop);
-    }
+    animFrameRef.current = requestAnimationFrame(loop);
 
     return () => {
-      if (stateRef.current.raf) {
-        cancelAnimationFrame(stateRef.current.raf);
-        stateRef.current.raf = 0;
-      }
+      running = false;
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [position, target]);
+  }, [hoveredId]);
 
-  // Don't render on touch screens or devices without hover
-  if (typeof window !== 'undefined' && ('ontouchstart' in window || window.matchMedia('(hover: none)').matches)) {
-    return null;
-  }
+  if (!hoveredId) return null;
 
-  const active = target || cachedTarget;
-  if (!active) return null;
-
-  // Determine top address-bar style label and tag
-  let urlLabel = '';
+  // Header Bar Labels
+  let urlLabel = 'kavy.dev';
   let tagLabel = 'FACT SHEET';
 
-  switch (active.id) {
+  switch (hoveredId) {
     case 'aegis':
       urlLabel = AEGIS_FRAMES[aegisIndex].label;
       tagLabel = AEGIS_FRAMES[aegisIndex].tag;
@@ -353,27 +300,28 @@ export default function FloatingPreview({ target, position }) {
       urlLabel = 'hackitup \u00b7 sea of secrets ctf';
       tagLabel = 'FACT SHEET';
       break;
-    case 'wr':
+    case 'writeups':
       urlLabel = 'tryhackme.com \u00b7 machine walkthroughs';
       tagLabel = 'FACT SHEET';
       break;
-    case 'vt':
-    case 'net':
+    case 'notes':
       urlLabel = 'notes.kavy.dev \u00b7 field research';
       tagLabel = 'FACT SHEET';
       break;
     case 'contact':
+    case 'door':
       urlLabel = 'kavysharma196@gmail.com';
       tagLabel = 'CONTACT';
       break;
     default:
-      urlLabel = active.url ? active.url.replace(/^https?:\/\//, '') : 'verified-record';
+      urlLabel = 'verified-record';
       tagLabel = 'FACT SHEET';
   }
 
+  // Render Content Per Item
   const renderContent = () => {
-    switch (active.id) {
-      // 1. AegisAgent: overview -> setup -> hardware (unclipped, fully shown)
+    switch (hoveredId) {
+      // 1. AegisAgent: 3 rotating frames (overview -> setup -> hardware blocked red LED)
       case 'aegis': {
         const curFrame = AEGIS_FRAMES[aegisIndex];
         return (
@@ -399,171 +347,99 @@ export default function FloatingPreview({ target, position }) {
                   inset: 0,
                   opacity: aegisIndex === idx ? 1 : 0,
                   transition: 'opacity 0.5s ease-in-out',
-                  pointerEvents: 'none',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: frame.bg
+                  pointerEvents: 'none'
                 }}
               >
                 <img
                   src={frame.src}
                   alt={frame.alt}
-                  width={360}
-                  height={210}
-                  loading="lazy"
-                  decoding="async"
                   style={{
                     width: '100%',
                     height: '100%',
                     objectFit: 'contain',
-                    objectPosition: 'center',
-                    display: 'block'
+                    objectPosition: 'center'
                   }}
                 />
               </div>
             ))}
-            <div
-              className="slideshow-indicators"
-              style={{
-                position: 'absolute',
-                bottom: '8px',
-                right: '10px',
-                display: 'flex',
-                gap: '5px',
-                zIndex: 3,
-                background: 'rgba(0,0,0,0.6)',
-                padding: '3px 7px',
-                borderRadius: '99px'
-              }}
-            >
-              {AEGIS_FRAMES.map((_, idx) => (
-                <span
-                  key={idx}
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: aegisIndex === idx ? 'var(--ac)' : 'rgba(255,255,255,0.4)',
-                    transition: 'background 0.3s'
-                  }}
-                />
-              ))}
-            </div>
           </div>
         );
       }
 
-      // 2. PhishSim: phishsim-landing photo (unclipped, fully shown)
+      // 2. PhishSim: landing screenshot
       case 'phish':
         return (
-          <PreviewImage
-            src="/screens/phishsim-landing.webp"
-            alt="PhishSim AI landing page"
-            bg="#070b14"
-            width={360}
-            height={210}
-          />
-        );
-
-      // 3. SentinelFlow: sentinelflow-terminal (unclipped, fully shown)
-      case 'sent':
-        return (
-          <PreviewImage
-            src="/screens/sentinelflow-terminal.webp"
-            alt="SentinelFlow terminal intrusion detection"
-            bg="#0c1017"
-            width={360}
-            height={210}
-          />
-        );
-
-      // 4. SafeLine WAF Lab: designed card with architecture line
-      case 'safe':
-        return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span
-                  className="mono"
-                  style={{
-                    fontSize: '10px',
-                    color: '#B45309',
-                    background: 'rgba(180,83,9,0.12)',
-                    padding: '2px 7px',
-                    borderRadius: '99px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em'
-                  }}
-                >
-                  IN PROGRESS
-                </span>
-                <span className="mono" style={{ fontSize: '10px', color: 'var(--mu)' }}>
-                  VirtualBox NatNetwork
-                </span>
-              </div>
-              <h4 style={{ margin: '4px 0 6px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                SafeLine WAF + DVWA Lab
-              </h4>
-              <div
-                className="mono"
-                style={{
-                  fontSize: '10.5px',
-                  padding: '7px 9px',
-                  background: 'var(--bg)',
-                  borderRadius: '6px',
-                  border: '1px solid var(--ln)',
-                  color: 'var(--ink)',
-                  margin: '6px 0',
-                  lineHeight: 1.4
-                }}
-              >
-                Browser &rarr; HTTPS Reverse Proxy (SafeLine :443) &rarr; DVWA (:8080)
-              </div>
-              <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--mu)', lineHeight: 1.4 }}>
-                Reverse proxy and TLS termination verified; attack tests in progress.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Kali (10.0.2.3)
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Ubuntu (10.0.2.4)
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                dvwa.local
-              </span>
-            </div>
+          <div className="preview-img-wrapper" style={{ background: '#070b14' }}>
+            <img
+              src="/screens/phishsim-landing.webp"
+              alt="PhishSim AI landing page"
+              className="preview-img"
+              style={{ objectFit: 'contain', objectPosition: 'center', opacity: 1 }}
+            />
           </div>
         );
 
-      // 5. PortSwigger Academy: 3 SVG Progress rings
+      // 3. SentinelFlow: terminal screenshot
+      case 'sent':
+        return (
+          <div className="preview-img-wrapper" style={{ background: '#0c1017' }}>
+            <img
+              src="/screens/sentinelflow-terminal.webp"
+              alt="SentinelFlow terminal output"
+              className="preview-img"
+              style={{ objectFit: 'contain', objectPosition: 'center', opacity: 1 }}
+            />
+          </div>
+        );
+
+      // 4. SafeLine WAF Lab (DO NOT CHANGE: keep as is per user request)
+      case 'safe':
+        return (
+          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <img
+              src="/a/safe.webp"
+              alt="SafeLine dashboard before attack tests"
+              style={{ width: '100%', height: '178px', objectFit: 'cover', objectPosition: 'top' }}
+            />
+            <p style={{ margin: 0, padding: '7px 12px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
+              Dashboard before attack tests
+            </p>
+          </div>
+        );
+
+      // 5. DRDO Defense Simulation (DO NOT CHANGE: keep as is per user request)
+      case 'drdo':
+        return (
+          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <img
+              src="/a/drdo.webp"
+              alt="My MATLAB simulation"
+              style={{ width: '100%', height: '178px', objectFit: 'cover', objectPosition: 'top' }}
+            />
+            <p style={{ margin: 0, padding: '7px 12px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
+              My MATLAB simulation
+            </p>
+          </div>
+        );
+
+      // 6. PortSwigger: 3 rings SVG card
       case 'ps':
         return <PortSwiggerRings />;
 
-      // 6. TryHackMe: thm-profile (user photo crop: avatar, username & rank cards)
+      // 7. TryHackMe: verified profile screenshot
       case 'thm':
         return (
-          <PreviewImage
-            src="/screens/thm-profile.webp"
-            alt="TryHackMe verified profile top 8%"
-            bg="#171d2d"
-            width={360}
-            height={210}
-          />
+          <div className="preview-img-wrapper" style={{ background: '#171d2d' }}>
+            <img
+              src="/screens/thm-profile.webp"
+              alt="TryHackMe verified profile Top 8%"
+              className="preview-img"
+              style={{ objectFit: 'contain', objectPosition: 'center', opacity: 1 }}
+            />
+          </div>
         );
 
-      // 7. TechDefence: designed card with Access illustration
+      // 8. TechDefence: designed card with Access illustration
       case 'td':
         return (
           <div
@@ -591,11 +467,11 @@ export default function FloatingPreview({ target, position }) {
                   >
                     VAPT INTERNSHIP &middot; JUN&ndash;JUL 2026
                   </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
+                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
                     TechDefence
                   </h4>
                 </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
+                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
                   <CategoryArt category="Access" size={36} animated={false} />
                 </div>
               </div>
@@ -605,76 +481,22 @@ export default function FloatingPreview({ target, position }) {
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
+                Network VAPT
+              </span>
+              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
                 Burp Suite
               </span>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
                 Nessus
               </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Nmap
-              </span>
               <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Confidential scope
+                20+ Clients
               </span>
             </div>
           </div>
         );
 
-      // 8. DRDO: designed card with Logic illustration
-      case 'drdo':
-        return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                <div>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--ac)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 600
-                    }}
-                  >
-                    DEFENSE RESEARCH &middot; JUN&ndash;JUL 2025
-                  </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                    Defence Research &amp; Development Organisation
-                  </h4>
-                </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Logic" size={36} animated={false} />
-                </div>
-              </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Built MATLAB UAV flight-path simulations with monitoring logic that flags routes entering restricted zones.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                MATLAB
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Flight Sim
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Confidential project
-              </span>
-            </div>
-          </div>
-        );
-
-      // 9. CTF & AI Cert: designed card with Auth illustration
+      // 9. CTF + AI Cert: designed card with Logic illustration
       case 'ctf':
         return (
           <div
@@ -702,34 +524,34 @@ export default function FloatingPreview({ target, position }) {
                   >
                     ACHIEVEMENTS &middot; OCT 2026 &amp; SEP 2026
                   </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                    Sea of Secrets CTF &amp; AI Security Cert
+                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
+                    Sea of Secrets CTF &amp; AI Security
                   </h4>
                 </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Auth" size={36} animated={false} />
+                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
+                  <CategoryArt category="Logic" size={36} animated={false} />
                 </div>
               </div>
               <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Sea of Secrets CTF solo rank under 150 of 2,500. Introduction to AI Security certification (AI Security University).
+                Solo rank under 150 in Sea of Secrets CTF. Certified in AI Security (AI Security University).
               </p>
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Solo Rank &lt; 150
+                HackItUp CTF
               </span>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                AI Guardrails
+                AI Security Univ
               </span>
               <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Verified
+                Top 6%
               </span>
             </div>
           </div>
         );
 
-      // 10. Machine write-ups: designed card with Machines illustration
-      case 'wr':
+      // 10. Machine writeups: designed card with Machines illustration
+      case 'writeups':
         return (
           <div
             style={{
@@ -756,34 +578,35 @@ export default function FloatingPreview({ target, position }) {
                   >
                     TRYHACKME &middot; WALKTHROUGHS
                   </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
+                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
                     Machine Write-ups
                   </h4>
                 </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
+                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
                   <CategoryArt category="Machines" size={36} animated={false} />
                 </div>
               </div>
               <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Basic Pentesting, RootMe, Kenobi, Meow, Fawn, and Dancing. Port enumeration, service exploitation, and privilege escalation.
+                Step-by-step walkthroughs of vulnerable practice boxes. RootMe, Kenobi, Basic Pentesting, Lame.
               </p>
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Linux PrivEsc
+                Enumeration
               </span>
               <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Nmap &amp; SUID
+                Privilege Escalation
               </span>
               <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Field Walkthroughs
+                4 Boxes
               </span>
             </div>
           </div>
         );
 
-      // Ports & networks: designed card with Network illustration
-      case 'net':
+      // 11. Contact / Ground Door: designed card with Auth illustration
+      case 'contact':
+      case 'door':
         return (
           <div
             style={{
@@ -808,65 +631,18 @@ export default function FloatingPreview({ target, position }) {
                       fontWeight: 600
                     }}
                   >
-                    FIELD RESEARCH &middot; PROTOCOLS
+                    DIRECT CONTACT &middot; JODHPUR
                   </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                    Ports &amp; Networks
+                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
+                    Open to Internships &amp; Jobs
                   </h4>
                 </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Network" size={36} animated={false} />
+                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
+                  <CategoryArt category="Auth" size={36} animated={false} />
                 </div>
               </div>
               <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                TCP, UDP, Nmap scripts, and network service inspection: FTP, SSH, DNS.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Nmap NSE
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                TCP vs UDP
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Interactive /notes
-              </span>
-            </div>
-          </div>
-        );
-
-      // 11. Contact: designed card
-      case 'contact':
-        return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <span
-                className="mono"
-                style={{
-                  fontSize: '10px',
-                  color: 'var(--ac)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  fontWeight: 600
-                }}
-              >
-                DIRECT CONTACT &middot; JODHPUR
-              </span>
-              <h4 style={{ margin: '6px 0 4px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                Open to Internships &amp; Jobs
-              </h4>
-              <p style={{ margin: 0, fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Say hi, the door is open. Click the door below to copy email address.
+                Say hi, the door is open. Click the door or button to leave a note on my desk.
               </p>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -908,16 +684,16 @@ export default function FloatingPreview({ target, position }) {
                   >
                     FIELD RESEARCH &middot; 2-MIN READS
                   </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                    {active.title || 'Vulnerability Table'}
+                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
+                    Vulnerability Table
                   </h4>
                 </div>
-                <div className="preview-card-art" style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
+                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
                   <CategoryArt category="Files" size={36} animated={false} />
                 </div>
               </div>
               <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                {active.desc || active['one-line'] || 'Short, plain-language field notes cut from real lab exercises.'}
+                Short, plain-language field notes cut from real lab exercises: how it breaks and how to fix it.
               </p>
             </div>
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -937,27 +713,39 @@ export default function FloatingPreview({ target, position }) {
   };
 
   return (
-    <div
-      id="fp"
-      ref={fpRef}
-      className={target ? 'show' : ''}
-      aria-hidden="true"
-    >
-      <div className="bar">
-        <s />
-        <s />
-        <s />
-        <span id="fpu" className="mono" style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-          {urlLabel}
-        </span>
-        <em id="fpl" className="mono">
-          {tagLabel}
-        </em>
-      </div>
+    <>
+      {/* Radial Cursor Glow */}
+      <div
+        id="cur"
+        className={curOn ? 'on' : ''}
+        style={{
+          transform: `translate(${curPos.x}px, ${curPos.y}px)`
+        }}
+      />
 
-      <div className="scr" id="fps">
-        {renderContent()}
+      {/* Floating Preview Card */}
+      <div
+        id="fp"
+        ref={fpRef}
+        className={showFp ? 'show' : ''}
+        aria-hidden="true"
+      >
+        <div className="bar">
+          <s />
+          <s />
+          <s />
+          <span id="fpu" className="mono" style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+            {urlLabel}
+          </span>
+          <em id="fpl" className="mono">
+            {tagLabel}
+          </em>
+        </div>
+
+        <div className="scr" id="fps">
+          {renderContent()}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
