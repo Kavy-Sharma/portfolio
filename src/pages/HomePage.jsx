@@ -97,8 +97,19 @@ export default function HomePage() {
       start();
       resize();
 
-      // Only restore scroll if we came from an inner page
-      if (prev.startsWith('/project/') || prev === '/room') {
+      // Handle section scroll target (e.g. from /notes header nav) or restore earlier scroll
+      let scrollTargetId = null;
+      try {
+        scrollTargetId = sessionStorage.getItem('scroll_target');
+        if (scrollTargetId) sessionStorage.removeItem('scroll_target');
+      } catch (e) {}
+
+      if (scrollTargetId) {
+        setTimeout(() => {
+          const el = document.getElementById(scrollTargetId);
+          if (el) scrollTo(el, { duration: 0.9 });
+        }, 100);
+      } else if (prev.startsWith('/project/') || prev === '/room') {
         const stored = sessionStorage.getItem('home_scroll_y');
         const targetY = savedYRef.current || (stored ? parseInt(stored, 10) : 0);
         window.scrollTo(0, targetY);

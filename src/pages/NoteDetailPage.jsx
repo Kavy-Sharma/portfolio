@@ -4,6 +4,7 @@ import { marked } from 'marked';
 import Header from '../components/Header';
 import CategoryArt from '../assets/art';
 import NoteMicroDemo from '../components/NoteMicroDemo';
+import { useTheme } from '../context/ThemeContext';
 import { getNoteBySlug } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 
@@ -16,8 +17,21 @@ marked.setOptions({
 export default function NoteDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { isDark, setMode } = useTheme();
   const note = getNoteBySlug(slug);
   const nextNote = note?.next ? getNoteBySlug(note.next) : null;
+
+  const headerProps = {
+    isDark,
+    onToggleTheme: setMode,
+    onOpenRoom: (e) => navigateWithReveal(navigate, '/room', e),
+    onScrollTo: (targetId) => {
+      try {
+        sessionStorage.setItem('scroll_target', targetId);
+      } catch {}
+      navigateWithReveal(navigate, '/', null, { direction: 'back' });
+    }
+  };
 
   const [scrollPercent, setScrollPercent] = useState(0);
   const pageRef = useRef(null);
@@ -95,7 +109,7 @@ export default function NoteDetailPage() {
   if (!note) {
     return (
       <div className="wrap" style={{ minHeight: '100vh', padding: '40px 0' }}>
-        <Header />
+        <Header {...headerProps} />
         <div style={{ marginTop: '40px' }}>
           <h2>Note not found</h2>
           <p className="lead">The requested field note does not exist.</p>
@@ -128,7 +142,7 @@ export default function NoteDetailPage() {
       />
 
       <div className="wrap">
-        <Header />
+        <Header {...headerProps} />
 
         <article className="note-article">
           {/* Close button */}

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import CategoryArt from '../assets/art';
+import { useTheme } from '../context/ThemeContext';
 import { getAllNotes, getCategories } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 
@@ -17,6 +18,7 @@ const CATEGORY_DESCRIPTIONS = {
 
 export default function NotesPage() {
   const navigate = useNavigate();
+  const { isDark, setMode } = useTheme();
   const [selectedCat, setSelectedCat] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const pageRef = useRef(null);
@@ -72,7 +74,17 @@ export default function NotesPage() {
       aria-label="The Vulnerability Table"
     >
       <div className="wrap">
-        <Header />
+        <Header
+          isDark={isDark}
+          onToggleTheme={setMode}
+          onOpenRoom={(e) => navigateWithReveal(navigate, '/room', e)}
+          onScrollTo={(targetId) => {
+            try {
+              sessionStorage.setItem('scroll_target', targetId);
+            } catch {}
+            navigateWithReveal(navigate, '/', null, { direction: 'back' });
+          }}
+        />
 
         <main className="notes-container">
           {/* Close button */}
