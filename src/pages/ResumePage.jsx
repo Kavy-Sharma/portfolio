@@ -56,8 +56,6 @@ export default function ResumePage() {
           <div className="resume-contact-bar">
             <span>{resumeData.contact.location}</span>
             <span className="sep">&bull;</span>
-            <a href={`tel:${resumeData.contact.phone.replace(/\s+/g, '')}`}>{resumeData.contact.phone}</a>
-            <span className="sep">&bull;</span>
             <a href={`mailto:${resumeData.contact.email}`}>{resumeData.contact.email}</a>
             <span className="sep">&bull;</span>
             <a href={resumeData.contact.linkedin} target="_blank" rel="noopener noreferrer">
