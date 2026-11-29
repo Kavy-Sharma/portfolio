@@ -64,6 +64,7 @@ export default function ProjectModal({
   if (!isOpen || !projectId) return null;
 
   const currentIdx = ORDER.indexOf(projectId);
+  const prevId = ORDER[(currentIdx - 1 + ORDER.length) % ORDER.length];
   const nextId = ORDER[(currentIdx + 1) % ORDER.length];
 
   // Request runner for AegisAgent
@@ -603,17 +604,42 @@ export default function ProjectModal({
           d: 'Defender view: the fix.',
           n: 'Attacker view: the payload.',
           content: (
-            <div className="alt">
-              <div>
-                <h2>Read the notes</h2>
-                <p>The prototype links to your current notes page.</p>
+            <>
+              <div className="alt">
+                <div>
+                  <h2>Read the notes</h2>
+                  <p>
+                    One weakness per note: how it breaks and how to fix it. Includes interactive micro-demos for IDOR, SQL injection, and XSS.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <a className="btn p" href="/notes">
+                    Open the full table &rarr;
+                  </a>
+                </div>
               </div>
-              <div style={{ minWidth: 0 }}>
-                <a className="btn p" href="/notes">
-                  Open the table
-                </a>
+
+              <div className="alt">
+                <div>
+                  <h2>Documented weaknesses</h2>
+                  <p>
+                    Notes drawn directly from real client assessments and lab practice: vulnerability classification, proof-of-concept vectors, and verified defensive countermeasures.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>SQL injection &amp; parameterised query safeguards</li>
+                      <li>Insecure Direct Object Reference (IDOR) &amp; object-level authorization</li>
+                      <li>Stored &amp; Reflected Cross-Site Scripting (XSS) with context escaping</li>
+                      <li>Cross-Site Request Forgery (CSRF) &amp; SameSite token validation</li>
+                      <li>Server-Side Request Forgery (SSRF) &amp; cloud metadata protections</li>
+                      <li>Server-Side Template Injection (SSTI) &amp; safe engine sandboxes</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
-            </div>
+            </>
           )
         };
 
@@ -625,22 +651,43 @@ export default function ProjectModal({
           d: 'Defender view: close what let me in.',
           n: 'Attacker view: enumerate first.',
           content: (
-            <div className="alt">
-              <div>
-                <h2>What I took from them</h2>
-                <p>From my own notes.</p>
-              </div>
-              <div style={{ minWidth: 0 }}>
-                <div className="panel">
-                  <ul style={{ margin: 0, paddingLeft: '18px' }}>
-                    <li>Meow: Telnet allowed root with no password</li>
-                    <li>Fawn: anonymous FTP exposed files</li>
-                    <li>Dancing: an SMB share needed no password</li>
-                    <li>Enumeration matters more than exploitation</li>
-                  </ul>
+            <>
+              <div className="alt">
+                <div>
+                  <h2>What I took from them</h2>
+                  <p>From my own notes across penetration testing practice boxes.</p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Meow: Telnet allowed root with no password</li>
+                      <li>Fawn: anonymous FTP exposed files</li>
+                      <li>Dancing: an SMB share needed no password</li>
+                      <li>Enumeration matters more than exploitation</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              <div className="alt">
+                <div>
+                  <h2>Box methodology</h2>
+                  <p>
+                    Documenting each box from initial service discovery and port scanning through to privilege escalation and root compromise.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Basic Pentesting: brute-force enumeration &amp; WordPress user discovery</li>
+                      <li>RootMe: file extension validation bypass &amp; SUID exploitation</li>
+                      <li>Kenobi: vulnerable ProFTPd commands and NFS share enumeration</li>
+                      <li>Privilege escalation: path hijacking and sudo permissions</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </>
           )
         };
 
@@ -652,11 +699,51 @@ export default function ProjectModal({
           d: 'Each lab teaches the fix too.',
           n: 'Each lab is an attack that has to work.',
           content: (
-            <div className="panel rings">
-              {ring(31, 64, 'Apprentice')}
-              {ring(67, 175, 'Practitioner')}
-              {ring(7, 40, 'Expert')}
-            </div>
+            <>
+              <div className="alt">
+                <div>
+                  <h2>105 Web Security Academy labs solved</h2>
+                  <p>
+                    Structured practice across Apprentice, Practitioner, and Expert tiers in PortSwigger Web Security Academy.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    className="panel rings"
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-around',
+                      gap: '12px',
+                      flexWrap: 'wrap'
+                    }}
+                  >
+                    {ring(31, 64, 'Apprentice')}
+                    {ring(67, 175, 'Practitioner')}
+                    {ring(7, 40, 'Expert')}
+                  </div>
+                </div>
+              </div>
+
+              <div className="alt">
+                <div>
+                  <h2>Real-world vulnerabilities</h2>
+                  <p>
+                    Each lab requires successfully exploiting a vulnerability in a simulated web application and understanding the exact architectural fix required to prevent it.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>SQL Injection (UNION-based, blind with conditional errors &amp; time delays)</li>
+                      <li>Cross-Site Scripting (DOM, Reflected, Stored, and CSP bypasses)</li>
+                      <li>Server-Side Request Forgery (SSRF) against cloud metadata endpoints</li>
+                      <li>Broken Object Level Authorization (IDOR) and logic flaws</li>
+                      <li>OAuth 2.0 authentication vulnerabilities and token redirection</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </>
           )
         };
 
@@ -668,22 +755,53 @@ export default function ProjectModal({
           d: 'Practice on both sides.',
           n: 'Rooms and machines.',
           content: (
-            <div className="alt">
-              <div>
-                <h2>Check it yourself</h2>
-                <p>The profile is public.</p>
+            <>
+              <div className="alt">
+                <div>
+                  <h2>Check it yourself</h2>
+                  <p>
+                    Top 8%, Silver league, longest streak 68 days. Practical hands-on cybersecurity challenges covering both offensive testing and defense fundamentals.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel" style={{ textAlign: 'center', padding: '24px' }}>
+                    <div style={{ fontSize: '32px', fontWeight: '800', color: 'var(--ac)', marginBottom: '8px' }}>
+                      Top 8%
+                    </div>
+                    <p style={{ margin: '0 0 16px', color: 'var(--mu)' }}>
+                      Silver league &middot; 68-day streak
+                    </p>
+                    <a
+                      className="btn p"
+                      href="https://tryhackme.com/p/kavysharma196"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open my profile &rarr;
+                    </a>
+                  </div>
+                </div>
               </div>
-              <div style={{ minWidth: 0 }}>
-                <a
-                  className="btn p"
-                  href="https://tryhackme.com/p/kavysharma196"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open my profile
-                </a>
+
+              <div className="alt">
+                <div>
+                  <h2>Consistent streak</h2>
+                  <p>
+                    Continuous daily practice maintaining active engagement across network enumeration, privilege escalation, and web challenges.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Pre Security &amp; Web Fundamentals learning paths</li>
+                      <li>Network exploitation &amp; privilege escalation rooms</li>
+                      <li>Active streak demonstrating consistent daily practice</li>
+                      <li>Linux and Windows privilege escalation vectors</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
-            </div>
+            </>
           )
         };
 
@@ -695,12 +813,45 @@ export default function ProjectModal({
           d: 'Introduction to AI Security, AI Security University, September 2026.',
           n: 'Solo, rank under 150.',
           content: (
-            <div className="panel">
-              <ul style={{ margin: 0, paddingLeft: '18px' }}>
-                <li>Sea of Secrets CTF: solo, rank under 150</li>
-                <li>Introduction to AI Security certificate, September 2026</li>
-              </ul>
-            </div>
+            <>
+              <div className="alt">
+                <div>
+                  <h2>Sea of Secrets CTF</h2>
+                  <p>
+                    HackItUp CTF, October 2026. Competed solo and achieved rank under 150 solving web, cryptography, and forensics challenges.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Sea of Secrets CTF: solo, rank under 150</li>
+                      <li>Completed in October 2026</li>
+                      <li>Real-time vulnerability identification and flag capture</li>
+                      <li>Forensic analysis and web application challenges</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div className="alt">
+                <div>
+                  <h2>AI Security certificate</h2>
+                  <p>
+                    Certified in September 2026. Focused on emerging threat vectors against LLMs and agentic systems, prompt injection countermeasures, and robust boundary design.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Introduction to AI Security certificate</li>
+                      <li>AI Security University, September 2026</li>
+                      <li>Prompt injection taxonomy and defensive boundaries</li>
+                      <li>Model vulnerability scanning &amp; red-teaming fundamentals</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </>
           )
         };
 
@@ -713,52 +864,87 @@ export default function ProjectModal({
           n: 'Found SQL injection, XSS and access-control weaknesses.',
           content: (
             <>
-              <div className="panel">
-                <ul style={{ margin: 0, paddingLeft: '18px' }}>
-                  <li>Network VAPT with Nmap and Nessus</li>
-                  <li>Web application testing with Burp Suite</li>
-                  <li>Firewall configuration reviews (FortiGate, MikroTik)</li>
-                  <li>Network architecture and CIS configuration reviews</li>
-                  <li>Written reports and client communication</li>
-                </ul>
+              <div className="alt">
+                <div>
+                  <h2>What I worked on</h2>
+                  <p>
+                    VAPT intern, June to July 2026, Ahmedabad. Performed assessments across 20+ client environments with remediation guidance.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel">
+                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
+                      <li>Network VAPT with Nmap and Nessus</li>
+                      <li>Web application testing with Burp Suite</li>
+                      <li>Firewall configuration reviews (FortiGate, MikroTik)</li>
+                      <li>Network architecture and CIS configuration reviews</li>
+                      <li>Written reports and client communication</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
 
-              <div style={{ marginTop: '30px' }}>
-                <h2>Sample report</h2>
-                <p style={{ color: 'var(--mu)', marginBottom: '12px' }}>
-                  Fictional example for “Example Corp”. No client data.
-                </p>
-                <div className="panel scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>ID</th>
-                        <th>Check</th>
-                        <th>Status</th>
-                        <th>Fix</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>FW-01</td>
-                        <td>Admin access limited to trusted addresses</td>
-                        <td>Non-compliant</td>
-                        <td>Restrict management to the admin subnet</td>
-                      </tr>
-                      <tr>
-                        <td>FW-02</td>
-                        <td>Default admin account renamed</td>
-                        <td>Compliant</td>
-                        <td>Keep it</td>
-                      </tr>
-                      <tr>
-                        <td>FW-03</td>
-                        <td>Unused services disabled</td>
-                        <td>Non-compliant</td>
-                        <td>Turn off Telnet and FTP</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <div className="alt">
+                <div>
+                  <h2>Sample report (fictional)</h2>
+                  <p style={{ color: 'var(--mu)', marginBottom: '12px' }}>
+                    Fictional example for “Example Corp”. No client data.
+                  </p>
+                  <p>
+                    Standard firewall configuration review sheet showing check identifiers, compliance verification, and actionable remediation recommendations.
+                  </p>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="panel scroll" style={{ overflowX: 'auto' }}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ID</th>
+                          <th>Check</th>
+                          <th>Status</th>
+                          <th>Fix</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>FW-01</td>
+                          <td>Admin access limited to trusted addresses</td>
+                          <td><span style={{ color: '#e0503c', fontWeight: 600 }}>Non-compliant</span></td>
+                          <td>Restrict management to the admin subnet</td>
+                        </tr>
+                        <tr>
+                          <td>FW-02</td>
+                          <td>Default admin account renamed</td>
+                          <td><span style={{ color: '#2fb36f', fontWeight: 600 }}>Compliant</span></td>
+                          <td>Keep it</td>
+                        </tr>
+                        <tr>
+                          <td>FW-03</td>
+                          <td>Unused services disabled</td>
+                          <td><span style={{ color: '#e0503c', fontWeight: 600 }}>Non-compliant</span></td>
+                          <td>Turn off Telnet and FTP</td>
+                        </tr>
+                        <tr>
+                          <td>FW-04</td>
+                          <td>Outbound egress filtering enabled</td>
+                          <td><span style={{ color: '#2fb36f', fontWeight: 600 }}>Compliant</span></td>
+                          <td>Block unauthorized outbound ports</td>
+                        </tr>
+                        <tr>
+                          <td>FW-05</td>
+                          <td>NTP server synchronized</td>
+                          <td><span style={{ color: '#2fb36f', fontWeight: 600 }}>Compliant</span></td>
+                          <td>Maintain reliable audit timestamps</td>
+                        </tr>
+                        <tr>
+                          <td>FW-06</td>
+                          <td>SNMP v1/v2c community strings replaced</td>
+                          <td><span style={{ color: '#e0503c', fontWeight: 600 }}>Non-compliant</span></td>
+                          <td>Upgrade to SNMPv3 with auth and priv</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </>
@@ -833,6 +1019,7 @@ export default function ProjectModal({
   const project = getProjectData(projectId);
   if (!project) return null;
 
+  const prevProject = getProjectData(prevId);
   const nextProject = getProjectData(nextId);
 
   return (
@@ -888,15 +1075,35 @@ export default function ProjectModal({
         {project.content}
 
         {/* Footer Navigation */}
-        <div className="row" style={{ marginTop: '44px', justifyContent: 'space-between' }}>
-          <button type="button" className="btn" onClick={onClose} data-close>
-            &larr; Back to where you were
-          </button>
+        <div
+          className="row"
+          style={{
+            marginTop: '44px',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px'
+          }}
+        >
+          <div className="row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+            {prevProject && (
+              <button
+                type="button"
+                className="btn"
+                onClick={(e) => onOpenProject && onOpenProject(prevId, e)}
+                data-open={prevId}
+              >
+                &larr; Prev: {prevProject.t}
+              </button>
+            )}
+            <button type="button" className="btn" onClick={onClose} data-close>
+              Back to where you were
+            </button>
+          </div>
           {nextProject && (
             <button
               type="button"
               className="btn p"
-              onClick={() => onOpenProject && onOpenProject(nextId)}
+              onClick={(e) => onOpenProject && onOpenProject(nextId, e)}
               data-open={nextId}
             >
               Next: {nextProject.t} &rarr;

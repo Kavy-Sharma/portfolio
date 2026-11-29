@@ -136,8 +136,8 @@ export default function HomePage() {
     });
   };
 
-  // Open Project Window
-  const handleOpenWindow = (id) => {
+  // Open Project Window with reveal transition
+  const handleOpenWindow = (id, clickEvent) => {
     setHoveredWindowId(null);
     const currentY = window.scrollY;
     savedYRef.current = currentY;
@@ -146,17 +146,62 @@ export default function HomePage() {
     } catch (e) {}
 
     stop();
-    navigate(`/project/${id}`);
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (clickEvent && clickEvent.clientX) {
+      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
+      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
+    } else {
+      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
+      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
+    }
+
+    if (!calm && document.startViewTransition) {
+      document.startViewTransition(() => {
+        navigate(`/project/${id}`);
+      });
+    } else {
+      navigate(`/project/${id}`);
+    }
   };
 
   // Close Any Open Layer and Return to Exact Earlier Scroll Position
-  const handleCloseModal = () => {
-    navigate('/');
+  const handleCloseModal = (clickEvent) => {
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (clickEvent && clickEvent.clientX) {
+      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
+      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
+    } else {
+      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
+      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
+    }
+
+    if (!calm && document.startViewTransition) {
+      document.startViewTransition(() => {
+        navigate('/');
+      });
+    } else {
+      navigate('/');
+    }
   };
 
-  // Next Project in modal
-  const handleNextProject = (nextId) => {
-    navigate(`/project/${nextId}`);
+  // Next / Prev Project in modal with reveal transition
+  const handleNextProject = (nextId, clickEvent) => {
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (clickEvent && clickEvent.clientX) {
+      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
+      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
+    } else {
+      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
+      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
+    }
+
+    if (!calm && document.startViewTransition) {
+      document.startViewTransition(() => {
+        navigate(`/project/${nextId}`);
+      });
+    } else {
+      navigate(`/project/${nextId}`);
+    }
   };
 
   // Cinematic Door Knock & Zoom Entry to Room
