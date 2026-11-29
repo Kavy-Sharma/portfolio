@@ -16,15 +16,6 @@ export default function ProjectStoryPage() {
       onOpenProject={(nextId) => navigate(`/project/${nextId}`)}
       isDark={isDark}
       onToggleTheme={(m, e) => setMode(m, e)}
-      onTriggerFlag={(flagId) => {
-        try {
-          const flags = (localStorage.getItem('flags') || '').split(',').filter(Boolean);
-          if (!flags.includes(flagId)) {
-            flags.push(flagId);
-            localStorage.setItem('flags', flags.join(','));
-          }
-        } catch (e) {}
-      }}
     />
   );
 }

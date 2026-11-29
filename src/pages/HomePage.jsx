@@ -56,18 +56,6 @@ export default function HomePage() {
   // Toast
   const [toastMessage, setToastMessage] = useState('');
 
-  // Flags System (3 flags: 'foot', 'roof', 'aegis')
-  const [flags, setFlags] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return (localStorage.getItem('flags') || '').split(',').filter(Boolean);
-      } catch (e) {
-        return [];
-      }
-    }
-    return [];
-  });
-
   // Set history scrollRestoration to manual so browser doesn't overwrite our scroll restoration
   useEffect(() => {
     if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
@@ -123,28 +111,6 @@ export default function HomePage() {
 
   const showToast = (msg) => {
     setToastMessage(msg);
-  };
-
-  const handleTriggerFlag = (flagId) => {
-    setFlags((prev) => {
-      if (prev.includes(flagId)) {
-        showToast(`You already found this flag. (${prev.length} of 3 found)`);
-        return prev;
-      }
-      const next = [...prev, flagId];
-      try {
-        localStorage.setItem('flags', next.join(','));
-      } catch (e) {}
-
-      if (next.length < 3) {
-        showToast(
-          `Flag ${next.length} of 3 found. Others hide: bottom of the page, the roof at night, and AegisAgent.`
-        );
-      } else {
-        showToast('All 3 flags. The hatch inside the room is unlocked.');
-      }
-      return next;
-    });
   };
 
   // Open Project Window with reveal transition
@@ -321,11 +287,9 @@ export default function HomePage() {
   const handleReset = () => {
     try {
       localStorage.removeItem('seen');
-      localStorage.removeItem('flags');
       sessionStorage.removeItem('home_scroll_y');
     } catch (e) {}
 
-    setFlags([]);
     setShowLockIntro(true);
     savedYRef.current = 0;
     scrollTo(0, { immediate: true });
@@ -359,7 +323,6 @@ export default function HomePage() {
               onOpenRoom={handleOpenRoom}
               onHoverWindow={(id) => setHoveredWindowId(id)}
               onLeaveWindow={() => setHoveredWindowId(null)}
-              onTriggerFlag={handleTriggerFlag}
             />
           </Hero>
 
@@ -373,11 +336,7 @@ export default function HomePage() {
           <IdBadge />
 
           {/* Footer */}
-          <Footer
-            flagsCount={flags.length}
-            onTriggerFlag={handleTriggerFlag}
-            onReset={handleReset}
-          />
+          <Footer onReset={handleReset} />
         </div>
       </div>
 
@@ -397,7 +356,6 @@ export default function HomePage() {
         onOpenProject={handleNextProject}
         isDark={isDark}
         onToggleTheme={(m, e) => setMode(m, e)}
-        onTriggerFlag={handleTriggerFlag}
       />
 
       {/* 6. Room Modal (.layer.room) */}
@@ -406,7 +364,6 @@ export default function HomePage() {
         onClose={handleCloseModal}
         isDark={isDark}
         onToggleTheme={(m, e) => setMode(m, e)}
-        flagsCount={flags.length}
         onToast={showToast}
       />
 

@@ -35,8 +35,7 @@ export default function ProjectModal({
   onClose,
   onOpenProject,
   isDark,
-  onToggleTheme,
-  onTriggerFlag
+  onToggleTheme
 }) {
   const navigate = useNavigate();
   const [boardState, setBoardState] = useState('ok'); // 'ok' or 'block'
@@ -498,16 +497,7 @@ export default function ProjectModal({
                     The rule detector alone caught 10 of 60 new bypasses (16.7%), with 0 of 30 false alarms. That is why the other gates exist. Local traffic is not encrypted yet.
                   </p>
                 </div>
-                <div style={{ minWidth: 0 }}>
-                  <button
-                    type="button"
-                    className="btn"
-                    data-flag="aegis"
-                    onClick={() => onTriggerFlag && onTriggerFlag('aegis')}
-                  >
-                    ⚑ You read the weak part
-                  </button>
-                </div>
+                <div style={{ minWidth: 0 }} />
               </div>
             </>
           )

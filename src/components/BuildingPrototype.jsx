@@ -46,7 +46,7 @@ export const SKILLS = [
   ['Embedded & simulation', ['aegis', 'drdo']]
 ];
 
-export default function BuildingPrototype({ isDark, onOpenWindow, onOpenRoom, onHoverWindow, onLeaveWindow, onTriggerFlag }) {
+export default function BuildingPrototype({ isDark, onOpenWindow, onOpenRoom, onHoverWindow, onLeaveWindow }) {
   const [activeSkill, setActiveSkill] = useState(null);
   const [proofText, setProofText] = useState('');
   const [carTop, setCarTop] = useState(5);
@@ -134,14 +134,6 @@ export default function BuildingPrototype({ isDark, onOpenWindow, onOpenRoom, on
             <span className="mono" id="mood">
               {darkMode ? 'Attack mode' : 'Defend mode'}
             </span>
-            <button
-              type="button"
-              className="flag night"
-              onClick={() => onTriggerFlag && onTriggerFlag('roof')}
-              aria-label="Something is on the roof"
-            >
-              ⚑
-            </button>
           </span>
         </div>
 
