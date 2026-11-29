@@ -14,7 +14,6 @@ export default function RoomModal({
   const [noteName, setNoteName] = useState('');
   const [noteFrom, setNoteFrom] = useState('');
   const [noteMsg, setNoteMsg] = useState('');
-  const [isSending, setIsSending] = useState(false);
   const rscrollRef = useRef(null);
   const infoRef = useRef(null);
 
@@ -43,11 +42,27 @@ export default function RoomModal({
     return () => clearInterval(interval);
   }, []);
 
-  // Center scroll horizontally on mount
+  // Center scroll horizontally and trigger entrance ease-in animation on open
   useEffect(() => {
-    if (isOpen && rscrollRef.current) {
-      const w = rscrollRef.current;
-      w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2;
+    if (isOpen) {
+      if (rscrollRef.current) {
+        const w = rscrollRef.current;
+        w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2;
+      }
+
+      const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!calm) {
+        const sc = document.querySelector('.rscene');
+        if (sc) {
+          sc.animate(
+            [
+              { transform: 'scale(1.7) translateY(6%)', filter: 'blur(8px)' },
+              { transform: 'scale(1)', filter: 'blur(0)' }
+            ],
+            { duration: 1500, easing: 'cubic-bezier(.16,1,.3,1)' }
+          );
+        }
+      }
     }
   }, [isOpen]);
 
@@ -61,6 +76,25 @@ export default function RoomModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  // Mouse parallax across window when room is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleMove = (e) => {
+      const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm || e.pointerType === 'touch') return;
+      const sc = document.querySelector('.rscene');
+      if (!sc) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      sc.querySelectorAll('.lyr').forEach((l) => {
+        const z = parseFloat(l.getAttribute('data-z') || 0);
+        l.style.transform = `translate(${-x * z}px, ${-y * z * 0.5}px)`;
+      });
+    };
+    window.addEventListener('pointermove', handleMove);
+    return () => window.removeEventListener('pointermove', handleMove);
+  }, [isOpen]);
 
   const handleCopyMail = () => {
     if (navigator.clipboard) {
@@ -76,7 +110,7 @@ export default function RoomModal({
   const handleSealAndCopyNote = async () => {
     const text = `To: ${MAIL}\nFrom: ${noteName || '(name)'}, ${noteFrom || '(team)'}\n\n${noteMsg || 'Hello Kavy,'}`;
     
-    // Copy to clipboard
+    // Copy formatted note to clipboard
     let copied = false;
     if (navigator.clipboard) {
       try {
@@ -85,38 +119,15 @@ export default function RoomModal({
       } catch (e) {}
     }
 
-    // Try sending via Web3Forms if VITE_FORM_KEY is available
-    const formKey = import.meta.env.VITE_FORM_KEY || import.meta.env.FORM_KEY || '885a2c8a-0b6e-4e9d-92b4-b1dd793e3035';
-    if (formKey && noteMsg.trim()) {
-      setIsSending(true);
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: formKey,
-            name: noteName || 'Anonymous Visitor',
-            from_entity: noteFrom || 'Portfolio Visitor',
-            message: noteMsg,
-            email: 'kavysharma196@gmail.com',
-            subject: `Portfolio Room Note from ${noteName || 'Visitor'}`
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          if (onToast) onToast('Note sent and copied to clipboard.');
-          setNoteMsg('');
-          setIsSending(false);
-          return;
-        }
-      } catch (err) {
-        // Fall back to clipboard toast
+    if (copied) {
+      if (onToast) onToast('Note copied. Paste it into your email.');
+    } else {
+      const msgEl = document.getElementById('nMsg');
+      if (msgEl) {
+        msgEl.value = text;
+        msgEl.select();
       }
-      setIsSending(false);
-    }
-
-    if (onToast) {
-      onToast(copied ? 'Note copied. Paste it into your email.' : 'Select and copy the note');
+      if (onToast) onToast('Select and copy the note');
     }
   };
 
@@ -127,7 +138,7 @@ export default function RoomModal({
     }
   };
 
-  // Parallax on mouse move
+  // Parallax on mouse move directly over container
   const handlePointerMove = (e) => {
     const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm || e.pointerType === 'touch') return;
@@ -788,15 +799,26 @@ export default function RoomModal({
                   placeholder="What is on your mind?"
                   aria-label="Message"
                 />
-                <button
-                  type="button"
-                  className="btn p"
-                  onClick={handleSealAndCopyNote}
-                  disabled={isSending}
-                >
-                  {isSending ? 'Sending note...' : 'Seal and copy the note'}
-                </button>
-                <p className="mono">Prototype: copies note to email format &amp; transmits to Kavy.</p>
+                <div className="row" style={{ marginTop: '4px' }}>
+                  <button
+                    type="button"
+                    className="btn p"
+                    onClick={handleSealAndCopyNote}
+                  >
+                    Seal and copy the note
+                  </button>
+                  <a
+                    className="btn"
+                    href={`mailto:${MAIL}?subject=${encodeURIComponent(
+                      `Note from ${noteName || 'Visitor'}`
+                    )}&body=${encodeURIComponent(
+                      `To: ${MAIL}\nFrom: ${noteName || '(name)'}, ${noteFrom || '(team)'}\n\n${noteMsg || 'Hello Kavy,'}`
+                    )}`}
+                  >
+                    Open in mail
+                  </a>
+                </div>
+                <p className="mono">Copies your note. Paste it into an email.</p>
               </div>
             </>
           )}
@@ -836,7 +858,7 @@ export default function RoomModal({
                 style={{ display: 'inline-block', marginTop: '10px' }}
                 target="_blank"
                 rel="noopener noreferrer"
-                href="https://kavysharma-portfolio.vercel.app/resume"
+                href="/resume"
               >
                 Take a copy
               </a>

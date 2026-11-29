@@ -88,6 +88,11 @@ export default function HomePage() {
       const doorBtn = document.getElementById('door');
       if (doorBtn) doorBtn.classList.remove('opened');
       document.querySelectorAll('.cine').forEach((c) => c.classList.remove('on'));
+      const homeEl = document.getElementById('home');
+      if (homeEl) {
+        homeEl.style.transform = '';
+        homeEl.style.transformOrigin = '';
+      }
 
       start();
       resize();
@@ -215,6 +220,8 @@ export default function HomePage() {
 
         await new Promise((r) => setTimeout(r, 2050));
         zoomAnim.cancel();
+        homeEl.style.transform = '';
+        homeEl.style.transformOrigin = '';
       }
     }
 
