@@ -70,7 +70,7 @@ export default function TraceRoute({ onOpenHop }) {
   }, []);
 
   return (
-    <section className="s" id="journey">
+    <section className="s sr-sec" id="journey">
       <h2 className="gh">Trace route</h2>
       <p style={{ color: 'var(--mu)' }}>
         The hops that got me here. Scroll, and follow the packet.
@@ -86,7 +86,7 @@ export default function TraceRoute({ onOpenHop }) {
             type="button"
             className={`hop ${activeHops.includes(i) ? 'on' : ''}`}
             data-open={id}
-            onClick={() => onOpenHop && onOpenHop(id)}
+            onClick={(e) => onOpenHop && onOpenHop(id, e)}
           >
             <span className="mono">Hop {i + 1} &middot; {date}</span>
             <b>{title}</b>

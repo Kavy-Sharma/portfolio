@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import resumeData from '../../data/resume.json';
@@ -9,10 +9,21 @@ export default function ResumePage() {
   const navigate = useNavigate();
   const { isDark, setMode } = useTheme();
 
-  const handleBack = (e) => {
-    e.preventDefault();
+  const handleBack = useCallback((e) => {
+    if (e && e.preventDefault) e.preventDefault();
     navigateWithReveal(navigate, '/', e);
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        handleBack(e);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleBack]);
 
   const handlePrint = (e) => {
     e.preventDefault();

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { prefersReducedMotion } from '../utils/projectTransitions';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 
 const MAIL = 'kavysharma196@gmail.com';
@@ -24,6 +25,7 @@ export default function RoomModal({
   const [isSending, setIsSending] = useState(false);
   const [isFolding, setIsFolding] = useState(false);
   const [isFlying, setIsFlying] = useState(false);
+  const [isClosingSheet, setIsClosingSheet] = useState(false);
   const [sendError, setSendError] = useState('');
   const [showMailFallback, setShowMailFallback] = useState(false);
 
@@ -40,6 +42,7 @@ export default function RoomModal({
       setIsSending(false);
       setIsFolding(false);
       setIsFlying(false);
+      setIsClosingSheet(false);
       setSendError('');
       setShowMailFallback(false);
     }
@@ -64,7 +67,7 @@ export default function RoomModal({
   }, [isOpen, activeObject, isFolding, isFlying, onClose]);
 
   const openObject = (objType, e) => {
-    if (isFolding || isFlying) return;
+    if (isFolding || isFlying || isClosingSheet) return;
     const btn = e.currentTarget;
     lastObjRef.current = btn;
     if (deskRef.current && btn) {
@@ -75,10 +78,17 @@ export default function RoomModal({
     setSendError('');
     setShowMailFallback(false);
     setCopiedMail(false);
+    setIsClosingSheet(false);
     setActiveObject(objType);
   };
 
-  const shutObject = () => {
+  const shutObject = async () => {
+    if (isClosingSheet) return;
+    if (!prefersReducedMotion() && activeObject && !isFlying) {
+      setIsClosingSheet(true);
+      await wait(280);
+    }
+    setIsClosingSheet(false);
     setActiveObject(null);
     setIsFolding(false);
     setIsFlying(false);
@@ -282,7 +292,7 @@ export default function RoomModal({
                   : activeObject === 'phone'
                   ? 'dev'
                   : 'doc'
-              } ${isFolding ? 'fold' : ''}`}
+              } ${isFolding ? 'fold' : ''} ${isClosingSheet ? 'closing' : ''}`}
               role="dialog"
               aria-modal="true"
               aria-label={

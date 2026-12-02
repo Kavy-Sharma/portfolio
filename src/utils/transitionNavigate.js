@@ -84,6 +84,9 @@ export function navigateWithReveal(navigate, to, event, options = {}) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
+      if (window.lenis) {
+        window.lenis.scrollTo(0, { immediate: true, force: true });
+      }
     });
 
     document.documentElement.style.scrollBehavior = prevHtmlScroll;

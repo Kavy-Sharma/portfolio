@@ -24,7 +24,7 @@ export default function IdBadge() {
   };
 
   return (
-    <section className="s me" id="about">
+    <section className="s me sr-sec" id="about">
       {/* Left Column: 3D ID Badge */}
       <div>
         <div className="lan" />

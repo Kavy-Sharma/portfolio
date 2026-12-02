@@ -1,11 +1,26 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { prefersReducedMotion } from '../utils/projectTransitions';
 
 export default function SpareKeyModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [copied, setCopied] = useState(false);
   const keyPressesRef = useRef([]);
   const previousActiveElementRef = useRef(null);
   const closeButtonRef = useRef(null);
+
+  const handleClose = useCallback(() => {
+    if (!isOpen || isClosing) return;
+    if (prefersReducedMotion()) {
+      setIsOpen(false);
+      return;
+    }
+    setIsClosing(true);
+    setTimeout(() => {
+      setIsClosing(false);
+      setIsOpen(false);
+    }, 200);
+  }, [isOpen, isClosing]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -18,7 +33,7 @@ export default function SpareKeyModal() {
       // Close on Escape if open
       if (isOpen && e.key === 'Escape') {
         e.preventDefault();
-        setIsOpen(false);
+        handleClose();
         return;
       }
 
@@ -31,6 +46,7 @@ export default function SpareKeyModal() {
         if (recent.length >= 3) {
           keyPressesRef.current = [];
           previousActiveElementRef.current = document.activeElement;
+          setIsClosing(false);
           setIsOpen(true);
         }
       }
@@ -38,7 +54,7 @@ export default function SpareKeyModal() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   // Manage focus when modal opens/closes
   useEffect(() => {
@@ -76,7 +92,7 @@ export default function SpareKeyModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="spare-key-title"
-      onClick={() => setIsOpen(false)}
+      onClick={handleClose}
       style={{
         position: 'fixed',
         inset: 0,
@@ -87,7 +103,9 @@ export default function SpareKeyModal() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '20px'
+        padding: '20px',
+        opacity: isClosing ? 0 : 1,
+        transition: 'opacity 0.2s ease'
       }}
     >
       <div
@@ -102,13 +120,15 @@ export default function SpareKeyModal() {
           width: '100%',
           boxShadow: '0 24px 60px -12px var(--glow), 0 0 0 1px var(--ln)',
           position: 'relative',
-          animation: 'fadeScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          transform: isClosing ? 'scale(0.95) translateY(8px)' : 'scale(1) translateY(0)',
+          transition: 'transform 0.2s cubic-bezier(0.6, 0, 0.2, 1)',
+          animation: isClosing ? 'none' : 'fadeScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
         <button
           ref={closeButtonRef}
           type="button"
-          onClick={() => setIsOpen(false)}
+          onClick={handleClose}
           aria-label="Close spare key note"
           style={{
             position: 'absolute',
@@ -205,7 +225,7 @@ export default function SpareKeyModal() {
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
             type="button"
-            onClick={() => setIsOpen(false)}
+            onClick={handleClose}
             style={{
               background: 'var(--ink)',
               color: 'var(--bg)',

@@ -5,6 +5,7 @@ const ScrollContext = createContext(null);
 
 export function ScrollProvider({ children }) {
   const lenisRef = useRef(null);
+  const stoppedRef = useRef(false);
 
   useEffect(() => {
     const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +17,9 @@ export function ScrollProvider({ children }) {
     });
 
     lenisRef.current = lenis;
+    if (stoppedRef.current) {
+      lenis.stop();
+    }
     if (typeof window !== 'undefined') {
       window.lenis = lenis;
     }
@@ -53,10 +57,12 @@ export function ScrollProvider({ children }) {
   };
 
   const stop = () => {
+    stoppedRef.current = true;
     lenisRef.current?.stop();
   };
 
   const start = () => {
+    stoppedRef.current = false;
     lenisRef.current?.start();
   };
 

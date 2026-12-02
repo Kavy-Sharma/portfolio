@@ -37,6 +37,11 @@ export default function LockIntro({ isActive, onFinish }) {
       document.body.style.overflow = '';
       start();
     }
+    return () => {
+      document.body.classList.remove('pre');
+      document.body.style.overflow = '';
+      start();
+    };
   }, [isActive]);
 
   const release = () => {
