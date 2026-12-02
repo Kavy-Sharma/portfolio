@@ -1,4 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
+import stats from '../../data/stats.json';
+
+const TOTAL_LABS =
+  stats.portswigger.apprentice[0] +
+  stats.portswigger.practitioner[0] +
+  stats.portswigger.expert[0];
 
 export const FLOORS = [
   [
@@ -23,8 +29,8 @@ export const FLOORS = [
     '2',
     'PROVE',
     [
-      ['ps', 'PortSwigger', '105 labs'],
-      ['thm', 'TryHackMe', 'Top 8%'],
+      ['ps', 'PortSwigger', `${TOTAL_LABS} labs`],
+      ['thm', 'TryHackMe', `Top ${stats.tryhackme.top_percent}%`],
       ['ctf', 'CTF + AI cert', 'Sea of Secrets, solo']
     ]
   ],

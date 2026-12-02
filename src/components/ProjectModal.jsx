@@ -1,16 +1,18 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import WorkPageLayout from './WorkPageLayout';
 import StoryLayout from './StoryLayout';
-import PhishSimStory from './demos/PhishSimStory';
-import AegisStory from './demos/AegisStory';
-import SentinelFlowStory from './demos/SentinelFlowStory';
-import SafeLineStory from './demos/SafeLineStory';
-import TechDefenceStory from './demos/TechDefenceStory';
-import DrdoStory from './demos/DrdoStory';
-import WriteupsStory from './demos/WriteupsStory';
-import ThmStory from './demos/ThmStory';
-import CtfStory from './demos/CtfStory';
 import { prefersReducedMotion } from '../utils/projectTransitions';
+
+const PhishSimStory = lazy(() => import('./demos/PhishSimStory'));
+const AegisStory = lazy(() => import('./demos/AegisStory'));
+const SentinelFlowStory = lazy(() => import('./demos/SentinelFlowStory'));
+const SafeLineStory = lazy(() => import('./demos/SafeLineStory'));
+const TechDefenceStory = lazy(() => import('./demos/TechDefenceStory'));
+const DrdoStory = lazy(() => import('./demos/DrdoStory'));
+const WriteupsStory = lazy(() => import('./demos/WriteupsStory'));
+const PortSwiggerStory = lazy(() => import('./demos/PortSwiggerStory'));
+const ThmStory = lazy(() => import('./demos/ThmStory'));
+const CtfStory = lazy(() => import('./demos/CtfStory'));
 
 export const ORDER = [
   'phish',
@@ -154,50 +156,6 @@ export default function ProjectModal({
   const prevId = ORDER[(currentIdx - 1 + ORDER.length) % ORDER.length];
   const nextId = ORDER[(currentIdx + 1) % ORDER.length];
 
-  const ring = (solved, total, label) => {
-    const radius = 52;
-    const circumference = 2 * Math.PI * radius;
-    const strokeDash = (circumference * solved) / total;
-
-    return (
-      <figure key={label} style={{ margin: 0, textAlign: 'center' }}>
-        <svg
-          width="140"
-          height="140"
-          viewBox="0 0 140 140"
-          role="img"
-          aria-label={`${solved} of ${total} ${label}`}
-        >
-          <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--ln)" strokeWidth="14" />
-          <circle
-            cx="70"
-            cy="70"
-            r={radius}
-            fill="none"
-            stroke="var(--ac)"
-            strokeWidth="14"
-            strokeLinecap="round"
-            strokeDasharray={`${strokeDash} ${circumference}`}
-            transform="rotate(-90 70 70)"
-          />
-          <text
-            x="70"
-            y="77"
-            textAnchor="middle"
-            fontSize="24"
-            fontWeight="700"
-            fill="var(--ink)"
-          >
-            {solved}/{total}
-          </text>
-        </svg>
-        <figcaption style={{ fontSize: '12px', marginTop: '6px', color: 'var(--mu)' }}>
-          {label}
-        </figcaption>
-      </figure>
-    );
-  };
-
   const getProjectData = (id) => {
     switch (id) {
       case 'phish':
@@ -249,56 +207,9 @@ export default function ProjectModal({
         return {
           f: '2 · PROVE',
           t: 'PortSwigger',
-          l: '105 Web Security Academy labs solved.',
-          d: 'Each lab teaches the fix too.',
-          n: 'Each lab is an attack that has to work.',
-          content: (
-            <>
-              <div className="alt">
-                <div>
-                  <h2>105 Web Security Academy labs solved</h2>
-                  <p>
-                    Structured practice across Apprentice, Practitioner, and Expert tiers in PortSwigger Web Security Academy.
-                  </p>
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    className="panel rings"
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-around',
-                      gap: '12px',
-                      flexWrap: 'wrap'
-                    }}
-                  >
-                    {ring(31, 64, 'Apprentice')}
-                    {ring(67, 175, 'Practitioner')}
-                    {ring(7, 40, 'Expert')}
-                  </div>
-                </div>
-              </div>
-
-              <div className="alt">
-                <div>
-                  <h2>Real-world vulnerabilities</h2>
-                  <p>
-                    Each lab requires successfully exploiting a vulnerability in a simulated web application and understanding the exact architectural fix required to prevent it.
-                  </p>
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <div className="panel">
-                    <ul style={{ margin: 0, paddingLeft: '18px' }}>
-                      <li>SQL Injection (UNION-based, blind with conditional errors &amp; time delays)</li>
-                      <li>Cross-Site Scripting (DOM, Reflected, Stored, and CSP bypasses)</li>
-                      <li>Server-Side Request Forgery (SSRF) against cloud metadata endpoints</li>
-                      <li>Broken Object Level Authorization (IDOR) and logic flaws</li>
-                      <li>OAuth 2.0 authentication vulnerabilities and token redirection</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </>
-          )
+          story: true,
+          initialChapter: 'Labs',
+          content: <PortSwiggerStory />
         };
 
       case 'thm':
@@ -403,7 +314,7 @@ export default function ProjectModal({
           initialChapter={project.initialChapter || project.t}
           footer={footerNav}
         >
-          {project.content}
+          <Suspense fallback={null}>{project.content}</Suspense>
         </StoryLayout>
       ) : (
         <>

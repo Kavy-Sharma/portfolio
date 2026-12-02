@@ -1,6 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { navigateWithReveal } from '../utils/transitionNavigate';
+import stats from '../../data/stats.json';
+
+const TOTAL_LABS =
+  stats.portswigger.apprentice[0] +
+  stats.portswigger.practitioner[0] +
+  stats.portswigger.expert[0];
 
 export default function Hero({ onOpenRoom, children }) {
   const navigate = useNavigate();
@@ -25,15 +31,15 @@ export default function Hero({ onOpenRoom, children }) {
         </p>
         <div className="proofs">
           <div>
-            <b>20+</b>
+            <b>{stats.client_tests_plus}+</b>
             <small>client environments as VAPT intern</small>
           </div>
           <div>
-            <b>105</b>
+            <b>{TOTAL_LABS}</b>
             <small>PortSwigger labs solved</small>
           </div>
           <div>
-            <b>Top 8%</b>
+            <b>Top {stats.tryhackme.top_percent}%</b>
             <small>on TryHackMe</small>
           </div>
         </div>
