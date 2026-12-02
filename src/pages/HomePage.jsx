@@ -1,7 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import { useScroll } from '../context/ScrollContext';
+import { navigateWithReveal } from '../utils/transitionNavigate';
+import {
+  PROJECT_FLOOR_META,
+  prefersReducedMotion,
+  runWindowGrow,
+  runWindowShrink,
+  runLiftDoors,
+  setupScrollReveals
+} from '../utils/projectTransitions';
 import LockIntro from '../components/LockIntro';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
@@ -23,6 +33,10 @@ export default function HomePage() {
 
   // Scroll Position Memory for Back Navigation
   const savedYRef = useRef(0);
+  const fromElRef = useRef(null);
+  const fromIdRef = useRef(null);
+  const transBusyRef = useRef(false);
+  const [pageRevealReady, setPageRevealReady] = useState(true);
 
   // Derive active modal from route pathname (supports direct URLs & browser history)
   const openProjectId = location.pathname.startsWith('/project/')
@@ -63,6 +77,26 @@ export default function HomePage() {
     }
   }, []);
 
+  // Scroll reveals on home sections (900ms, 48px, transform/opacity only, skip for reduced motion)
+  useEffect(() => {
+    return setupScrollReveals({
+      rootEl: null,
+      selector: '#home .sr-sec',
+      ready: true,
+      onlyBelowFold: true
+    });
+  }, []);
+
+  // Ensure HomePage never leaves document scroll locked when unmounting to another route
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+      document.body.classList.remove('pre');
+      document.querySelectorAll('.cine').forEach((c) => c.classList.remove('on'));
+      start();
+    };
+  }, [start]);
+
   // Handle route changes and scroll restoration (closing modals, browser Back, etc.)
   const prevPathRef = useRef(location.pathname);
   useEffect(() => {
@@ -87,9 +121,15 @@ export default function HomePage() {
 
       // Handle section scroll target (e.g. from /notes header nav) or restore earlier scroll
       let scrollTargetId = null;
+      let restoreFromNotesY = null;
       try {
         scrollTargetId = sessionStorage.getItem('scroll_target');
         if (scrollTargetId) sessionStorage.removeItem('scroll_target');
+        const notesY = sessionStorage.getItem('restore_home_scroll');
+        if (notesY !== null) {
+          restoreFromNotesY = parseInt(notesY, 10) || 0;
+          sessionStorage.removeItem('restore_home_scroll');
+        }
       } catch (e) {}
 
       if (scrollTargetId) {
@@ -97,6 +137,9 @@ export default function HomePage() {
           const el = document.getElementById(scrollTargetId);
           if (el) scrollTo(el, { duration: 0.9 });
         }, 100);
+      } else if (restoreFromNotesY !== null) {
+        window.scrollTo(0, restoreFromNotesY);
+        scrollTo(restoreFromNotesY, { immediate: true, force: true });
       } else if (prev.startsWith('/project/') || prev === '/room') {
         const stored = sessionStorage.getItem('home_scroll_y');
         const targetY = savedYRef.current || (stored ? parseInt(stored, 10) : 0);
@@ -113,8 +156,8 @@ export default function HomePage() {
     setToastMessage(msg);
   };
 
-  // Open Project Window with reveal transition
-  const handleOpenWindow = (id, clickEvent) => {
+  // (1) Clicking any window or TraceRoute/Arsenal tile grows it over 1000ms cubic-bezier(.6,0,.2,1)
+  const handleOpenWindow = async (id, clickEvent) => {
     setHoveredWindowId(null);
     const currentY = window.scrollY;
     savedYRef.current = currentY;
@@ -122,86 +165,191 @@ export default function HomePage() {
       sessionStorage.setItem('home_scroll_y', String(currentY));
     } catch (e) {}
 
-    stop();
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    if (clickEvent && clickEvent.clientX) {
-      x = clickEvent.clientX;
-      y = clickEvent.clientY;
-    } else if (clickEvent && clickEvent.currentTarget && typeof clickEvent.currentTarget.getBoundingClientRect === 'function') {
-      const rect = clickEvent.currentTarget.getBoundingClientRect();
-      x = rect.left + rect.width / 2;
-      y = rect.top + rect.height / 2;
+    if (transBusyRef.current) return;
+    transBusyRef.current = true;
+
+    const clickedEl =
+      clickEvent?.currentTarget && clickEvent.currentTarget.isConnected
+        ? clickEvent.currentTarget
+        : null;
+    const buildingWinEl = document.querySelector(`#home .win[data-open="${id}"]`);
+    // Use the actual clicked tile (.win, TraceRoute .hop, SkillsRadar .btn) unless a floor .num button was clicked
+    const originEl =
+      clickedEl && !clickedEl.classList?.contains('num')
+        ? clickedEl
+        : buildingWinEl || clickedEl;
+
+    fromElRef.current = originEl || null;
+    fromIdRef.current = id;
+
+    let rect = originEl?.getBoundingClientRect?.() || null;
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      const cx = clickEvent?.clientX || window.innerWidth / 2;
+      const cy = clickEvent?.clientY || window.innerHeight / 2;
+      rect = { left: cx - 80, top: cy - 40, width: 160, height: 80 };
     }
 
-    try {
-      sessionStorage.setItem('lastOpenOrigin', JSON.stringify({ x, y }));
-    } catch (e) {}
+    // Floor 3 Vulnerability Table opens /notes directly with the same window-grow transition
+    if (id === 'notes') {
+      try {
+        sessionStorage.setItem(
+          'vt_origin_home',
+          JSON.stringify({ selector: '#home .win[data-open="notes"]', scrollY: currentY })
+        );
+      } catch (e) {}
 
-    document.documentElement.style.setProperty('--x', `${x}px`);
-    document.documentElement.style.setProperty('--y', `${y}px`);
-    document.documentElement.classList.remove('vt-back');
-
-    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!calm && document.startViewTransition) {
-      document.startViewTransition(() => {
-        navigate(`/project/${id}`);
-      });
-    } else {
-      navigate(`/project/${id}`);
-    }
-  };
-
-  // Close Any Open Layer and Return to Exact Earlier Scroll Position (Reverse View Transition)
-  const handleCloseModal = (clickEvent) => {
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    try {
-      const saved = sessionStorage.getItem('lastOpenOrigin');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
-          x = parsed.x;
-          y = parsed.y;
-        }
+      try {
+        await runWindowGrow({
+          rect,
+          onSwap: () => {
+            flushSync(() => {
+              navigate('/notes');
+            });
+            window.scrollTo(0, 0);
+            if (window.lenis) {
+              window.lenis.scrollTo(0, { immediate: true, force: true });
+            }
+          }
+        });
+      } finally {
+        transBusyRef.current = false;
       }
-    } catch (e) {}
+      return;
+    }
 
-    document.documentElement.style.setProperty('--x', `${x}px`);
-    document.documentElement.style.setProperty('--y', `${y}px`);
-    document.documentElement.classList.add('vt-back');
+    stop();
 
-    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!calm && document.startViewTransition) {
-      const vt = document.startViewTransition(() => {
-        navigate('/');
+    try {
+      await runWindowGrow({
+        rect,
+        onSwap: () => {
+          flushSync(() => {
+            setPageRevealReady(false);
+            navigate(`/project/${id}`);
+          });
+        },
+        onRevealReady: () => {
+          requestAnimationFrame(() => {
+            setPageRevealReady(true);
+          });
+        }
       });
-      vt.finished.finally(() => {
-        document.documentElement.classList.remove('vt-back');
-      });
-    } else {
-      document.documentElement.classList.remove('vt-back');
-      navigate('/');
+    } finally {
+      transBusyRef.current = false;
     }
   };
 
-  // Next / Prev Project in modal with reveal transition
-  const handleNextProject = (nextId, clickEvent) => {
-    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (clickEvent && clickEvent.clientX) {
-      document.documentElement.style.setProperty('--x', `${clickEvent.clientX}px`);
-      document.documentElement.style.setProperty('--y', `${clickEvent.clientY}px`);
-    } else {
-      document.documentElement.style.setProperty('--x', `${window.innerWidth / 2}px`);
-      document.documentElement.style.setProperty('--y', `${window.innerHeight / 2}px`);
+  // (2) Back shrinks into the same window over 800ms and keeps scroll position
+  const handleCloseModal = async () => {
+    if (isRoomOpen) {
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight / 2;
+      try {
+        const doorRect = document.getElementById('door')?.getBoundingClientRect();
+        if (doorRect && doorRect.width > 0) {
+          x = doorRect.left + doorRect.width / 2;
+          y = doorRect.top + doorRect.height / 2;
+        }
+      } catch (e) {}
+
+      document.documentElement.style.setProperty('--x', `${x}px`);
+      document.documentElement.style.setProperty('--y', `${y}px`);
+      document.documentElement.classList.add('vt-back');
+
+      if (!prefersReducedMotion() && document.startViewTransition) {
+        const vt = document.startViewTransition(() => {
+          flushSync(() => {
+            navigate('/');
+          });
+        });
+        vt.finished.finally(() => {
+          document.documentElement.classList.remove('vt-back');
+        });
+      } else {
+        document.documentElement.classList.remove('vt-back');
+        navigate('/');
+      }
+      return;
     }
 
-    if (!calm && document.startViewTransition) {
-      document.startViewTransition(() => {
-        navigate(`/project/${nextId}`);
+    if (transBusyRef.current) return;
+    transBusyRef.current = true;
+
+    const targetY =
+      savedYRef.current ||
+      (() => {
+        try {
+          return parseInt(sessionStorage.getItem('home_scroll_y') || '0', 10) || 0;
+        } catch (e) {
+          return 0;
+        }
+      })();
+
+    const targetId = fromIdRef.current || openProjectId;
+    let focusTarget = null;
+
+    try {
+      await runWindowShrink({
+        onSwap: () => {
+          flushSync(() => {
+            navigate('/');
+          });
+          document.body.style.overflow = '';
+          start();
+          resize();
+          window.scrollTo(0, targetY);
+          scrollTo(targetY, { immediate: true, force: true });
+        },
+        getTargetRect: () => {
+          const el =
+            fromElRef.current && fromElRef.current.isConnected
+              ? fromElRef.current
+              : document.querySelector(`#home .win[data-open="${targetId}"]`);
+          focusTarget = el || null;
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return null;
+          return r;
+        },
+        onDone: () => {
+          window.scrollTo(0, targetY);
+          scrollTo(targetY, { immediate: true, force: true });
+          focusTarget?.focus({ preventScroll: true });
+          setPageRevealReady(true);
+        }
       });
-    } else {
-      navigate(`/project/${nextId}`);
+    } finally {
+      transBusyRef.current = false;
+    }
+  };
+
+  // (3) Prev / Next use lift doors closing, floor name, opening (1300ms total)
+  const handleNextProject = async (nextId) => {
+    if (transBusyRef.current) return;
+    transBusyRef.current = true;
+
+    const meta = PROJECT_FLOOR_META[nextId] || { floor: 'FLOOR', title: nextId };
+
+    try {
+      await runLiftDoors({
+        floor: meta.floor,
+        title: meta.title,
+        onSwap: () => {
+          flushSync(() => {
+            setPageRevealReady(false);
+            navigate(`/project/${nextId}`);
+          });
+          const modalPage = document.getElementById('page');
+          if (modalPage) modalPage.scrollTop = 0;
+        },
+        onRevealReady: () => {
+          requestAnimationFrame(() => {
+            setPageRevealReady(true);
+          });
+        }
+      });
+    } finally {
+      transBusyRef.current = false;
     }
   };
 
@@ -319,6 +467,7 @@ export default function HomePage() {
           <Hero onOpenRoom={handleOpenRoom}>
             <BuildingPrototype
               isDark={isDark}
+              unlocked={!showLockIntro}
               onOpenWindow={handleOpenWindow}
               onOpenRoom={handleOpenRoom}
               onHoverWindow={(id) => setHoveredWindowId(id)}
@@ -352,6 +501,7 @@ export default function HomePage() {
       <ProjectModal
         projectId={openProjectId}
         isOpen={Boolean(openProjectId)}
+        revealReady={pageRevealReady}
         onClose={handleCloseModal}
         onOpenProject={handleNextProject}
         isDark={isDark}
