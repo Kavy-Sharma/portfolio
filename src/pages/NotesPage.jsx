@@ -1,10 +1,16 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import CategoryArt from '../assets/art';
 import { useTheme } from '../context/ThemeContext';
 import { getAllNotes, getCategories } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
+import {
+  runWindowGrow,
+  runWindowShrink,
+  setupScrollReveals
+} from '../utils/projectTransitions';
 
 const CATEGORY_DESCRIPTIONS = {
   Access: 'Privilege escalation, IDOR boundaries, and broken access controls.',
@@ -23,10 +29,37 @@ export default function NotesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const pageRef = useRef(null);
   const previousActiveElement = useRef(null);
+  const busyRef = useRef(false);
 
   // Automatically loaded notes from content/notes/*.md
   const allNotes = useMemo(() => getAllNotes(), []);
   const categories = useMemo(() => getCategories(), []);
+
+  // Scroll restoration or initial 120ms stagger + 900ms/48px scroll reveals
+  useEffect(() => {
+    let savedY = null;
+    try {
+      const raw = sessionStorage.getItem('restore_notes_scroll');
+      if (raw !== null) {
+        savedY = parseInt(raw, 10) || 0;
+        sessionStorage.removeItem('restore_notes_scroll');
+      }
+    } catch (e) {}
+
+    if (savedY !== null) {
+      window.scrollTo(0, savedY);
+      if (window.lenis) {
+        window.lenis.scrollTo(savedY, { immediate: true, force: true });
+      }
+      return undefined;
+    }
+
+    return setupScrollReveals({
+      rootEl: null,
+      selector: '.notes-container .sr-sec',
+      ready: true
+    });
+  }, []);
 
   // Focus management
   useEffect(() => {
@@ -43,25 +76,90 @@ export default function NotesPage() {
     };
   }, []);
 
+  const handleBack = useCallback(async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (busyRef.current) return;
+    busyRef.current = true;
+
+    let originSelector = '#home .win[data-open="notes"]';
+    let targetY = 0;
+    try {
+      const raw = sessionStorage.getItem('vt_origin_home');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.selector) originSelector = parsed.selector;
+        if (typeof parsed.scrollY === 'number') targetY = parsed.scrollY;
+      }
+      sessionStorage.setItem('restore_home_scroll', String(targetY));
+    } catch (err) {}
+
+    let focusTarget = null;
+    try {
+      await runWindowShrink({
+        onSwap: () => {
+          flushSync(() => {
+            navigate('/');
+          });
+          window.scrollTo(0, targetY);
+          if (window.lenis) {
+            window.lenis.scrollTo(targetY, { immediate: true, force: true });
+          }
+        },
+        getTargetRect: () => {
+          const el = document.querySelector(originSelector);
+          focusTarget = el || null;
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 ? r : null;
+        },
+        onDone: () => {
+          focusTarget?.focus({ preventScroll: true });
+        }
+      });
+    } finally {
+      busyRef.current = false;
+    }
+  }, [navigate]);
+
   // Esc key listener returns to home
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        navigateWithReveal(navigate, '/', e);
+        handleBack(e);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
+  }, [handleBack]);
 
-  const handleBack = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    navigateWithReveal(navigate, '/', e);
-  };
+  const handleSelectNote = async (slug, e) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
 
-  const handleSelectNote = (slug, e) => {
-    navigateWithReveal(navigate, `/notes/${slug}`, e);
+    const currentY = window.scrollY;
+    try {
+      sessionStorage.setItem('vt_origin_notes', JSON.stringify({ slug, scrollY: currentY }));
+    } catch (err) {}
+
+    const rect = e?.currentTarget?.getBoundingClientRect?.() || null;
+
+    try {
+      await runWindowGrow({
+        rect,
+        onSwap: () => {
+          flushSync(() => {
+            navigate(`/notes/${slug}`);
+          });
+          window.scrollTo(0, 0);
+          if (window.lenis) {
+            window.lenis.scrollTo(0, { immediate: true, force: true });
+          }
+        }
+      });
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   const cleanQuery = searchQuery.trim().toLowerCase();
@@ -98,7 +196,7 @@ export default function NotesPage() {
           </button>
 
           {/* Header block */}
-          <header className="notes-header">
+          <header className="notes-header sr-sec">
             <span className="tag">Floor 3 &middot; Field Research &middot; {allNotes.length} Topics</span>
             <h1 className="notes-title">The Vulnerability Table</h1>
             <p className="lead notes-lead">
@@ -107,7 +205,7 @@ export default function NotesPage() {
           </header>
 
           {/* Category Chips and Search Box */}
-          <div className="chips-bar">
+          <div className="chips-bar sr-sec">
             <div className="chips-group" role="tablist" aria-label="Filter by vulnerability category">
               {categories.map((cat) => (
                 <button
@@ -179,7 +277,7 @@ export default function NotesPage() {
           )}
 
           {/* Periodic Table Grid */}
-          <div className="grid-vt" role="region" aria-label="Vulnerability tiles grid">
+          <div className="grid-vt sr-sec" role="region" aria-label="Vulnerability tiles grid">
             {allNotes.map((note) => {
               const matchesCat = selectedCat === 'All' || note.category === selectedCat;
               const matchesSearch =
@@ -195,6 +293,7 @@ export default function NotesPage() {
                 <button
                   key={note.slug}
                   type="button"
+                  data-slug={note.slug}
                   className={`el ${isVisible ? '' : 'off'}`}
                   style={{ '--c': note.color }}
                   onClick={(e) => handleSelectNote(note.slug, e)}
@@ -211,7 +310,7 @@ export default function NotesPage() {
           </div>
 
           {/* Bottom navigation */}
-          <div className="notes-footer-nav">
+          <div className="notes-footer-nav sr-sec">
             <a href="/" onClick={handleBack} className="notes-back-link">
               &larr; Back to building
             </a>

@@ -1,12 +1,35 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, lazy, Suspense, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { marked } from 'marked';
 import Header from '../components/Header';
 import CategoryArt from '../assets/art';
 import NoteMicroDemo from '../components/NoteMicroDemo';
+import WriteupTemplate from '../components/writeups/WriteupTemplate';
 import { useTheme } from '../context/ThemeContext';
 import { getNoteBySlug } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
+import {
+  runWindowGrow,
+  runWindowShrink,
+  setupScrollReveals
+} from '../utils/projectTransitions';
+
+// Blog-style write-up components (loaded only when needed)
+const WRITEUP_MAP = {
+  'sql-injection': {
+    component: lazy(() => import('../components/writeups/SqliWriteup')),
+    initialChapter: 'The idea'
+  }
+};
+
+function WriteupFallback() {
+  return (
+    <div style={{ padding: '20px 0', color: 'var(--mu)', fontSize: '14px' }}>
+      Loading write-up…
+    </div>
+  );
+}
 
 // Configure marked
 marked.setOptions({
@@ -33,9 +56,23 @@ export default function NoteDetailPage() {
     }
   };
 
-  const [scrollPercent, setScrollPercent] = useState(0);
   const pageRef = useRef(null);
+  const barRef = useRef(null);
   const previousActiveElement = useRef(null);
+  const busyRef = useRef(false);
+
+  // Content rise stagger (120ms) + scroll reveals (900ms, 48px)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      // Wait 1 tick for lazy writeup Suspense if already cached, otherwise setupScrollReveals handles DOM
+    }, 0);
+    clearTimeout(t);
+    return setupScrollReveals({
+      rootEl: null,
+      selector: '.note-article .sr-sec',
+      ready: true
+    });
+  }, [slug]);
 
   // Parse markdown content to clean HTML
   const htmlContent = useMemo(() => {
@@ -69,41 +106,110 @@ export default function NoteDetailPage() {
     };
   }, [slug]);
 
-  // Scroll progress listener
+  // Instant scroll progress bar (direct scaleX, zero transition lag, tracks Lenis + native scroll)
   useEffect(() => {
     const handleScroll = () => {
       const totalH = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalH > 0) {
-        const current = (window.scrollY / totalH) * 100;
-        setScrollPercent(Math.min(100, Math.max(0, current)));
+      const ratio = totalH > 0 ? Math.min(1, Math.max(0, window.scrollY / totalH)) : 0;
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${ratio})`;
+        barRef.current.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    const unsubLenis = typeof window !== 'undefined' && window.lenis?.on
+      ? window.lenis.on('scroll', handleScroll)
+      : null;
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (typeof unsubLenis === 'function') unsubLenis();
+    };
   }, [slug]);
+
+  const handleBack = useCallback(async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (busyRef.current) return;
+    busyRef.current = true;
+
+    let originSlug = slug;
+    let targetY = 0;
+    try {
+      const raw = sessionStorage.getItem('vt_origin_notes');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.slug) originSlug = parsed.slug;
+        if (typeof parsed.scrollY === 'number') targetY = parsed.scrollY;
+      }
+      sessionStorage.setItem('restore_notes_scroll', String(targetY));
+    } catch (err) {}
+
+    let focusTarget = null;
+    try {
+      await runWindowShrink({
+        onSwap: () => {
+          flushSync(() => {
+            navigate('/notes');
+          });
+          window.scrollTo(0, targetY);
+          if (window.lenis) {
+            window.lenis.scrollTo(targetY, { immediate: true, force: true });
+          }
+        },
+        getTargetRect: () => {
+          const el = document.querySelector(`.grid-vt button.el[data-slug="${originSlug}"]`);
+          focusTarget = el || null;
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 ? r : null;
+        },
+        onDone: () => {
+          focusTarget?.focus({ preventScroll: true });
+        }
+      });
+    } finally {
+      busyRef.current = false;
+    }
+  }, [navigate, slug]);
 
   // Esc key listener returns to /notes
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        navigateWithReveal(navigate, '/notes', e);
+        handleBack(e);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate]);
+  }, [handleBack]);
 
-  const handleBack = (e) => {
+  const handleNext = async (nextSlug, e) => {
     if (e && e.preventDefault) e.preventDefault();
-    navigateWithReveal(navigate, '/notes', e);
-  };
+    if (busyRef.current) return;
+    busyRef.current = true;
 
-  const handleNext = (nextSlug, e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    navigateWithReveal(navigate, `/notes/${nextSlug}`, e);
+    const rect = e?.currentTarget?.getBoundingClientRect?.() || null;
+
+    try {
+      await runWindowGrow({
+        rect,
+        onSwap: () => {
+          flushSync(() => {
+            navigate(`/notes/${nextSlug}`);
+          });
+          window.scrollTo(0, 0);
+          if (window.lenis) {
+            window.lenis.scrollTo(0, { immediate: true, force: true });
+          }
+        }
+      });
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   if (!note) {
@@ -121,6 +227,26 @@ export default function NoteDetailPage() {
     );
   }
 
+  const writeupEntry = WRITEUP_MAP[note.slug] || null;
+  if (writeupEntry) {
+    const WriteupComponent = writeupEntry.component;
+    return (
+      <WriteupTemplate
+        slug={note.slug}
+        initialChapter={writeupEntry.initialChapter}
+        isDark={isDark}
+        onToggleTheme={setMode}
+        onBack={handleBack}
+        nextNote={nextNote}
+        onNext={handleNext}
+      >
+        <Suspense fallback={<WriteupFallback />}>
+          <WriteupComponent />
+        </Suspense>
+      </WriteupTemplate>
+    );
+  }
+
   return (
     <div
       ref={pageRef}
@@ -130,13 +256,13 @@ export default function NoteDetailPage() {
     >
       {/* Scroll Progress Bar at very top */}
       <div
+        ref={barRef}
         className="scroll-progress-bar"
         style={{
-          width: `${scrollPercent}%`,
           backgroundColor: note.color || 'var(--ac)'
         }}
         role="progressbar"
-        aria-valuenow={Math.round(scrollPercent)}
+        aria-valuenow={0}
         aria-valuemin="0"
         aria-valuemax="100"
       />
@@ -145,35 +271,36 @@ export default function NoteDetailPage() {
         <Header {...headerProps} />
 
         <article className="note-article">
-          {/* Close button */}
-          <button
-            type="button"
-            className="x note-close-btn"
-            onClick={handleBack}
-            aria-label="Close and return to table"
-          >
-            Close &#x2715;
-          </button>
-
-          {/* Header */}
-          <header className="note-reader-header">
-            <div className="note-reader-art-wrap">
-              <CategoryArt category={note.category} size={54} animated={true} />
-            </div>
-
-            <div className="note-meta-row">
+          {/* Non-overlapping top bar: category pill on left, Close button on right */}
+          <div className="note-top-bar sr-sec">
+            <div className="note-top-meta">
+              <div className="note-reader-art-wrap">
+                <CategoryArt category={note.category} size={36} animated={true} />
+              </div>
               <span className="tag" style={{ borderColor: note.color }}>
                 <b style={{ color: note.color, marginRight: '4px' }}>{note.symbol}</b>
                 &middot; {note.category} &middot; {note.readTime} min read
               </span>
             </div>
 
+            <button
+              type="button"
+              className="x note-close-btn"
+              onClick={handleBack}
+              aria-label="Close and return to table"
+            >
+              Close &#x2715;
+            </button>
+          </div>
+
+          {/* Header for standard markdown notes */}
+          <header className="note-reader-header sr-sec">
             <h1 className="note-reader-title">{note.title}</h1>
             <p className="lead note-tldr">{note.tldr}</p>
           </header>
 
           {/* Side-by-side Red / Blue Cards */}
-          <div className="rb note-rb-grid">
+          <div className="rb note-rb-grid sr-sec">
             <div className="r note-rb-card attacker">
               <span className="mono rb-tag red">ATTACKER LENS</span>
               <p className="rb-desc">{note.red}</p>
@@ -184,7 +311,7 @@ export default function NoteDetailPage() {
             </div>
           </div>
 
-          {/* Client-Side Interactive Micro-Demo (IDOR, SQLi, XSS) */}
+          {/* Client-Side Interactive Micro-Demo (IDOR, XSS) */}
           <NoteMicroDemo slug={note.slug} />
 
           {/* Body Content from marked */}
@@ -195,7 +322,7 @@ export default function NoteDetailPage() {
 
           {/* Next note navigation card */}
           {nextNote && (
-            <div className="next-post-section">
+            <div className="next-post-section sr-sec">
               <span className="mono next-note-label">NEXT IN SEQUENCE</span>
               <a
                 href={`/notes/${nextNote.slug}`}
@@ -217,7 +344,7 @@ export default function NoteDetailPage() {
           )}
 
           {/* Bottom back to table link */}
-          <div className="note-footer-nav">
+          <div className="note-footer-nav sr-sec">
             <a href="/notes" onClick={handleBack} className="note-back-link">
               &larr; Back to Vulnerability Table
             </a>
