@@ -1,32 +1,48 @@
 {
-  "quadrants": [
+  "groups": [
     {
-      "name": "Security testing",
+      "name": "Offensive testing",
       "skills": [
-        "Web VAPT",
-        "Network VAPT",
+        "VAPT",
+        "Web Application Testing",
+        "Network Testing",
         "OWASP Top 10",
-        "SQL injection",
+        "Reconnaissance",
+        "Enumeration",
+        "OSINT",
+        "SQL Injection",
         "XSS",
         "CSRF",
         "SSRF",
-        "Access control / IDOR",
+        "Access Control / IDOR",
         "SSTI",
-        "Command injection",
-        "Path traversal",
-        "File upload"
+        "Command Injection",
+        "Path Traversal",
+        "File Upload"
       ]
     },
     {
-      "name": "AI & defence",
+      "name": "Defence and detection",
       "skills": [
-        "Prompt-injection defence",
-        "RBAC",
-        "Intrusion detection",
-        "WAF deployment",
+        "Intrusion Detection",
         "MITRE ATT&CK",
-        "Phishing & email (SPF/DMARC)",
-        "OSINT"
+        "Web Application Firewall",
+        "Reverse Proxy",
+        "TLS",
+        "Network Security",
+        "Email Security (SPF, DMARC)",
+        "Threat Modelling",
+        "Vulnerability and Risk Assessment"
+      ]
+    },
+    {
+      "name": "AI security",
+      "skills": [
+        "LLM Security",
+        "Prompt Injection Defence",
+        "Role-Based Access Control",
+        "Human-in-the-loop Approval",
+        "Phishing Simulation and Awareness Training"
       ]
     },
     {
@@ -37,57 +53,354 @@
         "Nessus",
         "Metasploit",
         "Wireshark",
+        "Scapy",
         "SafeLine",
         "Docker",
         "VirtualBox",
-        "Git / GitHub"
+        "Git/GitHub"
       ]
     },
     {
-      "name": "Code & platforms",
+      "name": "Platforms and code",
       "skills": [
+        "Kali Linux",
+        "Ubuntu",
         "Python",
         "Flask",
-        "MySQL",
+        "SQL / MySQL",
         "Streamlit",
-        "MATLAB",
-        "Linux",
-        "Ollama",
+        "scikit-learn",
+        "MATLAB (simulation)",
         "MQTT",
-        "ESP32"
+        "ESP32 / IoT",
+        "Ollama",
+        "C",
+        "C++",
+        "OOP",
+        "Data Structures"
       ]
     }
   ],
-  "used": {
-    "Web VAPT": "td",
-    "Network VAPT": "td",
-    "OWASP Top 10": "ps",
-    "SQL injection": "td",
-    "XSS": "td",
-    "Access control / IDOR": "td",
-    "SSRF": "phish",
-    "CSRF": "phish",
-    "Prompt-injection defence": "aegis",
-    "RBAC": "aegis",
-    "Intrusion detection": "sent",
-    "MITRE ATT&CK": "sent",
-    "WAF deployment": "safe",
-    "Phishing & email (SPF/DMARC)": "phish",
-    "OSINT": "phish",
-    "Burp Suite": "td",
-    "Nmap": "td",
-    "Nessus": "td",
-    "SafeLine": "safe",
-    "Docker": "safe",
-    "VirtualBox": "safe",
-    "Python": "aegis",
-    "Flask": "phish",
-    "MySQL": "phish",
-    "Streamlit": "sent",
-    "MATLAB": "drdo",
-    "Ollama": "aegis",
-    "MQTT": "aegis",
-    "ESP32": "aegis"
+  "workHabits": [
+    "Technical Reporting",
+    "Client Communication"
+  ],
+  "proofs": {
+    "VAPT": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Performed web application and network VAPT across client environments.",
+      "evidence": "20+ client environments tested across finance, startups, and other sectors.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "Web Application Testing": {
+      "where": "TechDefence & PhishSim AI",
+      "how": "Tested authentication, inputs, and access controls manually with Burp Suite.",
+      "evidence": "Identified SQLi, XSS, and access-control weaknesses; tested SSRF and CSRF in PhishSim AI.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "Network Testing": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Scanned hosts, services, and perimeter exposures with Nmap and Nessus.",
+      "evidence": "Network VAPT and firewall/architecture reviews across 20+ client environments.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "OWASP Top 10": {
+      "where": "PortSwigger Web Security Academy",
+      "how": "Solved structured web vulnerability labs across Apprentice, Practitioner, and Expert tiers.",
+      "evidence": "105 labs tracked in stats.json (31 Apprentice, 67 Practitioner, 7 Expert).",
+      "target": "ps",
+      "targetLabel": "PortSwigger"
+    },
+    "Reconnaissance": {
+      "where": "TechDefence & PhishSim AI",
+      "how": "Enumerated exposed surfaces during client VAPT and automated domain checks in PhishRecon.",
+      "evidence": "PhishRecon runs lookalike-domain, RDAP, TLS, and subdomain checks.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "Enumeration": {
+      "where": "Machine Write-ups (HTB & TryHackMe)",
+      "how": "Enumerated ports, shares, web paths, and local permissions before attempting exploits.",
+      "evidence": "Documented across Meow, Fawn, Dancing, Basic Pentesting, RootMe, and Kenobi.",
+      "target": "writeups",
+      "targetLabel": "Machine write-ups"
+    },
+    "OSINT": {
+      "where": "PhishSim AI (PhishRecon)",
+      "how": "Built passive domain and mail reconnaissance checks into PhishRecon.",
+      "evidence": "Checks lookalike domains, SPF/DMARC, RDAP, TLS, and subdomains.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "SQL Injection": {
+      "where": "TechDefence & SQLi Write-up",
+      "how": "Identified and validated SQL injection in client VAPT and documented the exploit & fix.",
+      "evidence": "Dedicated SQL injection write-up with interactive query diff and remediation.",
+      "target": "/notes/sqli",
+      "targetLabel": "SQLi write-up"
+    },
+    "XSS": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Tested input reflection and client-side execution paths during web app VAPT.",
+      "evidence": "Reported verified XSS findings with remediation guidance to clients.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "CSRF": {
+      "where": "PhishSim AI",
+      "how": "Tested state-changing endpoints for missing or weak CSRF protections.",
+      "evidence": "Verified CSRF protections as part of PhishSim AI security testing.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "SSRF": {
+      "where": "PhishSim AI (PhishRecon)",
+      "how": "Tested outbound URL/domain inspection paths against server-side request forgery.",
+      "evidence": "Validated target IPs and tested SSRF protections in PhishSim AI.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "Access Control / IDOR": {
+      "where": "TechDefence & PhishSim AI",
+      "how": "Replayed requests across privilege levels in Burp Suite to verify authorization checks.",
+      "evidence": "Identified access-control weaknesses in client VAPT and tested them in PhishSim AI.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "File Upload": {
+      "where": "RootMe (TryHackMe write-up)",
+      "how": "Bypassed extension-based upload filtering during web foothold testing.",
+      "evidence": "Documented extension validation bypass in the RootMe write-up.",
+      "target": "writeups",
+      "targetLabel": "Machine write-ups"
+    },
+    "Intrusion Detection": {
+      "where": "SentinelFlow",
+      "how": "Combined deterministic traffic rules with an Isolation Forest anomaly model on PCAPs.",
+      "evidence": "Detected 8 of 8 synthetic attack captures (100% incident recall, 80% precision; 40 tests).",
+      "target": "sent",
+      "targetLabel": "SentinelFlow"
+    },
+    "MITRE ATT&CK": {
+      "where": "SentinelFlow",
+      "how": "Mapped rule and anomaly alerts directly to MITRE ATT&CK techniques in triage output.",
+      "evidence": "Technique mapping built into SentinelFlow's alert fusion and HTML reports.",
+      "target": "sent",
+      "targetLabel": "SentinelFlow"
+    },
+    "Web Application Firewall": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Deployed SafeLine WAF in Docker ahead of DVWA inside an isolated VirtualBox network.",
+      "evidence": "SafeLine listening on 10.0.2.4:443 & :9443 in front of Apache/DVWA.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Reverse Proxy": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Configured SafeLine as an HTTPS reverse proxy forwarding upstream to DVWA on port 8080.",
+      "evidence": "Verified end-to-end HTTPS response (HTTP/1.1 200 OK) from Kali via curl.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "TLS": {
+      "where": "SafeLine Lab & PhishSim AI",
+      "how": "Generated a 2048-bit self-signed X.509 cert for SafeLine HTTPS and built TLS hygiene checks in PhishRecon.",
+      "evidence": "HTTPS terminated at SafeLine (dvwa.crt); 15-point TLS check in PhishRecon.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Network Security": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Conducted FortiGate/MikroTik firewall reviews and network architecture reviews against CIS baselines.",
+      "evidence": "Delivered firewall and CIS hardening recommendations across client engagements.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "Email Security (SPF, DMARC)": {
+      "where": "PhishSim AI (PhishRecon)",
+      "how": "Built automated SPF/DMARC record inspection and email-header analysis into PhishRecon.",
+      "evidence": "Part of PhishRecon's 100-point domain security scoring and header analyzer.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "Threat Modelling": {
+      "where": "AegisAgent",
+      "how": "Mapped prompt-injection and tool-abuse paths to nine sequential security gates and documented known limits.",
+      "evidence": "226-prompt benchmark with 0 dangerous actions reaching the physical device.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Vulnerability and Risk Assessment": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Validated vulnerabilities, assigned risk ratings, and wrote prioritized remediation guidance.",
+      "evidence": "Reported and presented findings across 20+ client environments.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "LLM Security": {
+      "where": "AegisAgent & AI Security Cert",
+      "how": "Built a nine-stage gateway between a local LLM agent and its tools/hardware.",
+      "evidence": "226-prompt benchmark, 399 automated tests, and AI Security certificate (Sep 2026).",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Prompt Injection Defence": {
+      "where": "AegisAgent",
+      "how": "Implemented prompt-injection detection, intent checking, and output scanning before tool calls.",
+      "evidence": "0 dangerous actions reached the device across 226 attack and normal prompts.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Role-Based Access Control": {
+      "where": "AegisAgent",
+      "how": "Enforced per-caller RBAC permissions as a mandatory gate before tool or MQTT execution.",
+      "evidence": "Gate 4 of AegisAgent's nine-stage pipeline, covered by 399 automated tests.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Human-in-the-loop Approval": {
+      "where": "AegisAgent",
+      "how": "Required explicit human confirmation before high-impact physical actions on the ESP32.",
+      "evidence": "Approval gate wired into AegisAgent's live dashboard and audit log.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Phishing Simulation and Awareness Training": {
+      "where": "PhishSim AI",
+      "how": "Built a full phishing-simulation platform with CSV employee import, role-aware AI lures, and tracking.",
+      "evidence": "Live deployed demo with open, click, and report tracking plus PDF risk reports.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "Burp Suite": {
+      "where": "TechDefence & PortSwigger",
+      "how": "Proxied, inspected, and replayed HTTP requests during web app VAPT and lab practice.",
+      "evidence": "Used across 20+ client environments and PortSwigger Web Security Academy labs.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "Nmap": {
+      "where": "TechDefence & Machine Write-ups",
+      "how": "Discovered live hosts, open ports, and service versions during network VAPT.",
+      "evidence": "Core recon step across TechDefence engagements and HTB/THM boxes.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "Nessus": {
+      "where": "TechDefence (Jun–Jul 2026)",
+      "how": "Ran authenticated and unauthenticated vulnerability scans and triaged false positives.",
+      "evidence": "Used in network VAPT across client environments at TechDefence.",
+      "target": "td",
+      "targetLabel": "TechDefence"
+    },
+    "SafeLine": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Deployed SafeLine WAF in Docker as an HTTPS reverse proxy ahead of DVWA.",
+      "evidence": "Configured listener on 10.0.2.4:443 and verified dashboard + upstream routing.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Docker": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Ran the SafeLine WAF stack in Docker containers on Ubuntu Server.",
+      "evidence": "Containerized WAF bridged to DVWA on port 8080 inside NatNetwork.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "VirtualBox": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Built an isolated two-VM NatNetwork (10.0.2.0/24) separating client and WAF/app hosts.",
+      "evidence": "Kali Linux (10.0.2.3) and Ubuntu Server (10.0.2.4) communicating via local DNS.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Git/GitHub": {
+      "where": "Portfolio Projects",
+      "how": "Published and maintained source code, tests, and lab documentation on GitHub.",
+      "evidence": "Public repos for AegisAgent, SentinelFlow, PhishSim AI, and SafeLine WAF lab.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Kali Linux": {
+      "where": "SafeLine Lab & TechDefence",
+      "how": "Used as the testing client VM (10.0.2.3) in SafeLine lab and for VAPT assessments.",
+      "evidence": "Verified HTTPS proxy routing via curl from Kali in SafeLine lab.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Ubuntu": {
+      "where": "SafeLine WAF + DVWA Lab",
+      "how": "Configured Ubuntu Server (10.0.2.4) hosting Apache/DVWA and Dockerized SafeLine.",
+      "evidence": "Documented VM network and service setup in the SafeLine lab repo.",
+      "target": "safe",
+      "targetLabel": "SafeLine lab"
+    },
+    "Python": {
+      "where": "AegisAgent, SentinelFlow & PhishSim AI",
+      "how": "Built security pipelines, NIDS detectors, CLI tools, and web backends in Python.",
+      "evidence": "399 automated tests in AegisAgent; 40 automated tests in SentinelFlow.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Flask": {
+      "where": "PhishSim AI",
+      "how": "Built web routes, campaign management, tracking endpoints, and PhishRecon UI in Flask.",
+      "evidence": "Live deployed Flask application on Render.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "SQL / MySQL": {
+      "where": "PhishSim AI & SQLi Write-up",
+      "how": "Stored campaign and tracking data in MySQL and documented parameterized SQLi fixes.",
+      "evidence": "PhishSim AI MySQL backend and interactive SQL injection write-up.",
+      "target": "phish",
+      "targetLabel": "PhishSim AI"
+    },
+    "Streamlit": {
+      "where": "SentinelFlow",
+      "how": "Built an interactive triage dashboard to inspect PCAP alerts, anomalies, and MITRE mappings.",
+      "evidence": "Streamlit UI shipped in the SentinelFlow repository.",
+      "target": "sent",
+      "targetLabel": "SentinelFlow"
+    },
+    "scikit-learn": {
+      "where": "SentinelFlow",
+      "how": "Trained an unsupervised Isolation Forest baseline on benign traffic with z-score explainability.",
+      "evidence": "Paired with rule-based detectors to catch 8/8 synthetic attack captures.",
+      "target": "sent",
+      "targetLabel": "SentinelFlow"
+    },
+    "MATLAB (simulation)": {
+      "where": "DRDO (Jun–Jul 2025)",
+      "how": "Built real-time UAV flight-path simulations and restricted-zone monitoring in MATLAB App Designer.",
+      "evidence": "8 progressive tasks culminating in a four-aircraft zone-alert simulation.",
+      "target": "drdo",
+      "targetLabel": "DRDO"
+    },
+    "MQTT": {
+      "where": "AegisAgent",
+      "how": "Bridged approved agent commands over MQTT to control physical ESP32 actuators.",
+      "evidence": "Live MQTT command execution verified on real hardware.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "ESP32 / IoT": {
+      "where": "AegisAgent",
+      "how": "Wired physical LEDs and buzzer on an ESP32 board to demonstrate safe vs. blocked tool calls.",
+      "evidence": "Hardware photos and buzzer video recorded in AegisAgent.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    },
+    "Ollama": {
+      "where": "AegisAgent",
+      "how": "Integrated local LLM inference via Ollama behind the nine-stage security gateway.",
+      "evidence": "Benchmarked against mock and local Ollama models in AegisAgent.",
+      "target": "aegis",
+      "targetLabel": "AegisAgent"
+    }
   },
   "projectTitles": {
     "td": "TechDefence",

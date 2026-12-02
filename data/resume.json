@@ -9,7 +9,7 @@
     "github": "https://github.com/Kavy-Sharma",
     "githubLabel": "github.com/Kavy-Sharma"
   },
-  "summary": "Final-year Electronics & Computer Engineering student. Tested web applications and networks for 20+ client environments as a VAPT intern, and built tools for phishing simulation, LLM-agent security and intrusion detection. Looking for an internship in VAPT or AI security.",
+  "summary": "Final-year Electronics & Computer Engineering student. Tested web applications and networks for 20+ client environments as a VAPT intern, and built tools for phishing simulation, LLM-agent security and intrusion detection. Focus areas: VAPT and AI security.",
   "experience": [
     {
       "company": "TechDefence",
@@ -28,7 +28,9 @@
       "period": "Jun 2025 – Jul 2025",
       "location": "Jodhpur, Rajasthan",
       "highlights": [
-        "Built MATLAB UAV flight-path simulations with monitoring logic that flags routes entering restricted zones."
+        "Built real-time UAV flight-path simulations in MATLAB App Designer with monitoring logic that flags routes entering restricted zones.",
+        "Completed eight tasks, including a sensor data viewer, geographic mapping of readings, colour-coded sensor levels and a simulated radiation heatmap.",
+        "Delivered a four-aircraft, zone-based simulation with a boundary alert, live re-routing and speed control."
       ]
     }
   ],
@@ -51,7 +53,8 @@
       "tech": "Python, Ollama, MQTT, ESP32, SHA-256",
       "highlights": [
         "Built a nine-stage security gateway between a local LLM agent and its tools/devices: prompt-injection detection, intent checks, RBAC, rate limiting, human approval, and output scanning.",
-        "Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 399 automated tests."
+        "Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 399 automated tests.",
+        "Benchmarked the full pipeline on 226 attack and normal prompts against an attacker-obeying mock model: no dangerous action reached the device."
       ]
     },
     {
@@ -61,7 +64,8 @@
       "tech": "Python, Isolation Forest, Streamlit, PCAP",
       "highlights": [
         "Built an offline network intrusion detection system combining rules (port scans, SYN/UDP floods, SSH brute force, ARP spoofing) with Isolation Forest anomaly detection.",
-        "Added MITRE ATT&CK mapping, a triage dashboard, and report exports; includes 40 automated tests."
+        "Added MITRE ATT&CK mapping, a triage dashboard, and report exports; includes 40 automated tests.",
+        "Detected all 8 attack captures in synthetic benchmarks (incident level: 100% recall, 80% precision)."
       ]
     },
     {
@@ -70,15 +74,16 @@
       "url": "https://github.com/Kavy-Sharma/safeline-dvwa-waf-lab",
       "tech": "VirtualBox, Kali, Ubuntu Server, Docker",
       "highlights": [
-        "Deployed DVWA behind SafeLine WAF/reverse proxy with local DNS and HTTPS; verified routing and responses."
+        "Built a two-VM lab (Kali Linux, Ubuntu Server) with DVWA, local DNS and a self-signed SSL certificate.",
+        "Configured SafeLine as an HTTPS reverse proxy in front of DVWA and verified access from Kali with curl."
       ]
     }
   ],
   "skills": {
-    "Security Testing": "Web & Network VAPT, OWASP Top 10, SQLi, XSS, CSRF, SSRF, Access Control/IDOR, SSTI, Command Injection, Path Traversal, File Upload",
-    "AI & Defensive Security": "Prompt-Injection Defence, RBAC, Intrusion Detection, WAF Deployment, MITRE ATT&CK, Phishing & Email Analysis (SPF/DMARC), OSINT",
-    "Tools": "Burp Suite, Nmap, Nessus, Metasploit, Wireshark, SafeLine, Docker, VirtualBox, Git/GitHub",
-    "Programming & Platforms": "Python, Flask, MySQL, Streamlit, MATLAB, Linux, Ollama, MQTT, ESP32"
+    "Security Testing": "Web & Network VAPT, OWASP Top 10, Reconnaissance, Enumeration, SQLi, XSS, CSRF, SSRF, Access Control/IDOR, SSTI, Command Injection, Path Traversal, File Upload",
+    "AI & Defensive Security": "Prompt-Injection Defence, RBAC, Intrusion Detection, WAF Deployment, Reverse Proxy, TLS, MITRE ATT&CK, Threat Modelling, Phishing & Email Analysis (SPF/DMARC), OSINT",
+    "Tools": "Burp Suite, Nmap, Nessus, Metasploit, Wireshark, Scapy, SafeLine, Docker, VirtualBox, Git/GitHub",
+    "Programming & Platforms": "Python, Flask, MySQL, Streamlit, scikit-learn, MATLAB, Linux, Ollama, MQTT, ESP32"
   },
   "achievements": [
     {
@@ -87,11 +92,11 @@
     },
     {
       "title": "TryHackMe",
-      "detail": "Top 8% worldwide."
+      "detail": "Top 7% worldwide."
     },
     {
       "title": "PortSwigger Web Security Academy",
-      "detail": "105+ labs solved."
+      "detail": "120+ labs solved."
     },
     {
       "title": "Introduction to AI Security",

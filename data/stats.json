@@ -1,16 +1,25 @@
 {
   "asOf": "2026-11-25",
-  "portswiggerLabs": 105,
-  "thmRank": "top 8%",
+  "portswiggerLabs": 120,
+  "thmRank": "top 7%",
   "nowLine": "Building AegisAgent hardware defense & practicing PortSwigger labs",
   "updated": "2026-11-25",
   "portswigger": {
-    "apprentice": [31, 64],
-    "practitioner": [67, 175],
-    "expert": [7, 40]
+    "apprentice": [
+      31,
+      64
+    ],
+    "practitioner": [
+      67,
+      175
+    ],
+    "expert": [
+      7,
+      40
+    ]
   },
   "tryhackme": {
-    "top_percent": 8,
+    "top_percent": 7,
     "profile_url": "https://tryhackme.com/p/kavysharma196"
   },
   "htb_starting_point": [
