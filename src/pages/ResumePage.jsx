@@ -2,7 +2,8 @@ import React, { useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import resumeData from '../../data/resume.json';
-import statsData from '../../data/stats.json';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 
 export default function ResumePage() {
@@ -30,8 +31,7 @@ export default function ResumePage() {
     window.print();
   };
 
-  // Sync PortSwigger lab count dynamically from stats.json
-  const labsCount = statsData?.portswiggerLabs || 105;
+  const labsCount = site.portswigger.display;
 
   return (
     <div className="resume-page-wrap">
@@ -183,10 +183,10 @@ export default function ResumePage() {
               <strong>Sea of Secrets CTF (HackItUp, Oct 2026):</strong> Solo rank under 150 of 2,500 participants.
             </li>
             <li>
-              <strong>TryHackMe:</strong> Top {statsData?.tryhackme?.top_percent || 8}% worldwide.
+              <strong>TryHackMe:</strong> Top {thmData.rank ?? site.thm.rank}% worldwide.
             </li>
             <li>
-              <strong>PortSwigger Web Security Academy:</strong> {labsCount}+ labs solved.
+              <strong>PortSwigger Web Security Academy:</strong> {labsCount} labs solved.
             </li>
             <li>
               <strong>Introduction to AI Security &ndash; AI Security University:</strong> Certified Sep 2026.

@@ -53,8 +53,8 @@
       "tech": "Python, Ollama, MQTT, ESP32, SHA-256",
       "highlights": [
         "Built a nine-stage security gateway between a local LLM agent and its tools/devices: prompt-injection detection, intent checks, RBAC, rate limiting, human approval, and output scanning.",
-        "Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 399 automated tests.",
-        "Benchmarked the full pipeline on 226 attack and normal prompts against an attacker-obeying mock model: no dangerous action reached the device."
+        "Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 436 automated tests.",
+        "Benchmarked the full pipeline on 226 prompts (110 attacks, 116 normal) against an attacker-obeying mock model: 0 of 110 attack prompts reached the door or alarm; one harmless light-on got through."
       ]
     },
     {
@@ -92,7 +92,7 @@
     },
     {
       "title": "TryHackMe",
-      "detail": "Top 7% worldwide."
+      "detail": "Top 8% worldwide."
     },
     {
       "title": "PortSwigger Web Security Academy",

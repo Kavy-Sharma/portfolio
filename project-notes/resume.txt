@@ -32,7 +32,7 @@ Python, Flask, MySQL, LLM APIs, OSINT
 AegisAgent | GitHub (https://github.com/Kavy-Sharma/AegisAgent)
 Python, Ollama, MQTT, ESP32, SHA-256
 • Built a nine-stage security gateway between a local LLM agent and its tools/devices: prompt-injection detection, intent checks, RBAC, rate limiting, human approval and output scanning.
-• Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 399 automated tests.
+• Added MQTT/ESP32 bridging and hash-chained audit logs; test suite has 436 automated tests.
 
 SentinelFlow | GitHub (https://github.com/Kavy-Sharma/SentinelFlow)
 Python, Isolation Forest, Streamlit, PCAP
