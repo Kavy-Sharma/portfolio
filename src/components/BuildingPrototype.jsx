@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import stats from '../../data/stats.json';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
 
-const TOTAL_LABS =
-  stats.portswigger.apprentice[0] +
-  stats.portswigger.practitioner[0] +
-  stats.portswigger.expert[0];
+const THM_RANK = thmData.rank ?? site.thm.rank;
+const THM_STREAK = thmData.streak ?? site.thm.streak;
+const NIGHT_LIT_IDS = new Set(['phish', 'notes', 'thm', 'td']);
 
 export const FLOORS = [
   [
@@ -29,8 +29,8 @@ export const FLOORS = [
     '2',
     'PROVE',
     [
-      ['ps', 'PortSwigger', `${TOTAL_LABS} labs`],
-      ['thm', 'TryHackMe', `Top ${stats.tryhackme.top_percent}%`],
+      ['ps', 'PortSwigger', `${site.portswigger.display} labs`],
+      ['thm', 'TryHackMe', `Top ${THM_RANK}%`],
       ['ctf', 'CTF + AI cert', 'Sea of Secrets, solo']
     ]
   ],
@@ -144,6 +144,7 @@ export default function BuildingPrototype({
   const [carY, setCarY] = useState(0);
   const [carOpen, setCarOpen] = useState(true);
   const [litFloors, setLitFloors] = useState(() => (unlocked ? FLOORS.length : 0));
+  const [hoveredFloor, setHoveredFloor] = useState(null);
   const floorRefs = useRef([]);
   const carRef = useRef(null);
 
@@ -285,6 +286,7 @@ export default function BuildingPrototype({
             <span className="sky-cloud c2" />
           </div>
           <div className="sky-stars">
+            <span className="sky-moon" />
             <span className="star s1" />
             <span className="star s2" />
             <span className="star s3" />
@@ -319,7 +321,11 @@ export default function BuildingPrototype({
             </span>
           </div>
 
-          <div className={`floors ${activeSkill !== null ? 'filter' : ''}`} id="floors">
+          <div
+            className={`floors ${activeSkill !== null ? 'filter' : ''} ${hoveredFloor !== null ? 'has-hover' : ''}`}
+            id="floors"
+            onPointerLeave={() => setHoveredFloor(null)}
+          >
             {/* Visible Animated Elevator Car */}
             <div
               ref={carRef}
@@ -337,12 +343,21 @@ export default function BuildingPrototype({
             {FLOORS.map(([n, label, wins], floorIdx) => {
               const bottomUpOrder = FLOORS.length - floorIdx;
               const floorIsLit = litFloors >= bottomUpOrder;
+              const hoverState =
+                hoveredFloor === null
+                  ? ''
+                  : hoveredFloor === floorIdx
+                  ? 'floor-hover-on'
+                  : 'floor-hover-dim';
               return (
                 <div
                   key={n}
                   ref={(el) => (floorRefs.current[floorIdx] = el)}
-                  className={`floor ${floorIsLit ? 'floor-lit' : 'floor-dim'}`}
-                  onPointerEnter={() => moveCarToFloor(floorIdx)}
+                  className={`floor ${floorIsLit ? 'floor-lit' : 'floor-dim'} ${hoverState}`}
+                  onPointerEnter={() => {
+                    setHoveredFloor(floorIdx);
+                    moveCarToFloor(floorIdx);
+                  }}
                 >
                   <button
                     type="button"
@@ -358,20 +373,27 @@ export default function BuildingPrototype({
                     {wins.map(([id, title, subtitle]) => {
                       const litClass = isLit(id) ? 'lit' : '';
                       const liveClass = id === 'phish' || id === 'aegis' ? 'live' : '';
+                      const nightLitClass = darkMode && NIGHT_LIT_IDS.has(id) ? 'night-lit' : '';
                       return (
                         <button
                           key={id}
                           type="button"
-                          className={`win ${liveClass} ${litClass}`}
+                          className={`win ${liveClass} ${litClass} ${nightLitClass}`}
                           data-open={id}
                           onPointerMove={handleWindowMove}
                           onPointerLeave={handleWindowLeave}
                           onPointerEnter={(e) => {
+                            setHoveredFloor(floorIdx);
                             moveCarToFloor(floorIdx);
                             if (onHoverWindow) onHoverWindow(id, e);
                           }}
                           onClick={(e) => handleWindowClick(id, floorIdx, e)}
                         >
+                          {id === 'thm' && (
+                            <span className="win-streak-badge" aria-label={`${THM_STREAK} day streak`}>
+                              🔥 {THM_STREAK}
+                            </span>
+                          )}
                           <span className="win-ico" aria-hidden="true">
                             <WindowIcon id={id} />
                           </span>
@@ -387,8 +409,11 @@ export default function BuildingPrototype({
 
             {/* Ground Floor with Door */}
             <div
-              className="floor floor-lit"
-              onPointerEnter={() => setCarY(4 * 84)}
+              className={`floor floor-lit ${hoveredFloor !== null ? (hoveredFloor === 4 ? 'floor-hover-on' : 'floor-hover-dim') : ''}`}
+              onPointerEnter={() => {
+                setHoveredFloor(4);
+                setCarY(4 * 84);
+              }}
             >
               <button
                 type="button"
@@ -400,15 +425,18 @@ export default function BuildingPrototype({
                 <small>DOOR</small>
               </button>
               <div className="ground">
-                <button
-                  type="button"
-                  className="door"
-                  id="door"
-                  onClick={onOpenRoom}
-                  aria-label="Knock on the door"
-                >
-                  <span />
-                </button>
+                <div className="door-wrap">
+                  <span className="door-glow" aria-hidden="true" />
+                  <button
+                    type="button"
+                    className="door"
+                    id="door"
+                    onClick={onOpenRoom}
+                    aria-label="Knock on the door"
+                  >
+                    <span />
+                  </button>
+                </div>
                 <div>
                   <b style={{ font: '600 15px var(--d)' }}>Knock. I'm in.</b>
                   <br />

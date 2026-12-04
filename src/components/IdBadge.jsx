@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import site from '../data/site.json';
 
 export default function IdBadge() {
   const [flipped, setFlipped] = useState(false);
@@ -65,15 +66,15 @@ export default function IdBadge() {
               <span className="tiles">
                 <span style={{ display: 'contents' }}>
                   <div>
-                    <b>2</b>
+                    <b>{site.internships.count}</b>
                     <small>internships</small>
                   </div>
                   <div>
-                    <b>4</b>
+                    <b>{site.projects.count}</b>
                     <small>projects</small>
                   </div>
                   <div>
-                    <b>105</b>
+                    <b>{site.portswigger.display}</b>
                     <small>web labs</small>
                   </div>
                 </span>

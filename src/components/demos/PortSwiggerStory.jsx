@@ -1,110 +1,109 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { StorySection } from '../StoryLayout';
-import stats from '../../../data/stats.json';
+import site from '../../data/site.json';
+import labsData from '../../data/labs.json';
 
-function Ring({ solved, total, label }) {
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDash = (circumference * solved) / total;
+const WORKFLOW_STEPS = [
+  {
+    num: '1',
+    title: 'Notice',
+    text: 'Watch where user input reaches a query, template, file path, shell, or permission check.'
+  },
+  {
+    num: '2',
+    title: 'Test',
+    text: 'Send one small probe that changes behavior or timing instead of guessing blindly.'
+  },
+  {
+    num: '3',
+    title: 'Prove',
+    text: 'Confirm the flaw with minimal impact, then map the exact code fix that closes it.'
+  }
+];
 
-  return (
-    <figure style={{ margin: 0, textAlign: 'center' }}>
-      <svg
-        width="140"
-        height="140"
-        viewBox="0 0 140 140"
-        role="img"
-        aria-label={`${solved} of ${total} ${label}`}
-      >
-        <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--ln)" strokeWidth="14" />
-        <circle
-          cx="70"
-          cy="70"
-          r={radius}
-          fill="none"
-          stroke="var(--ac)"
-          strokeWidth="14"
-          strokeLinecap="round"
-          strokeDasharray={`${strokeDash} ${circumference}`}
-          transform="rotate(-90 70 70)"
-        />
-        <text
-          x="70"
-          y="77"
-          textAnchor="middle"
-          fontSize="24"
-          fontWeight="700"
-          fill="var(--ink)"
-        >
-          {solved}/{total}
-        </text>
-      </svg>
-      <figcaption style={{ fontSize: '12px', marginTop: '6px', color: 'var(--mu)' }}>
-        {label}
-      </figcaption>
-    </figure>
-  );
+function statusVariant(status) {
+  const s = status.toLowerCase();
+  if (s === 'solved') return 'ok';
+  if (s === 'some') return 'warn';
+  if (s === 'in progress') return 'prog';
+  return 'muted';
 }
 
 export default function PortSwiggerStory() {
-  const { apprentice, practitioner, expert } = stats.portswigger;
-  const totalSolved = apprentice[0] + practitioner[0] + expert[0];
-  const totalLabs = apprentice[1] + practitioner[1] + expert[1];
+  const navigate = useNavigate();
+  const { display } = site.portswigger;
+  const topics = labsData.topics;
 
   return (
-    <>
+    <div className="ps-page">
+      {/* Intro: Big line + 3-step How I work a lab strip */}
       <StorySection
         chapter="Labs"
-        num={`PortSwigger · Updated ${stats.updated}`}
+        num={`PortSwigger Web Security Academy · ${site.updatedDisplay}`}
         className="story-intro"
       >
-        <h1>{totalSolved} Web Security Academy labs solved</h1>
+        <h1>{display} labs solved</h1>
         <p className="story-lede">
-          Structured web security practice across Apprentice, Practitioner, and Expert tiers
-          ({totalSolved} of {totalLabs} labs). Each lab is an attack that has to work—and teaches
-          the fix too.
+          Hands-on web application security labs across Apprentice, Practitioner, and Expert
+          tiers—each requiring a working exploit and an understanding of the fix.
         </p>
 
-        <div
-          className="panel rings story-stage"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-around',
-            gap: '16px',
-            flexWrap: 'wrap',
-            padding: '20px'
-          }}
-        >
-          <Ring solved={apprentice[0]} total={apprentice[1]} label="Apprentice" />
-          <Ring solved={practitioner[0]} total={practitioner[1]} label="Practitioner" />
-          <Ring solved={expert[0]} total={expert[1]} label="Expert" />
+        <div className="story-stage">
+          <div className="mono mu" style={{ fontSize: '12px', marginBottom: '10px' }}>
+            HOW I WORK A LAB
+          </div>
+          <div className="ps-steps">
+            {WORKFLOW_STEPS.map((step) => (
+              <div key={step.title} className="card ps-step-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span className="ps-step-num">{step.num}</span>
+                  <b>{step.title}</b>
+                </div>
+                <p className="mu" style={{ margin: '8px 0 0', fontSize: '14px' }}>
+                  {step.text}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </StorySection>
 
+      {/* Chapter 1: Topic Tiles Grid from src/data/labs.json */}
       <StorySection chapter="Topics" num="Chapter 1">
-        <h2>Real-world vulnerabilities</h2>
-        <p className="story-why">
-          Each lab requires exploiting a vulnerability in a simulated web application and
-          understanding the architectural fix that prevents it.
+        <h2>Topics practiced</h2>
+        <p className="mu">
+          Each tile links to its vulnerability notes and interactive walkthroughs.
         </p>
 
-        <div className="story-two">
-          <div className="card">
-            <h3>Injection &amp; Client-Side</h3>
-            <p className="story-why">
-              SQL Injection (UNION-based, blind conditional errors &amp; time delays) and
-              Cross-Site Scripting (DOM, Reflected, Stored, and CSP bypasses).
-            </p>
-          </div>
-          <div className="card">
-            <h3>Access, SSRF &amp; Auth</h3>
-            <p className="story-why">
-              Server-Side Request Forgery (SSRF) against cloud metadata endpoints, Broken Object
-              Level Authorization (IDOR) and logic flaws, and OAuth 2.0 vulnerabilities.
-            </p>
-          </div>
+        <div className="ps-grid story-stage">
+          {topics.map((topic) => {
+            const variant = statusVariant(topic.status);
+            return (
+              <a
+                key={topic.name}
+                href={topic.to}
+                className="card ps-tile"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(topic.to);
+                }}
+              >
+                <div className="ps-tile-head">
+                  <b>{topic.name}</b>
+                  <span className={`ps-chip ${variant}`}>{topic.status}</span>
+                </div>
+                <p className="mu" style={{ margin: '8px 0 12px', fontSize: '14px' }}>
+                  {topic.line}
+                </p>
+                <span className="ps-tile-link mono">
+                  Read notes &rarr;
+                </span>
+              </a>
+            );
+          })}
         </div>
       </StorySection>
-    </>
+    </div>
   );
 }

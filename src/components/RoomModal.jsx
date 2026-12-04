@@ -2,8 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { prefersReducedMotion } from '../utils/projectTransitions';
 import { navigateWithReveal } from '../utils/transitionNavigate';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
+
+const THM_RANK = thmData.rank ?? site.thm.rank;
 
 const MAIL = 'kavysharma196@gmail.com';
+const LETTER_STARTERS = ["I'm hiring", "I'd like to collaborate", 'I have a question'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default function RoomModal({
@@ -130,10 +135,13 @@ export default function RoomModal({
     setShowMailFallback(false);
     setIsSending(true);
 
-    const formKey =
-      import.meta.env.VITE_FORM_KEY ||
-      import.meta.env.FORM_KEY ||
-      '885a2c8a-0b6e-4e9d-92b4-b1dd793e3035';
+    const formKey = import.meta.env.VITE_FORM_KEY || import.meta.env.FORM_KEY;
+    if (!formKey) {
+      setIsSending(false);
+      setSendError('Could not send right now.');
+      setShowMailFallback(true);
+      return;
+    }
 
     try {
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -227,7 +235,8 @@ export default function RoomModal({
       {/* Top-down Wooden Desk */}
       <main className="room-desk-wrap">
         <h1>My desk</h1>
-        <p className="mu">Write to me, call me up, or take my resume.</p>
+        <p className="mu">Write to me, find me online, or take my resume.</p>
+        <p className="mono room-desk-status">{site.deskStatus}</p>
 
         <div
           className={`desk ${activeObject ? 'focus' : ''}`}
@@ -303,9 +312,11 @@ export default function RoomModal({
                   : 'Resume summary'
               }
             >
-              <button type="button" className="x" onClick={shutObject}>
-                Put back &#x2715;
-              </button>
+              {activeObject !== 'folder' && (
+                <button type="button" className="x" onClick={shutObject}>
+                  Put back &#x21A9;
+                </button>
+              )}
 
               {activeObject === 'letter' && (
                 <>
@@ -327,6 +338,26 @@ export default function RoomModal({
                     placeholder="You can reply to…"
                     aria-label="Your email"
                   />
+                  <div className="room-starters" role="group" aria-label="Message starters">
+                    {LETTER_STARTERS.map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        className="room-starter-btn"
+                        onClick={() =>
+                          setNoteMsg((prev) => {
+                            const lines = prev.split('\n');
+                            if (!prev.trim() || LETTER_STARTERS.includes(lines[0].trim())) {
+                              return [starter, ...lines.slice(1)].join('\n');
+                            }
+                            return `${starter}\n${prev}`;
+                          })
+                        }
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
                   <textarea
                     id="nMsg"
                     rows={4}
@@ -402,32 +433,61 @@ export default function RoomModal({
 
               {activeObject === 'folder' && (
                 <>
-                  <h2>Kavy Sharma</h2>
-                  <p>VAPT, web application and AI security</p>
-                  <hr style={{ margin: '12px 0' }} />
-                  <p>
-                    <b>TechDefence</b>, VAPT intern, 2026: 20+ client environments
-                  </p>
-                  <p>
-                    <b>DRDO</b>, project intern, 2025: UAV zone simulation
-                  </p>
-                  <p>
-                    <b>Built</b>: PhishSim AI, AegisAgent, SentinelFlow, SafeLine lab
-                  </p>
-                  <p>
-                    <b>Practice</b>: TryHackMe top 8%, 105 PortSwigger labs
-                  </p>
-                  <p style={{ marginTop: '14px' }}>
+                  <div className="room-doc-head">
+                    <div>
+                      <span className="mono room-doc-kicker">RESUME DOSSIER</span>
+                      <h2 className="room-doc-name">Kavy Sharma</h2>
+                      <p className="room-doc-sub">VAPT, web application and AI security</p>
+                    </div>
+                    <button type="button" className="x" onClick={shutObject}>
+                      Put back &#x21A9;
+                    </button>
+                  </div>
+
+                  <div className="room-doc-grid">
+                    <div className="room-doc-item">
+                      <span className="mono">EXPERIENCE &middot; 2026</span>
+                      <strong>TechDefence</strong>
+                      <small>VAPT intern &middot; {site.internships.clientTestsPlus}+ client environments</small>
+                    </div>
+                    <div className="room-doc-item">
+                      <span className="mono">RESEARCH &middot; 2025</span>
+                      <strong>DRDO</strong>
+                      <small>Project intern &middot; UAV zone simulation</small>
+                    </div>
+                    <div className="room-doc-item">
+                      <span className="mono">BUILT &middot; SYSTEMS</span>
+                      <strong>{site.projects.count} Security Builds</strong>
+                      <small>PhishSim AI, AegisAgent, SentinelFlow, SafeLine</small>
+                    </div>
+                    <div className="room-doc-item">
+                      <span className="mono">PRACTICE &middot; PROVEN</span>
+                      <strong>TryHackMe &amp; Web</strong>
+                      <small>Top {THM_RANK}% &middot; {site.portswigger.display} PortSwigger labs</small>
+                    </div>
+                  </div>
+
+                  <div className="room-doc-foot">
+                    <a
+                      className="room-doc-dl"
+                      href="/resume.pdf"
+                      download="Kavy_Sharma_Resume.pdf"
+                    >
+                      Take a copy &darr;
+                    </a>
                     <button
                       type="button"
-                      className="b"
+                      className="room-doc-open"
                       onClick={(e) => {
                         navigateWithReveal(navigate, '/resume', e);
                       }}
                     >
                       Open the full resume &rarr;
                     </button>
-                  </p>
+                    <small className="mono room-doc-updated">
+                      {site.updatedDisplay || `Updated ${site.updated}`}
+                    </small>
+                  </div>
                 </>
               )}
             </div>

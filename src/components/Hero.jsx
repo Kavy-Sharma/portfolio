@@ -1,45 +1,44 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { navigateWithReveal } from '../utils/transitionNavigate';
-import stats from '../../data/stats.json';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
 
-const TOTAL_LABS =
-  stats.portswigger.apprentice[0] +
-  stats.portswigger.practitioner[0] +
-  stats.portswigger.expert[0];
+const THM_RANK = thmData.rank ?? site.thm.rank;
 
-export default function Hero({ onOpenRoom, children }) {
+export default function Hero({ onOpenRoom, demoteHeading = false, children }) {
   const navigate = useNavigate();
 
   const handleOpenResume = (e) => {
     e.preventDefault();
     navigateWithReveal(navigate, '/resume', e);
   };
+  const HeadingTag = demoteHeading ? 'p' : 'h1';
   return (
     <div className="hero">
       <div>
-        <h1>
+        <HeadingTag className="hero-h1">
           <span className="hl l1" data-t="I find the way in.">
             I find the way in.
           </span>
           <span className="hl l2" data-t="Then I close it.">
             Then I close it.
           </span>
-        </h1>
+        </HeadingTag>
         <p style={{ marginTop: '14px' }}>
           I'm Kavy Sharma. I test web apps and networks, and I build the guard that stands between an AI agent and a real door.
         </p>
         <div className="proofs">
           <div>
-            <b>{stats.client_tests_plus}+</b>
+            <b>{site.internships.clientTestsPlus}+</b>
             <small>client environments as VAPT intern</small>
           </div>
           <div>
-            <b>{TOTAL_LABS}</b>
+            <b>{site.portswigger.display}</b>
             <small>PortSwigger labs solved</small>
           </div>
           <div>
-            <b>Top {stats.tryhackme.top_percent}%</b>
+            <b>Top {THM_RANK}%</b>
             <small>on TryHackMe</small>
           </div>
         </div>

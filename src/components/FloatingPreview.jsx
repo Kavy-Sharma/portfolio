@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import statsData from '../../data/stats.json';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
 import CategoryArt from '../assets/art';
+
+const THM_RANK = thmData.rank ?? site.thm.rank;
+const THM_STREAK = thmData.streak ?? site.thm.streak;
 
 // Aegis rotating frames (overview -> setup -> hardware blocked red LED, 1.8s each)
 const AEGIS_FRAMES = [
@@ -27,21 +31,15 @@ const AEGIS_FRAMES = [
   }
 ];
 
-// PortSwigger 3 rings SVG component
+// PortSwigger Academy summary card (shows 120+ only, no tier counts)
 function PortSwiggerRings() {
-  const apprentice = statsData?.portswigger?.apprentice || [31, 64];
-  const practitioner = statsData?.portswigger?.practitioner || [67, 175];
-  const expert = statsData?.portswigger?.expert || [7, 40];
-  const totalLabs = statsData?.portswiggerLabs || (apprentice[0] + practitioner[0] + expert[0]);
-
   const tiers = [
-    { name: 'Apprentice', solved: apprentice[0], total: apprentice[1], color: '#2F9E6F', cx: 65 },
-    { name: 'Practitioner', solved: practitioner[0], total: practitioner[1], color: '#2F7FD0', cx: 180 },
-    { name: 'Expert', solved: expert[0], total: expert[1], color: '#E5533F', cx: 295 }
+    { name: 'Apprentice', color: '#2F9E6F', cx: 65 },
+    { name: 'Practitioner', color: '#2F7FD0', cx: 180 },
+    { name: 'Expert', color: '#E5533F', cx: 295 }
   ];
 
   const r = 27;
-  const circumference = 2 * Math.PI * r;
 
   return (
     <div
@@ -66,7 +64,7 @@ function PortSwiggerRings() {
       >
         <b style={{ font: '700 13px var(--d)', color: 'var(--ink)' }}>PortSwigger Academy</b>
         <span className="mono" style={{ fontSize: '11px', color: 'var(--ac)', fontWeight: 600 }}>
-          {totalLabs}+ labs solved
+          {site.portswigger.display} labs solved
         </span>
       </div>
 
@@ -75,84 +73,43 @@ function PortSwiggerRings() {
         width="360"
         height="105"
         style={{ display: 'block', margin: '4px auto 0' }}
-        aria-label="PortSwigger progress rings"
+        aria-label={`PortSwigger Academy ${site.portswigger.display} labs`}
       >
-        {tiers.map((t) => {
-          const pct = Math.min(100, Math.round((t.solved / t.total) * 100));
-          const offset = circumference * (1 - t.solved / t.total);
-
-          return (
-            <g key={t.name}>
-              {/* Background ring */}
-              <circle
-                cx={t.cx}
-                cy={40}
-                r={r}
-                fill="none"
-                stroke="var(--ln)"
-                strokeWidth={5}
-              />
-              {/* Progress arc */}
-              <circle
-                cx={t.cx}
-                cy={40}
-                r={r}
-                fill="none"
-                stroke={t.color}
-                strokeWidth={5}
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={offset}
-                transform={`rotate(-90 ${t.cx} 40)`}
-                style={{ transition: 'stroke-dashoffset 0.8s ease' }}
-              />
-              {/* Inside count */}
-              <text
-                x={t.cx}
-                y={38}
-                textAnchor="middle"
-                fill="var(--ink)"
-                fontSize="11"
-                fontWeight="700"
-                fontFamily="var(--m)"
-              >
-                {t.solved}
-              </text>
-              <text
-                x={t.cx}
-                y={49}
-                textAnchor="middle"
-                fill="var(--mu)"
-                fontSize="8.5"
-                fontFamily="var(--m)"
-              >
-                /{t.total}
-              </text>
-              {/* Label below ring */}
-              <text
-                x={t.cx}
-                y={84}
-                textAnchor="middle"
-                fill="var(--ink)"
-                fontSize="11"
-                fontWeight="600"
-                fontFamily="var(--d)"
-              >
-                {t.name}
-              </text>
-              <text
-                x={t.cx}
-                y={96}
-                textAnchor="middle"
-                fill="var(--mu)"
-                fontSize="9"
-                fontFamily="var(--m)"
-              >
-                {pct}%
-              </text>
-            </g>
-          );
-        })}
+        {tiers.map((t) => (
+          <g key={t.name}>
+            <circle
+              cx={t.cx}
+              cy={40}
+              r={r}
+              fill="none"
+              stroke={t.color}
+              strokeWidth={5}
+              opacity={0.75}
+            />
+            <text
+              x={t.cx}
+              y={44}
+              textAnchor="middle"
+              fill="var(--ink)"
+              fontSize="11"
+              fontWeight="700"
+              fontFamily="var(--m)"
+            >
+              {site.portswigger.display}
+            </text>
+            <text
+              x={t.cx}
+              y={84}
+              textAnchor="middle"
+              fill="var(--ink)"
+              fontSize="11"
+              fontWeight="600"
+              fontFamily="var(--d)"
+            >
+              {t.name}
+            </text>
+          </g>
+        ))}
       </svg>
 
       <div
@@ -214,8 +171,8 @@ export default function FloatingPreview({ hoveredId, isDark }) {
       setCurPos({ x: e.clientX, y: e.clientY });
 
       if (activeHoverRef.current) {
-        const tx = e.clientX + 380 > window.innerWidth ? e.clientX - 382 : e.clientX + 22;
-        const ty = Math.max(10, Math.min(window.innerHeight - 260, e.clientY - 60));
+        const tx = e.clientX + 292 > window.innerWidth ? e.clientX - 288 : e.clientX + 20;
+        const ty = Math.max(10, Math.min(window.innerHeight - 200, e.clientY - 50));
         targetPosRef.current = { x: tx, y: ty };
       }
     };
@@ -399,9 +356,9 @@ export default function FloatingPreview({ hoveredId, isDark }) {
             <img
               src="/a/safe.webp"
               alt="SafeLine dashboard before attack tests"
-              style={{ width: '100%', height: '178px', objectFit: 'cover', objectPosition: 'top' }}
+              style={{ width: '100%', flex: 1, minHeight: 0, objectFit: 'cover', objectPosition: 'top' }}
             />
-            <p style={{ margin: 0, padding: '7px 12px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
+            <p style={{ margin: 0, padding: '6px 10px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
               Dashboard before attack tests
             </p>
           </div>
@@ -414,193 +371,106 @@ export default function FloatingPreview({ hoveredId, isDark }) {
             <img
               src="/a/drdo.webp"
               alt="My MATLAB simulation"
-              style={{ width: '100%', height: '178px', objectFit: 'cover', objectPosition: 'top' }}
+              style={{ width: '100%', flex: 1, minHeight: 0, objectFit: 'cover', objectPosition: 'top' }}
             />
-            <p style={{ margin: 0, padding: '7px 12px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
+            <p style={{ margin: 0, padding: '6px 10px', font: '500 11px var(--m)', color: 'var(--mu)', background: 'var(--surf)' }}>
               My MATLAB simulation
             </p>
           </div>
         );
 
-      // 6. PortSwigger: 3 rings SVG card
+      // 6. PortSwigger: 120+ counter + topic chips (from prototype/hover-previews.html)
       case 'ps':
-        return <PortSwiggerRings />;
-
-      // 7. TryHackMe: verified profile screenshot
-      case 'thm':
         return (
-          <div className="preview-img-wrapper" style={{ background: '#171d2d' }}>
-            <img
-              src="/screens/thm-profile.webp"
-              alt="TryHackMe verified profile Top 8%"
-              className="preview-img"
-              style={{ objectFit: 'contain', objectPosition: 'center', opacity: 1 }}
-            />
+          <div className="pv2-wrap">
+            <div className="pv2-box">
+              <div className="pv2-counter">{site.portswigger.display}</div>
+              <small className="pv2-mu">labs solved</small>
+              <div className="pv2-chips">
+                {['SQLi', 'XSS', 'SSTI', 'Access', 'Auth', 'Upload'].map((s, i) => (
+                  <span key={s} style={{ animationDelay: `${i * 90}ms` }}>
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <p className="pv2-cap">Every lab is an attack that has to work.</p>
           </div>
         );
 
-      // 8. TechDefence: designed card with Access illustration
+      // 7. TryHackMe: ring + streak from thm.json (from prototype/hover-previews.html)
+      case 'thm': {
+        const ringPct = Math.max(5, Math.min(99, 100 - Number(THM_RANK || 8)));
+        return (
+          <div className="pv2-wrap">
+            <div className="pv2-box pv2-thm-row">
+              <div
+                className="pv2-ring"
+                style={{ background: `conic-gradient(var(--h2) 0 ${ringPct}%, var(--ln) 0)` }}
+              >
+                <div>Top {THM_RANK}%</div>
+              </div>
+              <div>
+                <div className="pv2-flame">{THM_STREAK}</div>
+                <small className="pv2-mu">day streak</small>
+              </div>
+            </div>
+            <p className="pv2-cap">Rank, streak and the rooms behind them.</p>
+          </div>
+        );
+      }
+
+      // 8. TechDefence: risk-rated findings bars, no client numbers (from prototype/hover-previews.html)
       case 'td':
         return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                <div>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--ac)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 600
-                    }}
-                  >
-                    VAPT INTERNSHIP &middot; JUN&ndash;JUL 2026
-                  </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
-                    TechDefence
-                  </h4>
-                </div>
-                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Access" size={36} animated={false} />
-                </div>
+          <div className="pv2-wrap">
+            <div className="pv2-box">
+              <div className="pv2-doc">
+                <b>Findings (fictional sample)</b>
+                <div style={{ background: '#c62f1c', width: '85%' }} />
+                <div style={{ background: '#e8892b', width: '62%', animationDelay: '0.2s' }} />
+                <div style={{ background: '#e5c63a', width: '44%', animationDelay: '0.4s' }} />
+                <div style={{ background: '#2d9b57', width: '25%', animationDelay: '0.6s' }} />
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Worked on network VAPT with Nessus and Nmap, firewall reviews, CIS configuration audits, and web testing.
-              </p>
             </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Network VAPT
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Burp Suite
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Nessus
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                20+ Clients
-              </span>
-            </div>
+            <p className="pv2-cap">Findings are risk-rated, each with the fix.</p>
           </div>
         );
 
-      // 9. CTF + AI Cert: designed card with Logic illustration
+      // 9. CTF + AI Cert: rank bar + chips (from prototype/hover-previews.html)
       case 'ctf':
         return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                <div>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--ac)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 600
-                    }}
-                  >
-                    ACHIEVEMENTS &middot; OCT 2026 &amp; SEP 2026
-                  </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
-                    Sea of Secrets CTF &amp; AI Security
-                  </h4>
-                </div>
-                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Logic" size={36} animated={false} />
-                </div>
+          <div className="pv2-wrap">
+            <div className="pv2-box" style={{ paddingTop: '24px' }}>
+              <div className="pv2-sb">
+                <u>under 150</u>
+                <i />
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Solo rank under 150 in Sea of Secrets CTF. Certified in AI Security (AI Security University).
-              </p>
+              <div className="mono pv2-mu" style={{ fontSize: '11.5px' }}>
+                of ~2,500 players &middot; solo
+              </div>
+              <div className="pv2-chips">
+                <span>HackItUp</span>
+                <span>Sea of Secrets</span>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                HackItUp CTF
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                AI Security Univ
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Top 6%
-              </span>
-            </div>
+            <p className="pv2-cap">Sea of Secrets, Oct 2026. Solo, top of the field.</p>
           </div>
         );
 
-      // 10. Machine writeups: designed card with Machines illustration
+      // 10. Machine writeups: terminal animation (from prototype/hover-previews.html)
       case 'writeups':
         return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                <div>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--ac)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 600
-                    }}
-                  >
-                    TRYHACKME &middot; WALKTHROUGHS
-                  </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
-                    Machine Write-ups
-                  </h4>
-                </div>
-                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Machines" size={36} animated={false} />
-                </div>
+          <div className="pv2-wrap">
+            <div className="pv2-box">
+              <div className="pv2-term">
+                <span>$ nmap -sV 10.129.x.x</span>
+                <span style={{ animationDelay: '0.6s' }}>23/tcp open telnet</span>
+                <span style={{ animationDelay: '1.2s' }}>$ telnet 10.129.x.x</span>
+                <span style={{ animationDelay: '1.8s' }}># id &rarr; uid=0(root)</span>
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Step-by-step walkthroughs of vulnerable practice boxes. RootMe, Kenobi, Basic Pentesting, Lame.
-              </p>
             </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Enumeration
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Privilege Escalation
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                4 Boxes
-              </span>
-            </div>
+            <p className="pv2-cap">Meow: Telnet allowed root with no password. Enumerate first.</p>
           </div>
         );
 
@@ -656,57 +526,20 @@ export default function FloatingPreview({ hoveredId, isDark }) {
           </div>
         );
 
-      // Default: Vulnerability Table / Notes (with Files illustration)
+      // Default: Vulnerability Table / Notes (from prototype/hover-previews.html)
       default:
         return (
-          <div
-            style={{
-              padding: '16px 18px',
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              background: 'var(--surf)'
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-                <div>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--ac)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
-                      fontWeight: 600
-                    }}
-                  >
-                    FIELD RESEARCH &middot; 2-MIN READS
-                  </span>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: '15px', fontFamily: 'var(--d)', color: 'var(--ink)' }}>
-                    Vulnerability Table
-                  </h4>
-                </div>
-                <div style={{ flexShrink: 0, padding: '4px', background: 'var(--bg)', border: '1px solid var(--ln)', borderRadius: '8px' }}>
-                  <CategoryArt category="Files" size={36} animated={false} />
-                </div>
+          <div className="pv2-wrap">
+            <div className="pv2-box">
+              <div className="pv2-mt">
+                {['Sq', 'Xs', 'Id', 'Pt', 'Ba', 'Cs'].map((s, i) => (
+                  <i key={s} style={{ animationDelay: `${i * 90}ms` }}>
+                    {s}
+                  </i>
+                ))}
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--mu)', lineHeight: 1.45 }}>
-                Short, plain-language field notes cut from real lab exercises: how it breaks and how to fix it.
-              </p>
             </div>
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Web Security
-              </span>
-              <span className="mono" style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '4px', background: 'var(--bg)', color: 'var(--ink)', border: '1px solid var(--ln)' }}>
-                Networks
-              </span>
-              <span className="mono" style={{ marginLeft: 'auto', fontSize: '9px', color: 'var(--mu)' }}>
-                Interactive /notes
-              </span>
-            </div>
+            <p className="pv2-cap">25 field notes, one per vulnerability. Click one and play with it.</p>
           </div>
         );
     }

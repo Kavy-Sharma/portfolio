@@ -1,115 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://kavy.dev/</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/resume</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/resume</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/aegis</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/aegis</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/phish</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/phish</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/sent</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/sent</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/safe</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/safe</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/ps</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/ps</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/thm</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/thm</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/td</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/td</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/drdo</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/drdo</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/project/ctf</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/project/ctf</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/idor</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/idor</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/sql-injection</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/sql-injection</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/xss</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/xss</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/file-upload</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/file-upload</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/broken-authentication</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/broken-authentication</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/business-logic</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/business-logic</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kavy.dev/notes/nmap-scripts</loc>
+    <loc>https://kavysharma-portfolio.vercel.app/notes/nmap-scripts</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import site from '../data/site.json';
+import thmData from '../../data/thm.json';
+
+const THM_RANK = thmData.rank ?? site.thm.rank;
 
 export const HOPS = [
   [
@@ -16,13 +20,13 @@ export const HOPS = [
   [
     'Practice',
     'Web security',
-    '105 PortSwigger labs and TryHackMe top 8%.',
+    `${site.portswigger.display} PortSwigger labs and TryHackMe top ${THM_RANK}%.`,
     'ps'
   ],
   [
     'Jun–Jul 2026',
     'TechDefence',
-    'VAPT intern. 20+ client environments.',
+    `VAPT intern. ${site.internships.clientTestsPlus}+ client environments.`,
     'td'
   ],
   [

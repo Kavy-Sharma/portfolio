@@ -52,7 +52,7 @@ export default function NotFoundPage() {
           <span
             className="mono"
             style={{
-              fontSize: '10px',
+              fontSize: '12px',
               marginTop: '4px',
               letterSpacing: '0.12em',
               color: 'var(--mu)'

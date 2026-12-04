@@ -413,18 +413,36 @@ export default function HomePage() {
         );
 
         await new Promise((r) => setTimeout(r, 2050));
+        // Hold #light solid at opacity 1 while swapping to /room so #home never flashes
+        lightEl.style.opacity = '1';
+        lightEl.getAnimations().forEach((a) => a.cancel());
+        flushSync(() => {
+          navigate('/room');
+        });
         zoomAnim.cancel();
         homeEl.style.transform = '';
         homeEl.style.transformOrigin = '';
+        doorBtn.classList.remove('opened');
+      } else {
+        flushSync(() => {
+          navigate('/room');
+        });
       }
+    } else {
+      flushSync(() => {
+        navigate('/room');
+      });
     }
 
-    navigate('/room');
-
     if (!calm && lightEl) {
-      lightEl.getAnimations().forEach((a) => a.cancel());
-      lightEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100 });
-      await new Promise((r) => setTimeout(r, 900));
+      const fadeOut = lightEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 900,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards'
+      });
+      await fadeOut.finished.catch(() => {});
+      lightEl.style.opacity = '';
+      fadeOut.cancel();
       document.querySelectorAll('.cine').forEach((c) => c.classList.remove('on'));
     }
 
@@ -464,7 +482,7 @@ export default function HomePage() {
           />
 
           {/* Hero + Building */}
-          <Hero onOpenRoom={handleOpenRoom}>
+          <Hero onOpenRoom={handleOpenRoom} demoteHeading={Boolean(openProjectId || isRoomOpen)}>
             <BuildingPrototype
               isDark={isDark}
               unlocked={!showLockIntro}

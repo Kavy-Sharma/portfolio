@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, lazy, Suspense } from 'react';
+import Lenis from 'lenis';
 import WorkPageLayout from './WorkPageLayout';
 import StoryLayout from './StoryLayout';
 import { prefersReducedMotion } from '../utils/projectTransitions';
@@ -138,6 +139,38 @@ export default function ProjectModal({
       io.disconnect();
     };
   }, [isOpen, projectId, revealReady]);
+
+  // Attach Lenis smooth scroll inside #page modal when open
+  useEffect(() => {
+    const el = pageRef.current;
+    if (!isOpen || !el || prefersReducedMotion()) return;
+    const pageLenis = new Lenis({
+      wrapper: el,
+      lerp: 0.11,
+      wheelMultiplier: 1.1,
+      smoothWheel: true,
+      autoResize: true
+    });
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => pageLenis.resize())
+        : null;
+    if (ro) {
+      ro.observe(el);
+      Array.from(el.children).forEach((child) => ro.observe(child));
+    }
+    let rafId = 0;
+    const raf = (time) => {
+      pageLenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      pageLenis.destroy();
+    };
+  }, [isOpen, projectId]);
 
   // Handle Esc key to close
   useEffect(() => {

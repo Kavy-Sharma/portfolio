@@ -1,16 +1,15 @@
 import React from 'react';
 import { StorySection } from '../StoryLayout';
-import stats from '../../../data/stats.json';
+import site from '../../data/site.json';
 
 export default function CtfStory() {
-  const ctf = stats.ctf[0];
-  const cert = stats.certificates[0];
+  const { ctf } = site;
 
   return (
     <>
       <StorySection
         chapter="Sea of Secrets"
-        num={`CTF & Cert · Updated ${stats.updated}`}
+        num={`CTF & Cert · ${site.updatedDisplay}`}
         className="story-intro"
       >
         <h1>CTF and AI certificate</h1>
@@ -22,28 +21,28 @@ export default function CtfStory() {
           <div className="card">
             <span className="mono mu">CTF · {ctf.date}</span>
             <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--ac)', marginTop: '6px' }}>
-              Under {ctf.rank_under}
+              Under {ctf.rankUnder}
             </div>
             <p className="story-why" style={{ marginTop: '6px' }}>
               {ctf.name} ({ctf.mode}). Total participants not recorded.
             </p>
           </div>
           <div className="card">
-            <span className="mono mu">CERTIFICATE · {cert.date}</span>
+            <span className="mono mu">CERTIFICATE · {ctf.certDate}</span>
             <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '6px' }}>
-              {cert.name}
+              {ctf.certName}
             </div>
             <p className="story-why" style={{ marginTop: '6px' }}>
-              {cert.issuer}.
+              {ctf.certIssuer}.
             </p>
           </div>
           <div className="card">
-            <span className="mono mu">DATA SNAPSHOT</span>
+            <span className="mono mu">STATUS</span>
             <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '6px' }}>
-              {stats.updated}
+              {site.updatedDisplay}
             </div>
             <p className="story-why" style={{ marginTop: '6px' }}>
-              Synced from portfolio stats.json.
+              Verified solo result and certificate.
             </p>
           </div>
         </div>
@@ -60,9 +59,9 @@ export default function CtfStory() {
             </p>
           </div>
           <div className="card">
-            <h3>{cert.name}</h3>
+            <h3>{ctf.certName}</h3>
             <p className="story-why">
-              {cert.issuer} (September 2026). Focused on prompt injection taxonomy, defensive
+              {ctf.certIssuer} (September 2026). Focused on prompt injection taxonomy, defensive
               boundaries for LLM and agentic systems, and model red-teaming fundamentals.
             </p>
           </div>

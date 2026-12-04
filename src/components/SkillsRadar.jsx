@@ -206,17 +206,17 @@ export default function SkillsRadar({ onOpenProject }) {
                       }}
                     >
                       <div className="card" style={{ padding: '10px 12px' }}>
-                        <span className="mono mu" style={{ fontSize: '11px' }}>WHERE</span>
+                        <span className="mono mu" style={{ fontSize: '12px' }}>WHERE</span>
                         <p style={{ margin: '4px 0 0', fontSize: '13px', fontWeight: 600 }}>
                           {proof.where}
                         </p>
                       </div>
                       <div className="card" style={{ padding: '10px 12px' }}>
-                        <span className="mono mu" style={{ fontSize: '11px' }}>HOW</span>
+                        <span className="mono mu" style={{ fontSize: '12px' }}>HOW</span>
                         <p style={{ margin: '4px 0 0', fontSize: '13px' }}>{proof.how}</p>
                       </div>
                       <div className="card" style={{ padding: '10px 12px' }}>
-                        <span className="mono mu" style={{ fontSize: '11px' }}>EVIDENCE</span>
+                        <span className="mono mu" style={{ fontSize: '12px' }}>EVIDENCE</span>
                         <p style={{ margin: '4px 0 0', fontSize: '13px' }}>{proof.evidence}</p>
                       </div>
                     </div>

@@ -119,10 +119,18 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
 }
 
 /**
- * (3) Prev / Next lift-door transition: close (420ms) -> floor badge (460ms) -> open (420ms) = 1300ms total.
+ * (3) Prev / Next lift-door transition: close -> floor badge -> open.
  * Uses transform & opacity only; skips under prefers-reduced-motion.
  */
-export async function runLiftDoors({ floor, title, onSwap, onRevealReady }) {
+export async function runLiftDoors({
+  floor,
+  title,
+  onSwap,
+  onRevealReady,
+  closeMs = 650,
+  holdMs = 820,
+  openMs = 650
+}) {
   if (prefersReducedMotion()) {
     onSwap();
     onRevealReady?.();
@@ -159,21 +167,21 @@ export async function runLiftDoors({ floor, title, onSwap, onRevealReady }) {
   document.body.appendChild(overlay);
 
   try {
-    // 1. Doors close (400ms)
+    // 1. Doors close
     const closeLeft = leftDoor.animate(
       [{ transform: 'translate3d(-100%, 0, 0)' }, { transform: 'translate3d(0%, 0, 0)' }],
-      { duration: 400, easing: EASE, fill: 'forwards' }
+      { duration: closeMs, easing: EASE, fill: 'forwards' }
     ).finished;
     const closeRight = rightDoor.animate(
       [{ transform: 'translate3d(100%, 0, 0)' }, { transform: 'translate3d(0%, 0, 0)' }],
-      { duration: 400, easing: EASE, fill: 'forwards' }
+      { duration: closeMs, easing: EASE, fill: 'forwards' }
     ).finished;
     await Promise.all([closeLeft, closeRight]);
 
     // 2. Swap project behind closed doors
     onSwap();
 
-    // Floor name fade-in (75ms), solid hold (350ms), fade-out (75ms) = 500ms
+    // Floor name fade-in, solid hold, fade-out
     await badge.animate(
       [
         { opacity: 0, transform: 'translate3d(-50%, calc(-50% + 10px), 0)', offset: 0 },
@@ -181,18 +189,18 @@ export async function runLiftDoors({ floor, title, onSwap, onRevealReady }) {
         { opacity: 1, transform: 'translate3d(-50%, -50%, 0)', offset: 0.85 },
         { opacity: 0, transform: 'translate3d(-50%, calc(-50% - 6px), 0)', offset: 1 }
       ],
-      { duration: 500, easing: 'ease', fill: 'forwards' }
+      { duration: holdMs, easing: 'ease', fill: 'forwards' }
     ).finished;
 
-    // 3. Doors open (400ms) and reveal incoming project content -> 1300ms total
+    // 3. Doors open and reveal incoming project content
     onRevealReady?.();
     const openLeft = leftDoor.animate(
       [{ transform: 'translate3d(0%, 0, 0)' }, { transform: 'translate3d(-100%, 0, 0)' }],
-      { duration: 400, easing: EASE, fill: 'forwards' }
+      { duration: openMs, easing: EASE, fill: 'forwards' }
     ).finished;
     const openRight = rightDoor.animate(
       [{ transform: 'translate3d(0%, 0, 0)' }, { transform: 'translate3d(100%, 0, 0)' }],
-      { duration: 400, easing: EASE, fill: 'forwards' }
+      { duration: openMs, easing: EASE, fill: 'forwards' }
     ).finished;
     await Promise.all([openLeft, openRight]);
   } finally {
