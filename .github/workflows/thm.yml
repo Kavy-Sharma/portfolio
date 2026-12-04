@@ -1,0 +1,76 @@
+name: Update TryHackMe stats
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-thm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch public TryHackMe profile
+        id: fetch
+        run: |
+          set +e
+          HTTP_CODE=$(curl -sS -L -A "Mozilla/5.0" -o /tmp/thm.json -w "%{http_code}" \
+            "https://tryhackme.com/api/v2/users/profile?username=kavysharma196")
+          echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
+
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Endpoint returned HTTP $HTTP_CODE; keeping existing data/thm.json."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          node -e '
+            const fs = require("fs");
+            try {
+              const raw = JSON.parse(fs.readFileSync("/tmp/thm.json", "utf8"));
+              const d = raw.data || raw;
+              const rank = d.topPercentage ?? d.rankPercent ?? null;
+              const streak = d.streak ?? null;
+              const rooms = d.completedRoomsNumber ?? d.completedRooms ?? null;
+              if (rank == null && streak == null && rooms == null) {
+                console.log("No usable fields returned; keeping existing data/thm.json.");
+                process.exit(2);
+              }
+              const prev = JSON.parse(fs.readFileSync("data/thm.json", "utf8"));
+              const next = {
+                rank: rank ?? prev.rank,
+                streak: streak ?? prev.streak,
+                rooms: rooms ?? prev.rooms,
+                updated: new Date().toISOString().slice(0, 10)
+              };
+              fs.writeFileSync("data/thm.json", JSON.stringify(next, null, 2) + "\n");
+            } catch (e) {
+              console.error("Invalid JSON response:", e.message);
+              process.exit(2);
+            }
+          '
+          STATUS=$?
+          if [ "$STATUS" -ne 0 ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git diff --quiet data/thm.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit updated data/thm.json
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/thm.json
+          git commit -m "chore: update TryHackMe stats [skip ci]"
+          git push

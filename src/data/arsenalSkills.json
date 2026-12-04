@@ -96,7 +96,7 @@
     "Web Application Testing": {
       "where": "TechDefence & PhishSim AI",
       "how": "Tested authentication, inputs, and access controls manually with Burp Suite.",
-      "evidence": "Identified SQLi, XSS, and access-control weaknesses; tested SSRF and CSRF in PhishSim AI.",
+      "evidence": "Identified SQLi, XSS, and access-control weaknesses; tested CSRF protections in PhishSim AI.",
       "target": "td",
       "targetLabel": "TechDefence"
     },
@@ -110,7 +110,7 @@
     "OWASP Top 10": {
       "where": "PortSwigger Web Security Academy",
       "how": "Solved structured web vulnerability labs across Apprentice, Practitioner, and Expert tiers.",
-      "evidence": "105 labs tracked in stats.json (31 Apprentice, 67 Practitioner, 7 Expert).",
+      "evidence": "120+ labs across Apprentice, Practitioner, and Expert tiers.",
       "target": "ps",
       "targetLabel": "PortSwigger"
     },
@@ -156,12 +156,33 @@
       "target": "phish",
       "targetLabel": "PhishSim AI"
     },
-    "SSRF": {
-      "where": "PhishSim AI (PhishRecon)",
-      "how": "Tested outbound URL/domain inspection paths against server-side request forgery.",
-      "evidence": "Validated target IPs and tested SSRF protections in PhishSim AI.",
-      "target": "phish",
-      "targetLabel": "PhishSim AI"
+    "SSTI": {
+      "where": "PortSwigger & Vulnerability Notes",
+      "how": "Tested server-side template expressions to separate user data from template syntax.",
+      "evidence": "Interactive SSTI lab and write-up.",
+      "target": "/notes/ssti",
+      "targetLabel": "SSTI vulnerability page"
+    },
+    "Command Injection": {
+      "where": "PortSwigger & Vulnerability Notes",
+      "how": "Tested shell metacharacters and verified single-argument execution fixes.",
+      "evidence": "Interactive Command Injection lab and write-up.",
+      "target": "/notes/command-injection",
+      "targetLabel": "Command injection page"
+    },
+    "Path Traversal": {
+      "where": "PortSwigger & Vulnerability Notes",
+      "how": "Tested ../ and encoded traversal sequences against canonical path checks.",
+      "evidence": "Interactive Path Traversal lab and write-up.",
+      "target": "/notes/path-traversal",
+      "targetLabel": "Path traversal page"
+    },
+    "Metasploit": {
+      "where": "TryHackMe",
+      "how": "Practiced exploit modules, payload selection, and session handling.",
+      "evidence": "Completed TryHackMe Metasploit: Introduction and Metasploit: The Basics rooms.",
+      "target": "thm",
+      "targetLabel": "TryHackMe"
     },
     "Access Control / IDOR": {
       "where": "TechDefence & PhishSim AI",
@@ -229,7 +250,7 @@
     "Threat Modelling": {
       "where": "AegisAgent",
       "how": "Mapped prompt-injection and tool-abuse paths to nine sequential security gates and documented known limits.",
-      "evidence": "226-prompt benchmark with 0 dangerous actions reaching the physical device.",
+      "evidence": "226-prompt benchmark (110 attacks, 116 normal): 0 of 110 attack prompts reached the door or alarm; one harmless light-on got through.",
       "target": "aegis",
       "targetLabel": "AegisAgent"
     },
@@ -243,21 +264,21 @@
     "LLM Security": {
       "where": "AegisAgent & AI Security Cert",
       "how": "Built a nine-stage gateway between a local LLM agent and its tools/hardware.",
-      "evidence": "226-prompt benchmark, 399 automated tests, and AI Security certificate (Sep 2026).",
+      "evidence": "226-prompt benchmark, 436 automated tests, and AI Security certificate (Sep 2026).",
       "target": "aegis",
       "targetLabel": "AegisAgent"
     },
     "Prompt Injection Defence": {
       "where": "AegisAgent",
       "how": "Implemented prompt-injection detection, intent checking, and output scanning before tool calls.",
-      "evidence": "0 dangerous actions reached the device across 226 attack and normal prompts.",
+      "evidence": "226-prompt benchmark (110 attacks, 116 normal): 0 of 110 attack prompts reached the door or alarm; one harmless light-on got through.",
       "target": "aegis",
       "targetLabel": "AegisAgent"
     },
     "Role-Based Access Control": {
       "where": "AegisAgent",
       "how": "Enforced per-caller RBAC permissions as a mandatory gate before tool or MQTT execution.",
-      "evidence": "Gate 4 of AegisAgent's nine-stage pipeline, covered by 399 automated tests.",
+      "evidence": "Gate 4 of AegisAgent's nine-stage pipeline, covered by 436 automated tests.",
       "target": "aegis",
       "targetLabel": "AegisAgent"
     },
@@ -341,7 +362,7 @@
     "Python": {
       "where": "AegisAgent, SentinelFlow & PhishSim AI",
       "how": "Built security pipelines, NIDS detectors, CLI tools, and web backends in Python.",
-      "evidence": "399 automated tests in AegisAgent; 40 automated tests in SentinelFlow.",
+      "evidence": "436 automated tests in AegisAgent; 40 automated tests in SentinelFlow.",
       "target": "aegis",
       "targetLabel": "AegisAgent"
     },

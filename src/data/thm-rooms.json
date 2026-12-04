@@ -1,0 +1,94 @@
+{
+  "groups": [
+    {
+      "name": "Foundations",
+      "desc": "What a computer, a network and an attacker are",
+      "rooms": [
+        "Careers in Cyber",
+        "Offensive Security Intro",
+        "Defensive Security Intro",
+        "The CIA Triad",
+        "Data Encoding",
+        "Data Representation",
+        "Inside a Computer System",
+        "Windows Basics",
+        "Operating Systems: Introduction",
+        "Cryptography Concepts"
+      ]
+    },
+    {
+      "name": "Networking",
+      "desc": "How data moves, and how to see it",
+      "rooms": [
+        "What is Networking?",
+        "Introductory Networking",
+        "Intro to LAN",
+        "Networking Concepts",
+        "HTTP in Detail",
+        "DNS in Detail",
+        "Network Services",
+        "Network Services 2"
+      ]
+    },
+    {
+      "name": "Recon and scanning",
+      "desc": "Looking before touching",
+      "rooms": [
+        "Passive Reconnaissance",
+        "Active Reconnaissance",
+        "Shodan.io",
+        "Nmap",
+        "Nmap Live Host Discovery",
+        "Nmap Basic Port Scans",
+        "Content Discovery",
+        "Vulnerability Scanning Tools"
+      ]
+    },
+    {
+      "name": "Web",
+      "desc": "How sites work, and how they break",
+      "rooms": [
+        "How Websites Work",
+        "Web Application Basics",
+        "OWASP Top 10 2025",
+        "SQL Injection Introduction",
+        "SQL Injection",
+        "CSRF Introduction",
+        "NoScope: Finding RCE",
+        "Burp Suite: Repeater"
+      ]
+    },
+    {
+      "name": "Exploitation tools",
+      "desc": "Metasploit and password attacks",
+      "rooms": [
+        "Metasploit: Introduction",
+        "Metasploit: The Basics",
+        "Hydra"
+      ]
+    },
+    {
+      "name": "Machines and guided pentests",
+      "desc": "Putting it together",
+      "rooms": [
+        "Basic Pentesting",
+        "RootMe",
+        "Kenobi",
+        "Guided Pentest: Web",
+        "Guided Pentest: Infrastructure",
+        "Host-Server Configuration Reviews",
+        "Searchlight - IMINT"
+      ]
+    },
+    {
+      "name": "Defence and awareness",
+      "desc": "The other side",
+      "rooms": [
+        "Phishing Basics",
+        "Understanding Vulnerability Data",
+        "CVE-2026-42945: Nginx Rift",
+        "CVE-2026-46300: Fragnesia"
+      ]
+    }
+  ]
+}

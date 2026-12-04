@@ -92,7 +92,7 @@
       "red": "I sent prompt injections, role-spoofs, and encoded payloads to trick the AI agent into executing restricted tool actions.",
       "blue": "I locked intent scopes before the model runs, validated tool arguments against strict schemas, and required human operator approval for dangerous actions.",
       "description": "Security gateway interposing between local LLMs (Ollama) and device tools. Implements a 9-gate defense pipeline: injection detection, intent locking, RBAC, parameter guards, rate limiting, human approval, hardware bridging with physical Red Attack Blocked LED, output scanning, and SHA-256 audit chaining.",
-      "limits": "Parameter guard uses declarative keyword and allowlist checks rather than a full SQL AST parser. Intent lock can block valid paraphrased requests. Local network web and MQTT traffic is unencrypted.",
+      "limits": "Parameter guard uses declarative keyword and allowlist checks rather than a full SQL AST parser. Intent lock wrongly blocked 31 of 56 paraphrased normal requests (fix planned). Audit log is tamper-evident, not tamper-proof (deleting the newest entries cannot be detected without a copy kept elsewhere). Browser voice replies may send text or audio to the browser vendor, and the weather tool sends the city name to Open-Meteo. On a CPU-only laptop, the first reply can take 1-2 minutes. Local network web and MQTT traffic is unencrypted.",
       "demo_type": "prompt_pipeline"
     },
     {

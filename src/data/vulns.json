@@ -1,0 +1,171 @@
+{
+  "pillOrder": [
+    { "slug": "sql-injection", "label": "SQLi", "status": "Solved", "type": "custom" },
+    { "slug": "xss", "label": "XSS", "status": "Solved", "type": "custom" },
+    { "slug": "idor", "label": "IDOR", "status": "Solved", "type": "custom" },
+    { "slug": "command-injection", "label": "Command injection", "status": "Solved", "type": "demo" },
+    { "slug": "ssti", "label": "SSTI", "status": "Solved", "type": "demo" },
+    { "slug": "path-traversal", "label": "Path traversal", "status": "Solved", "type": "demo" },
+    { "slug": "file-upload", "label": "File upload", "status": "Solved", "type": "demo" },
+    { "slug": "access-control", "label": "Access control", "status": "Solved", "type": "demo" },
+    { "slug": "broken-authentication", "label": "Authentication", "status": "Solved", "type": "demo" },
+    { "slug": "business-logic", "label": "Business logic", "status": "Some labs", "type": "demo" },
+    { "slug": "race-conditions", "label": "Race conditions", "status": "Notes only", "type": "demo" },
+    { "slug": "csrf", "label": "CSRF", "status": "In progress", "type": "demo" }
+  ],
+  "topics": {
+    "command-injection": {
+      "demoKey": "cmdi",
+      "label": "Command injection",
+      "title": "Command injection",
+      "sub": "A \"ping a server\" form. Watch how the shell cuts your text into commands.",
+      "severity": "Critical",
+      "status": "Solved",
+      "steps": [
+        "Notice: the form runs a real command (ping), so my text reaches a shell.",
+        "Test: add ; or && after a normal value and look for any extra output.",
+        "Prove: run whoami. Stop there. One harmless command is enough evidence."
+      ],
+      "why": "The shell treats ; && | $( ) as \"end of command, start another\". The app only meant to build one.",
+      "fix": "Skip the shell: pass the address as a single argument, and allow only digits and dots first.",
+      "lab": "PortSwigger command injection labs, from simple output to blind with out-of-band calls.",
+      "impact": "The attacker runs commands as the web server: reads files, plants backdoors, moves deeper."
+    },
+    "ssti": {
+      "demoKey": "ssti",
+      "label": "SSTI",
+      "title": "Server-side template injection",
+      "sub": "A greeting page. Your name goes into a template. What if your name is also code?",
+      "severity": "Critical",
+      "status": "Solved",
+      "steps": [
+        "Notice: my input appears inside a page that looks templated.",
+        "Test: send {{7*7}} and ${7*7}. A 49 means the engine ran it.",
+        "Prove: read one harmless value from the engine, then stop."
+      ],
+      "why": "The engine cannot tell your text from the developer's template, so {{7*7}} is run as code. Seeing 49 proves it, and the next step is reading secrets or running commands.",
+      "fix": "Keep the template fixed and pass user text in as a variable. Never build a template by joining strings.",
+      "lab": "PortSwigger SSTI labs: basic, in a code context, and using documentation to find a way in.",
+      "impact": "Often leads to remote code execution, and almost always to leaked secrets."
+    },
+    "path-traversal": {
+      "demoKey": "trav",
+      "label": "Path traversal",
+      "title": "Path traversal",
+      "sub": "A site that shows images by file name. Follow the path as it climbs out of the folder.",
+      "severity": "High",
+      "status": "Solved",
+      "steps": [
+        "Notice: a URL or parameter holds a file name.",
+        "Test: change it to ../../../etc/passwd, then try encoded and doubled dots.",
+        "Prove: show one file outside the folder."
+      ],
+      "why": "The server glues the name onto a base folder, and the file system obeys every ../. Encoding the dots can slip past a simple filter.",
+      "fix": "Turn the final path into its absolute form, then check it still starts with the images folder. Better still, only accept names from a list.",
+      "lab": "PortSwigger path traversal labs, including the ones where simple filters strip or encode the dots.",
+      "impact": "Source code, config files and keys leave the server."
+    },
+    "file-upload": {
+      "demoKey": "upl",
+      "label": "File upload",
+      "title": "File upload",
+      "sub": "A profile-picture form. Pick a file and see which of the server's checks it gets past.",
+      "severity": "Critical",
+      "status": "Solved",
+      "steps": [
+        "Notice: the site accepts a file and shows it back.",
+        "Test: change name, label and content one at a time to see which check fails.",
+        "Prove: a harmless script prints one line when opened."
+      ],
+      "why": "The server believed what the browser said about the file. A label is just text the attacker writes. If the file lands in a folder that runs code, the \"picture\" becomes a shell.",
+      "fix": "Check the real content, rename the file yourself, store it where nothing can run, and serve it from another domain.",
+      "lab": "PortSwigger upload labs (content-type, extension and path tricks) and the RootMe room on TryHackMe.",
+      "impact": "A file upload that runs code is a direct way onto the server."
+    },
+    "access-control": {
+      "demoKey": "acl",
+      "label": "Access control",
+      "title": "Broken access control",
+      "sub": "Who may call what? Click any square to make that request as that person.",
+      "severity": "High",
+      "status": "Solved",
+      "steps": [
+        "Notice: an ID or role travels in the request.",
+        "Test: repeat the same request as another user, or with no login.",
+        "Prove: one record or page that should have been off-limits."
+      ],
+      "why": "The page hides the admin button, but the server never asks who is calling. Hidden is not protected. Red squares are the gaps between who should be allowed and who is.",
+      "fix": "Decide the rule on the server for every request, deny by default, and test with a second account.",
+      "lab": "PortSwigger access control labs: vertical and horizontal escalation, and tricks with headers and URL guessing.",
+      "impact": "Customers read each other's data, or ordinary users act as admins. The most common serious bug on the web."
+    },
+    "broken-authentication": {
+      "demoKey": "auth",
+      "label": "Authentication",
+      "title": "Authentication",
+      "sub": "A login box with no limits. Run a password-guessing attack and watch it succeed or get stopped.",
+      "severity": "High",
+      "status": "Solved",
+      "steps": [
+        "Notice: the login or reset gives different answers for different mistakes.",
+        "Test: wrong user versus wrong password, then how many tries it allows.",
+        "Prove: log in to my own test account by bypassing the weak step."
+      ],
+      "why": "Without a limit, an attacker can try thousands of passwords a minute. Different error messages for \"no such user\" and \"wrong password\" also tell them which usernames exist.",
+      "fix": "Limit attempts per account and per address, use the same message for every failure, and add a second factor.",
+      "lab": "PortSwigger authentication labs: username enumeration, 2FA bypass, password reset flaws, brute-force protection bypass. Hydra on TryHackMe.",
+      "impact": "Account takeover, including admin accounts."
+    },
+    "business-logic": {
+      "demoKey": "logic",
+      "label": "Business logic",
+      "title": "Business logic",
+      "sub": "A shop with a coupon and a store-credit balance. No scanner finds these bugs. You have to think like a customer with bad intentions.",
+      "severity": "Medium to High",
+      "status": "Some labs",
+      "steps": [
+        "Notice: the flow has rules in someone's head, not in code.",
+        "Test: do the unexpected: negative numbers, skipped steps, repeated steps.",
+        "Prove: show the order total or the state that should be impossible."
+      ],
+      "why": "The code checks that a number is a number, not that it makes sense. A negative quantity makes the price negative, and a coupon that stacks goes below zero.",
+      "fix": "Write down the rules (quantity at least 1, one coupon per order, total at least 0) and enforce each one on the server.",
+      "lab": "PortSwigger business logic labs, some of them. These taught me to read a flow and ask \"what did they assume I would never do?\"",
+      "impact": "Free goods, bypassed payments. Scanners miss these, so people have to find them."
+    },
+    "race-conditions": {
+      "demoKey": "race",
+      "label": "Race conditions",
+      "title": "Race conditions",
+      "sub": "A bank balance of $100 and a \"withdraw $100\" button. Send two requests almost together and see who wins.",
+      "severity": "Medium to High",
+      "status": "Notes only",
+      "steps": [
+        "Notice: a limit exists (one coupon, balance, one vote).",
+        "Test: send the same request twice at the same moment.",
+        "Prove: the limit was passed once, and it is repeatable."
+      ],
+      "why": "The server checks the balance, then updates it. In between there is a small gap. If a second request arrives inside that gap, it sees the old balance and passes the same check.",
+      "fix": "Make check and update one step: a database lock, a single UPDATE with a condition, or a unique key. Then retry the test with many parallel requests.",
+      "lab": "The race-conditions note is written, and the business-logic labs taught me to look for \"limit once\" rules. Race-condition labs are next on my list.",
+      "impact": "Double spending, coupons used many times, limits broken by timing alone."
+    },
+    "csrf": {
+      "demoKey": "csrf",
+      "label": "CSRF",
+      "title": "CSRF",
+      "sub": "Two tabs. One is your bank. The other is a \"free prize\" site. Click the prize.",
+      "severity": "Medium to High",
+      "status": "In progress",
+      "steps": [
+        "Notice: a state-changing request relies only on the cookie.",
+        "Test: build a page that fires the same request from another site.",
+        "Prove: the action happens while I am logged in elsewhere."
+      ],
+      "why": "Your browser attaches your bank cookie to any request to the bank, even one started by another site. The bank cannot tell your click from the trap.",
+      "fix": "Add a random token only the real page knows, and set cookies to SameSite. Check the token on every change.",
+      "lab": "PortSwigger CSRF labs (in progress), plus the CSRF room on TryHackMe.",
+      "impact": "Money moves, passwords and emails change, without the victim knowing."
+    }
+  }
+}

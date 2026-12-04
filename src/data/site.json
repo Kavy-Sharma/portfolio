@@ -1,0 +1,45 @@
+{
+  "updated": "2026-12-03",
+  "updatedDisplay": "Updated 3 Dec 2026",
+  "deskStatus": "Open to VAPT and AI-security internships and roles from 2027 · I reply within 2 days",
+  "portswigger": {
+    "display": "120+",
+    "topics": [
+      "SQL Injection (UNION-based, blind conditional errors & time delays)",
+      "Cross-Site Scripting (DOM, Reflected, Stored, and CSP bypasses)",
+      "Broken Object Level Authorization (IDOR) and logic flaws",
+      "OAuth 2.0 authentication vulnerabilities and token redirection"
+    ]
+  },
+  "thm": {
+    "rank": 8,
+    "streak": 73,
+    "rooms": null,
+    "profileUrl": "https://tryhackme.com/p/kavysharma196",
+    "league": "Silver league",
+    "updated": "2026-12-03"
+  },
+  "ctf": {
+    "name": "Sea of Secrets (HackItUp)",
+    "date": "2026-10",
+    "mode": "solo",
+    "rankUnder": 150,
+    "certName": "Introduction to AI Security",
+    "certIssuer": "AI Security University",
+    "certDate": "2026-09"
+  },
+  "internships": {
+    "count": 2,
+    "clientTestsPlus": 20
+  },
+  "projects": {
+    "count": 4
+  },
+  "aegis": {
+    "tests": 436,
+    "pipelineCases": 226,
+    "officeCases": 80,
+    "detectorOnly": "11/60",
+    "detectorOnlyPct": "18.3%"
+  }
+}

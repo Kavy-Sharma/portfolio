@@ -1,0 +1,70 @@
+{
+  "topics": [
+    {
+      "name": "SQL injection",
+      "status": "Solved",
+      "line": "Turned search and login inputs into database queries to read tables and bypass checks.",
+      "to": "/notes/sql-injection"
+    },
+    {
+      "name": "XSS",
+      "status": "Solved",
+      "line": "Injected scripts into reflected, stored, and DOM sinks where output was not encoded.",
+      "to": "/notes/xss"
+    },
+    {
+      "name": "Command injection",
+      "status": "Solved",
+      "line": "Broke out of shell parameters to confirm execution with a single harmless command.",
+      "to": "/notes/command-injection"
+    },
+    {
+      "name": "SSTI",
+      "status": "Solved",
+      "line": "Probed template expressions like {{7*7}} to spot server-side template evaluation.",
+      "to": "/notes/ssti"
+    },
+    {
+      "name": "Path traversal",
+      "status": "Solved",
+      "line": "Used ../ sequences and encoding bypasses to read files outside the web folder.",
+      "to": "/notes/path-traversal"
+    },
+    {
+      "name": "File upload",
+      "status": "Solved",
+      "line": "Tested filename, MIME type, and content checks on uploaded files.",
+      "to": "/notes/file-upload"
+    },
+    {
+      "name": "Access control",
+      "status": "Solved",
+      "line": "Replayed object IDs and admin endpoints across sessions to spot missing server checks.",
+      "to": "/notes/access-control"
+    },
+    {
+      "name": "Authentication",
+      "status": "Solved",
+      "line": "Checked login, brute-force limits, and reset flows for weak verification steps.",
+      "to": "/notes/broken-authentication"
+    },
+    {
+      "name": "Business logic",
+      "status": "Some",
+      "line": "Tested multi-step workflows with unexpected quantities and skipped steps.",
+      "to": "/notes/business-logic"
+    },
+    {
+      "name": "CSRF",
+      "status": "In progress",
+      "line": "Testing state-changing requests for missing or bypassable anti-CSRF tokens.",
+      "to": "/notes/csrf"
+    },
+    {
+      "name": "Race conditions",
+      "status": "Notes only",
+      "line": "Studying concurrent request timing windows before running the labs.",
+      "to": "/notes/race-conditions"
+    }
+  ]
+}
