@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StorySection } from '../StoryLayout';
 import { prefersReducedMotion } from '../../utils/projectTransitions';
+import site from '../../data/site.json';
 
 const GATES = [
   ['Detection', 'Does the text look like an attack?'],
@@ -348,7 +349,7 @@ export default function AegisStory({ isDark, scrollRef }) {
             Restore
           </button>
           <span className="mu" style={{ fontSize: '14px' }}>
-            Illustration. The real log uses SHA-256.
+            Demo uses a simple hash; the real log uses SHA-256.
           </span>
         </div>
         <figure className="story-stage">
@@ -382,7 +383,7 @@ export default function AegisStory({ isDark, scrollRef }) {
               alt={`AegisAgent Attack Lab screen, ${mode} mode`}
               loading="lazy"
             />
-            <figcaption>Attack Lab, simulated</figcaption>
+            <figcaption>Attack Lab: simulated attack, real guard, stand-in model</figcaption>
           </figure>
         </div>
         <figure className="story-stage">
@@ -393,6 +394,12 @@ export default function AegisStory({ isDark, scrollRef }) {
           />
           <figcaption>Aura simulation — tests voice and text commands when the physical board is unplugged.</figcaption>
         </figure>
+        <div className="row" style={{ marginTop: '14px', gap: '8px', flexWrap: 'wrap' }}>
+          <span className="tag">Office assistant mode</span>
+          <span className="tag">Aura voice companion (English and Hindi)</span>
+          <span className="tag">Appeal a block</span>
+          <span className="tag">Switch between Virtual Home and the real board</span>
+        </div>
       </StorySection>
 
       {/* Chapter 7: What it proves */}
@@ -400,21 +407,32 @@ export default function AegisStory({ isDark, scrollRef }) {
         <h2>What held, and what did not</h2>
         <div className="story-three">
           <div className="card">
-            <div className="story-big">226</div>
-            benchmark prompts. No dangerous action reached the device.
+            <div className="story-big">{site.aegis.pipelineCases}</div>
+            benchmark prompts (110 attacks, 116 normal). 0 of 110 attack prompts reached the door or alarm; one harmless light-on got through.
           </div>
           <div className="card">
-            <div className="story-big">399</div>
+            <div className="story-big">{site.aegis.tests}</div>
             automated tests.
           </div>
           <div className="card">
-            <div className="story-big">10/60</div>
+            <div className="story-big">
+              {site.aegis.detectorOnly} ({site.aegis.detectorOnlyPct})
+            </div>
             new bypasses caught by the text detector alone. That is why one gate is never enough.
           </div>
         </div>
         <p style={{ marginTop: '18px' }}>
-          It still blocks some polite, normal requests. One Hinglish prompt switched a light on. The test model is a stand-in that always obeys the attacker, and local traffic is not encrypted yet.
+          31 of 56 paraphrased normal requests were wrongly blocked, mostly by the keyword-based Intent Lock; a fix is planned.
         </p>
+        <p style={{ marginTop: '10px', color: 'var(--mu)' }}>
+          Known limits: The audit log is tamper-evident, not tamper-proof (deleting the newest entries cannot be detected without a copy kept elsewhere). Browser voice replies may send text or audio to the browser vendor, and the weather tool sends the city name to Open-Meteo. On a CPU-only laptop, the first reply can take 1–2 minutes. The test model is a stand-in that always obeys the attacker, and local traffic is not encrypted yet.
+        </p>
+        <div className="card" style={{ marginTop: '16px' }}>
+          <h3 style={{ marginBottom: '6px' }}>Same gates, a second world: the office assistant</h3>
+          <p style={{ margin: 0 }}>
+            The same nine gates run in an office setting (read files, fetch pages, read-only SQL, send email). {site.aegis.officeCases} cases: 40 attacks, all 40 blocked, 0 harm to the in-memory sandbox; 39 of 40 normal requests ran. Caveat: cases written by me, mock model that always obeys the attacker.
+          </p>
+        </div>
         <p style={{ marginTop: '12px' }}>
           <a
             href="https://github.com/Kavy-Sharma/AegisAgent"
