@@ -1,19 +1,37 @@
-import React, { useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import WorkPageLayout from './WorkPageLayout';
 import StoryLayout from './StoryLayout';
 import { prefersReducedMotion } from '../utils/projectTransitions';
 
-const PhishSimStory = lazy(() => import('./demos/PhishSimStory'));
-const AegisStory = lazy(() => import('./demos/AegisStory'));
-const SentinelFlowStory = lazy(() => import('./demos/SentinelFlowStory'));
-const SafeLineStory = lazy(() => import('./demos/SafeLineStory'));
-const TechDefenceStory = lazy(() => import('./demos/TechDefenceStory'));
-const DrdoStory = lazy(() => import('./demos/DrdoStory'));
-const WriteupsStory = lazy(() => import('./demos/WriteupsStory'));
-const PortSwiggerStory = lazy(() => import('./demos/PortSwiggerStory'));
-const ThmStory = lazy(() => import('./demos/ThmStory'));
-const CtfStory = lazy(() => import('./demos/CtfStory'));
+const STORY_IMPORTERS = {
+  phish: () => import('./demos/PhishSimStory'),
+  aegis: () => import('./demos/AegisStory'),
+  sent: () => import('./demos/SentinelFlowStory'),
+  safe: () => import('./demos/SafeLineStory'),
+  td: () => import('./demos/TechDefenceStory'),
+  drdo: () => import('./demos/DrdoStory'),
+  writeups: () => import('./demos/WriteupsStory'),
+  ps: () => import('./demos/PortSwiggerStory'),
+  thm: () => import('./demos/ThmStory'),
+  ctf: () => import('./demos/CtfStory')
+};
+
+export function preloadProjectStory(id) {
+  const load = STORY_IMPORTERS[id];
+  return load ? load().catch(() => {}) : Promise.resolve();
+}
+
+const PhishSimStory = lazy(STORY_IMPORTERS.phish);
+const AegisStory = lazy(STORY_IMPORTERS.aegis);
+const SentinelFlowStory = lazy(STORY_IMPORTERS.sent);
+const SafeLineStory = lazy(STORY_IMPORTERS.safe);
+const TechDefenceStory = lazy(STORY_IMPORTERS.td);
+const DrdoStory = lazy(STORY_IMPORTERS.drdo);
+const WriteupsStory = lazy(STORY_IMPORTERS.writeups);
+const PortSwiggerStory = lazy(STORY_IMPORTERS.ps);
+const ThmStory = lazy(STORY_IMPORTERS.thm);
+const CtfStory = lazy(STORY_IMPORTERS.ctf);
 
 export const ORDER = [
   'phish',
@@ -38,6 +56,19 @@ export default function ProjectModal({
   onToggleTheme
 }) {
   const pageRef = useRef(null);
+  const [storyReadyTick, setStoryReadyTick] = useState(0);
+
+  // Preload lazy story chunk if opened directly without transition helper
+  useEffect(() => {
+    if (!isOpen || !projectId) return;
+    let cancelled = false;
+    preloadProjectStory(projectId).then(() => {
+      if (!cancelled) setStoryReadyTick((t) => t + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, projectId]);
 
   // Reset scroll position on project change
   useEffect(() => {
@@ -138,7 +169,7 @@ export default function ProjectModal({
       rootEl.removeEventListener('scroll', revealByPosition);
       io.disconnect();
     };
-  }, [isOpen, projectId, revealReady]);
+  }, [isOpen, projectId, revealReady, storyReadyTick]);
 
   // Attach Lenis smooth scroll inside #page modal when open
   useEffect(() => {

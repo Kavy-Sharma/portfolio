@@ -198,7 +198,7 @@ export default function FloatingPreview({ hoveredId, isDark }) {
       current.y += (target.y - current.y) * 0.16;
 
       if (fpRef.current) {
-        fpRef.current.style.transform = `translate(${current.x}px, ${current.y}px)`;
+        fpRef.current.style.transform = `translate3d(${current.x}px, ${current.y}px, 0)`;
       }
 
       if (running && activeHoverRef.current) {

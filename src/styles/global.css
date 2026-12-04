@@ -1744,7 +1744,7 @@ td, th {
   transform: translate(-50%, -50%);
   border-radius: 10px;
   box-shadow: 0 40px 80px #000b;
-  animation: desk-lift 0.8s 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: desk-lift 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
   padding: 24px;
 }
 
@@ -2060,22 +2060,26 @@ footer.row {
   position: fixed;
   left: 0;
   right: 0;
-  height: 0;
+  height: 7vh;
   background: #000000;
   z-index: 36;
-  transition: height 0.6s;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cine.t {
   top: 0;
+  transform: translate3d(0, -100%, 0);
 }
 
 .cine.b {
   bottom: 0;
+  transform: translate3d(0, 100%, 0);
 }
 
 .cine.on {
-  height: 7vh;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Floating Preview & Cursor Glow */
@@ -2239,7 +2243,7 @@ footer.row {
 
 /* Forward transition: circle expands outwards */
 ::view-transition-new(root) {
-  animation: rev 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation: rev 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rev {
@@ -2247,14 +2251,14 @@ footer.row {
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
   }
   to {
-    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+    clip-path: circle(155% at var(--x, 50%) var(--y, 50%));
   }
 }
 
 /* Reverse transition on Back / Close: circle shrinks back inwards into origin */
 :root.vt-back::view-transition-old(root),
 html.vt-back::view-transition-old(root) {
-  animation: rev-back 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation: rev-back 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   z-index: 2;
 }
 
@@ -2266,7 +2270,7 @@ html.vt-back::view-transition-new(root) {
 
 @keyframes rev-back {
   from {
-    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
+    clip-path: circle(155% at var(--x, 50%) var(--y, 50%));
   }
   to {
     clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
@@ -4719,11 +4723,10 @@ html.vt-back::view-transition-new(root) {
 #grow {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   z-index: 40;
   background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--ac);
   transform-origin: top left;
   pointer-events: none;
   will-change: transform, opacity;
@@ -4795,20 +4798,21 @@ html.vt-back::view-transition-new(root) {
 
 .sr-sec > * {
   transition:
-    opacity 900ms cubic-bezier(0.6, 0, 0.2, 1),
-    transform 900ms cubic-bezier(0.6, 0, 0.2, 1);
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sr-sec.sr-wait > * {
   opacity: 0;
-  transform: translate3d(0, 48px, 0);
+  transform: translate3d(0, 28px, 0);
+  will-change: transform, opacity;
 }
 
 .sr-sec > *:nth-child(1) { transition-delay: var(--sr-base, 0ms); }
-.sr-sec > *:nth-child(2) { transition-delay: calc(var(--sr-base, 0ms) + 120ms); }
-.sr-sec > *:nth-child(3) { transition-delay: calc(var(--sr-base, 0ms) + 240ms); }
-.sr-sec > *:nth-child(4) { transition-delay: calc(var(--sr-base, 0ms) + 360ms); }
-.sr-sec > *:nth-child(n+5) { transition-delay: calc(var(--sr-base, 0ms) + 480ms); }
+.sr-sec > *:nth-child(2) { transition-delay: calc(var(--sr-base, 0ms) + 70ms); }
+.sr-sec > *:nth-child(3) { transition-delay: calc(var(--sr-base, 0ms) + 140ms); }
+.sr-sec > *:nth-child(4) { transition-delay: calc(var(--sr-base, 0ms) + 210ms); }
+.sr-sec > *:nth-child(n+5) { transition-delay: calc(var(--sr-base, 0ms) + 280ms); }
 
 /* Desk sheet closing transition (Put back / Esc) */
 .desk .sheet.closing {

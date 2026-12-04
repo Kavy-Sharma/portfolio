@@ -43,6 +43,7 @@ export function ThemeProvider({ children }) {
       y = rect.top + rect.height / 2;
     }
 
+    document.documentElement.classList.remove('vt-back');
     document.documentElement.style.setProperty('--x', `${x}px`);
     document.documentElement.style.setProperty('--y', `${y}px`);
 

@@ -21,7 +21,7 @@ import TraceRoute from '../components/TraceRoute';
 import IdBadge from '../components/IdBadge';
 import Footer from '../components/Footer';
 import RoomModal from '../components/RoomModal';
-import ProjectModal from '../components/ProjectModal';
+import ProjectModal, { preloadProjectStory } from '../components/ProjectModal';
 import FloatingPreview from '../components/FloatingPreview';
 import Toast from '../components/Toast';
 
@@ -222,6 +222,7 @@ export default function HomePage() {
     try {
       await runWindowGrow({
         rect,
+        preload: () => preloadProjectStory(id),
         onSwap: () => {
           flushSync(() => {
             setPageRevealReady(false);
@@ -242,6 +243,16 @@ export default function HomePage() {
   // (2) Back shrinks into the same window over 800ms and keeps scroll position
   const handleCloseModal = async () => {
     if (isRoomOpen) {
+      const targetY =
+        savedYRef.current ||
+        (() => {
+          try {
+            return parseInt(sessionStorage.getItem('home_scroll_y') || '0', 10) || 0;
+          } catch (e) {
+            return 0;
+          }
+        })();
+
       let x = window.innerWidth / 2;
       let y = window.innerHeight / 2;
       try {
@@ -256,18 +267,25 @@ export default function HomePage() {
       document.documentElement.style.setProperty('--y', `${y}px`);
       document.documentElement.classList.add('vt-back');
 
-      if (!prefersReducedMotion() && document.startViewTransition) {
-        const vt = document.startViewTransition(() => {
-          flushSync(() => {
-            navigate('/');
-          });
+      const restoreHome = () => {
+        flushSync(() => {
+          navigate('/');
         });
+        document.body.style.overflow = '';
+        start();
+        resize();
+        window.scrollTo(0, targetY);
+        scrollTo(targetY, { immediate: true, force: true });
+      };
+
+      if (!prefersReducedMotion() && document.startViewTransition) {
+        const vt = document.startViewTransition(restoreHome);
         vt.finished.finally(() => {
           document.documentElement.classList.remove('vt-back');
         });
       } else {
         document.documentElement.classList.remove('vt-back');
-        navigate('/');
+        restoreHome();
       }
       return;
     }
@@ -334,6 +352,7 @@ export default function HomePage() {
       await runLiftDoors({
         floor: meta.floor,
         title: meta.title,
+        preload: () => preloadProjectStory(nextId),
         onSwap: () => {
           flushSync(() => {
             setPageRevealReady(false);
@@ -378,10 +397,10 @@ export default function HomePage() {
       }
 
       doorBtn.classList.add('knock');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 1000));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 750));
       doorBtn.classList.remove('knock');
       doorBtn.classList.add('opened');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 900));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 650));
 
       if (!calm && homeEl && lightEl) {
         document.body.style.overflow = 'hidden';
@@ -392,27 +411,32 @@ export default function HomePage() {
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
 
+        homeEl.style.willChange = 'transform';
         homeEl.style.transformOrigin = `${cx - h.left}px ${cy - h.top}px`;
         const zoomAnim = homeEl.animate(
           [
-            { transform: 'translate(0,0) scale(1)' },
+            { transform: 'translate3d(0,0,0) scale(1)' },
             {
-              transform: `translate(${(window.innerWidth / 2 - cx) * 0.8}px, ${(window.innerHeight / 2 - cy) * 0.8}px) scale(2.6)`,
-              offset: 0.5
+              transform: `translate3d(${(window.innerWidth / 2 - cx) * 0.75}px, ${(window.innerHeight / 2 - cy) * 0.75}px, 0) scale(2.4)`,
+              offset: 0.48
             },
             {
-              transform: `translate(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px) scale(22)`
+              transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(10)`
             }
           ],
-          { duration: 2000, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' }
+          { duration: 1350, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' }
         );
 
-        lightEl.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }],
-          { duration: 2000, fill: 'forwards' }
+        const lightAnim = lightEl.animate(
+          [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }],
+          { duration: 1350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
         );
 
-        await new Promise((r) => setTimeout(r, 2050));
+        await Promise.all([
+          zoomAnim.finished.catch(() => {}),
+          lightAnim.finished.catch(() => {})
+        ]);
+
         // Hold #light solid at opacity 1 while swapping to /room so #home never flashes
         lightEl.style.opacity = '1';
         lightEl.getAnimations().forEach((a) => a.cancel());
@@ -422,6 +446,7 @@ export default function HomePage() {
         zoomAnim.cancel();
         homeEl.style.transform = '';
         homeEl.style.transformOrigin = '';
+        homeEl.style.willChange = '';
         doorBtn.classList.remove('opened');
       } else {
         flushSync(() => {
@@ -436,7 +461,7 @@ export default function HomePage() {
 
     if (!calm && lightEl) {
       const fadeOut = lightEl.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 900,
+        duration: 700,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
         fill: 'forwards'
       });

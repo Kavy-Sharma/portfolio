@@ -18,7 +18,7 @@ export function prefersReducedMotion() {
   );
 }
 
-const EASE = 'cubic-bezier(0.6, 0, 0.2, 1)';
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 function makeGrowLayer(initialTransform) {
   const el = document.createElement('div');
@@ -31,11 +31,12 @@ function makeGrowLayer(initialTransform) {
 }
 
 /**
- * (1) Clicking a building window grows it into the project page over 1000ms.
- * Animates transform & opacity only.
+ * (1) Clicking a building window grows it into the project page over 520ms.
+ * Animates transform & opacity only while preloading the target chunk.
  */
-export async function runWindowGrow({ rect, onSwap, onRevealReady }) {
+export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
   if (prefersReducedMotion() || !rect || rect.width <= 0 || rect.height <= 0) {
+    await preload?.().catch(() => {});
     onSwap();
     onRevealReady?.();
     return;
@@ -47,22 +48,26 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady }) {
   const fullTransform = 'translate3d(0px, 0px, 0) scale(1, 1)';
 
   const growEl = makeGrowLayer(fromTransform);
+  const preloadPromise = preload ? Promise.resolve(preload()).catch(() => {}) : Promise.resolve();
 
   try {
-    await growEl.animate(
-      [
-        { transform: fromTransform, opacity: 1 },
-        { transform: fullTransform, opacity: 1 }
-      ],
-      { duration: 1000, easing: EASE, fill: 'forwards' }
-    ).finished;
+    await Promise.all([
+      growEl.animate(
+        [
+          { transform: fromTransform, opacity: 1 },
+          { transform: fullTransform, opacity: 1 }
+        ],
+        { duration: 520, easing: EASE, fill: 'forwards' }
+      ).finished,
+      preloadPromise
+    ]);
 
     onSwap();
     onRevealReady?.();
 
     await growEl.animate(
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 240, easing: 'ease-out', fill: 'forwards' }
+      { duration: 200, easing: 'ease-out', fill: 'forwards' }
     ).finished;
   } finally {
     growEl.remove();
@@ -70,7 +75,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady }) {
 }
 
 /**
- * (2) Back shrinks the project page back into the originating window over 800ms.
+ * (2) Back shrinks the project page back into the originating window over 460ms.
  * Animates transform & opacity only while preserving home scroll position.
  */
 export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
@@ -101,15 +106,15 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
       await growEl.animate(
         [
           { transform: fullTransform, opacity: 1, offset: 0 },
-          { transform: toTransform, opacity: 1, offset: 0.9 },
+          { transform: toTransform, opacity: 1, offset: 0.88 },
           { transform: toTransform, opacity: 0, offset: 1 }
         ],
-        { duration: 800, easing: EASE, fill: 'forwards' }
+        { duration: 460, easing: EASE, fill: 'forwards' }
       ).finished;
     } else {
       await growEl.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 300, easing: 'ease-out', fill: 'forwards' }
+        { duration: 220, easing: 'ease-out', fill: 'forwards' }
       ).finished;
     }
   } finally {
@@ -127,15 +132,19 @@ export async function runLiftDoors({
   title,
   onSwap,
   onRevealReady,
-  closeMs = 650,
-  holdMs = 820,
-  openMs = 650
+  preload,
+  closeMs = 420,
+  holdMs = 480,
+  openMs = 440
 }) {
   if (prefersReducedMotion()) {
+    await preload?.().catch(() => {});
     onSwap();
     onRevealReady?.();
     return;
   }
+
+  const preloadPromise = preload ? Promise.resolve(preload()).catch(() => {}) : Promise.resolve();
 
   const overlay = document.createElement('div');
   overlay.className = 'lift-overlay';
@@ -178,19 +187,19 @@ export async function runLiftDoors({
     ).finished;
     await Promise.all([closeLeft, closeRight]);
 
-    // 2. Swap project behind closed doors
-    onSwap();
-
-    // Floor name fade-in, solid hold, fade-out
-    await badge.animate(
+    // 2. Wait for chunk preload while badge holds, then swap behind closed doors
+    const badgeAnim = badge.animate(
       [
         { opacity: 0, transform: 'translate3d(-50%, calc(-50% + 10px), 0)', offset: 0 },
-        { opacity: 1, transform: 'translate3d(-50%, -50%, 0)', offset: 0.15 },
-        { opacity: 1, transform: 'translate3d(-50%, -50%, 0)', offset: 0.85 },
+        { opacity: 1, transform: 'translate3d(-50%, -50%, 0)', offset: 0.18 },
+        { opacity: 1, transform: 'translate3d(-50%, -50%, 0)', offset: 0.82 },
         { opacity: 0, transform: 'translate3d(-50%, calc(-50% - 6px), 0)', offset: 1 }
       ],
       { duration: holdMs, easing: 'ease', fill: 'forwards' }
     ).finished;
+
+    await Promise.all([badgeAnim, preloadPromise]);
+    onSwap();
 
     // 3. Doors open and reveal incoming project content
     onRevealReady?.();
