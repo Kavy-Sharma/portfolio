@@ -34,6 +34,13 @@ If the key file has permissions set to `600`, an attacker can download it and co
 chmod 600 id_rsa
 ssh -i id_rsa user@<target_ip>
 ```
+Note: OpenSSH refuses a private key if permissions are too open (e.g. `644`) and prints `UNPROTECTED PRIVATE KEY FILE!`.
+
+### Enumerating SSH with Nmap NSE
+Before attempting authentication, inspect the host key fingerprint and supported cryptographic algorithms:
+```bash
+nmap -sV -p 22 --script=ssh-hostkey,ssh2-enum-algos <target_ip>
+```
 
 ### Hardening SSH: Best practices
 To secure an SSH daemon against common attacks, edit `/etc/ssh/sshd_config`:

@@ -14,6 +14,10 @@ The Domain Name System (DNS) operates on port 53 (using UDP for standard queries
 
 During the reconnaissance phase of a security assessment, DNS enumeration reveals internal subdomains, mail servers, staging environments, and administrative panels.
 
+### Recursive vs. Authoritative Resolvers
+- **Recursive DNS resolver**: receives the client's query and walks the hierarchy (Root -> TLD -> Authoritative) on the client's behalf, caching results by TTL.
+- **Authoritative DNS server**: hosts the actual zone files (`A`, `AAAA`, `MX`, `TXT`, `NS`, `SOA`) for a domain and answers with the ground truth.
+
 ### Core DNS record types
 - **A**: Maps a domain name to an IPv4 address.
 - **AAAA**: Maps a domain name to an IPv6 address.

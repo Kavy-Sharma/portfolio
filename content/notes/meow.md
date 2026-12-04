@@ -61,3 +61,9 @@ The challenge flag is retrieved, and the machine is completed.
 - **Default accounts must have strong passwords**: Never deploy Linux or Windows systems with blank root or administrative passwords.
 - **Telnet should never be exposed**: Plaintext protocols allow eavesdropping and lack modern brute-force protection. Always use encrypted SSH with key-based authentication.
 - **Audit listening sockets**: Regularly verify open ports to prevent forgotten legacy daemons from exposing root consoles.
+
+
+### Walkthrough notes & lessons
+- **Recon first**: `nmap -sV <target_ip>` showed only `23/tcp open telnet`. No web server, no SSH, no SMB—meaning Telnet itself had to be the entry point.
+- **Default usernames**: Before running heavy wordlists, always test `admin`, `administrator`, and `root` manually. On Meow, `root` required no password at all.
+- **Why Telnet is risky even with a password**: Every single character typed (username, password, commands) travels unencrypted in TCP payloads and can be reconstructed from a packet capture.

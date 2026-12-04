@@ -6,6 +6,9 @@ import Header from '../components/Header';
 import CategoryArt from '../assets/art';
 import NoteMicroDemo from '../components/NoteMicroDemo';
 import WriteupTemplate from '../components/writeups/WriteupTemplate';
+import VulnFrame from '../components/vulns/VulnFrame';
+import NoteJumpDrawer from '../components/NoteJumpDrawer';
+import vulnsData from '../data/vulns.json';
 import { useTheme } from '../context/ThemeContext';
 import { getNoteBySlug } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
@@ -19,6 +22,10 @@ import {
 const WRITEUP_MAP = {
   'sql-injection': {
     component: lazy(() => import('../components/writeups/SqliWriteup')),
+    initialChapter: 'The idea'
+  },
+  xss: {
+    component: lazy(() => import('../components/writeups/XssWriteup')),
     initialChapter: 'The idea'
   }
 };
@@ -60,6 +67,14 @@ export default function NoteDetailPage() {
   const barRef = useRef(null);
   const previousActiveElement = useRef(null);
   const busyRef = useRef(false);
+
+  // Always scroll to top when opening or switching a note
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (window.lenis) {
+      window.lenis.scrollTo(0, { immediate: true, force: true });
+    }
+  }, [slug]);
 
   // Content rise stagger (120ms) + scroll reveals (900ms, 48px)
   useEffect(() => {
@@ -212,6 +227,44 @@ export default function NoteDetailPage() {
     }
   };
 
+  const vulnTopic = vulnsData.topics[slug] || null;
+  if (vulnTopic) {
+    let resolvedNextNote = nextNote;
+    if (!resolvedNextNote) {
+      const idx = vulnsData.pillOrder.findIndex((p) => p.slug === slug);
+      const nextPill = idx >= 0 && idx + 1 < vulnsData.pillOrder.length ? vulnsData.pillOrder[idx + 1] : null;
+      if (nextPill) {
+        const pubNext = getNoteBySlug(nextPill.slug);
+        if (pubNext) {
+          resolvedNextNote = pubNext;
+        } else if (vulnsData.topics[nextPill.slug]) {
+          resolvedNextNote = {
+            slug: nextPill.slug,
+            title: vulnsData.topics[nextPill.slug].title,
+            tldr: vulnsData.topics[nextPill.slug].sub,
+            category: nextPill.status,
+            symbol: nextPill.label.slice(0, 2).toUpperCase(),
+            color: 'var(--ac)'
+          };
+        }
+      }
+    }
+
+    return (
+      <VulnFrame
+        slug={slug}
+        topic={vulnTopic}
+        note={note}
+        headerProps={headerProps}
+        isDark={isDark}
+        onToggleTheme={setMode}
+        onBack={handleBack}
+        nextNote={resolvedNextNote}
+        onNext={handleNext}
+      />
+    );
+  }
+
   if (!note) {
     return (
       <div className="wrap" style={{ minHeight: '100vh', padding: '40px 0' }}>
@@ -233,7 +286,9 @@ export default function NoteDetailPage() {
     return (
       <WriteupTemplate
         slug={note.slug}
+        note={note}
         initialChapter={writeupEntry.initialChapter}
+        headerProps={headerProps}
         isDark={isDark}
         onToggleTheme={setMode}
         onBack={handleBack}
@@ -351,6 +406,7 @@ export default function NoteDetailPage() {
           </div>
         </article>
       </div>
+      <NoteJumpDrawer currentSlug={note.slug} />
     </div>
   );
 }

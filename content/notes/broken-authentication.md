@@ -35,3 +35,9 @@ An attacker can calculate the token generated for an administrator account and r
 1. **Regenerate session tokens on login**: Always destroy pre-login session cookies and issue a completely fresh session identifier upon successful authentication.
 2. **Rate limit sensitive endpoints**: Implement progressive delays, CAPTCHAs, or IP-based rate limiting on `/login` and `/reset-password` endpoints.
 3. **Multi-Factor Authentication (MFA)**: Require a secondary verification factor (such as TOTP authenticator apps) for sensitive operations.
+
+
+### What I look for during auth testing
+1. **Username enumeration**: Subtle differences in error wording (`Invalid username` vs. `Incorrect password`), HTTP status codes, or response latency (bcrypt runs only when the user exists) reveal valid accounts before brute-forcing.
+2. **Rate-limit bypasses**: Check whether IP rate limits reset on `X-Forwarded-For` spoofing, case changes (`Admin`), or switching to password-reset / MFA verification endpoints.
+3. **2FA / OTP flaws**: Test if the 2FA step can be skipped by browsing directly to `/dashboard`, or if a 4-digit OTP lacks brute-force lockout.

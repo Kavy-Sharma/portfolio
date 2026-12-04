@@ -67,3 +67,9 @@ cat flag.txt
 
 ### Key takeaway
 Never allow anonymous or unauthenticated guest access to SMB shares. Enforce robust NTFS file permissions and require authenticated domain credentials for every share access.
+
+
+### Walkthrough notes & lessons
+- **Enumerating SMB**: `smbclient -L //<target_ip> -N` (`-N` = no password) listed `ADMIN$`, `IPC$`, and `WorkShares`.
+- **Null-session access**: `ADMIN$` and `IPC$` denied access, but `smbclient //<target_ip>/WorkShares -N` opened a shell into two user folders (`Amy.J` and `James.P`) containing `flag.txt`.
+- **Hardening**: Disable SMBv1, require SMB signing, remove guest/null-session permissions on shares, and restrict folder ACLs to specific domain accounts.

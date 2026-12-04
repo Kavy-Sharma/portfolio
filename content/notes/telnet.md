@@ -34,7 +34,11 @@ Connecting to the service:
 ```bash
 telnet <target_ip> 23
 ```
-The server displays a login prompt. By testing default system usernames (`admin`, `administrator`, `root`), the attacker discovers that the `root` user has no password configured. The prompt immediately drops into an unprivileged root shell (`root@meow:~#`).
+The server displays a login prompt. By testing default system usernames (`admin`, `administrator`, `root`), the attacker discovers that the `root` user has no password configured. The prompt immediately drops into a privileged root shell (`root@meow:~#`).
+
+### Key takeaways from lab notes
+- Telnet runs over TCP port 23 and transmits every keystroke as it is typed—not even buffered per line.
+- A service itself can be the weakness: no exploit payload was needed on Meow, only enumeration and default-username testing.
 
 ### How to defend against it
 1. **Never use Telnet on modern networks**: There is no valid use case for plaintext Telnet in production systems.

@@ -65,3 +65,9 @@ The challenge flag is displayed.
 
 ### Key takeaway
 Anonymous FTP access should never be enabled on internal or production servers. If file transfers are required, mandate individual user authentication over encrypted SFTP.
+
+
+### Walkthrough notes & lessons
+- **Service enumeration**: `nmap -sV -p 21 --script=ftp-anon <target_ip>` confirmed `vsftpd 3.0.3` with `Anonymous FTP login allowed (FTP code 230)`.
+- **FTP client quirk**: Unlike an interactive SSH shell, you cannot `cat` files inside an FTP prompt. You must run `get flag.txt` to download it locally, `bye` to exit, and then `cat flag.txt`.
+- **Hardening**: Set `anonymous_enable=NO` in `/etc/vsftpd.conf` and migrate file transfers to SFTP over SSH (port 22).

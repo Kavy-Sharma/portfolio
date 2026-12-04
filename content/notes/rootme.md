@@ -49,3 +49,9 @@ The `-p` flag preserves root privileges, dropping directly into a root shell (`w
 
 ### Key takeaway
 Never rely on client-side or blacklist-based extension checks. Furthermore, never grant SUID privileges to script interpreters or general-purpose binaries.
+
+
+### Detailed attack breakdown
+1. **Why `/panel` mattered**: The home page had zero interactive forms. Running `gobuster dir -u http://<ip> -w /usr/share/wordlists/dirb/common.txt` uncovered `/panel` (upload form) and `/uploads` (publicly served storage).
+2. **Why `.php5` bypassed the filter**: The upload check blocked `.php` by exact extension string, but Apache's `mod_php` was configured to execute `.php5` and `.phtml` as PHP too.
+3. **Why SUID Python worked**: Running `find / -user root -perm -4000 -exec ls -ldb {} \; 2>/dev/null` flagged `/usr/bin/python`. Because `os.execl('/bin/sh', 'sh', '-p')` preserves the effective UID (`-p`), it dropped straight into `euid=0(root)`.

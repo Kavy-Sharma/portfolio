@@ -58,3 +58,9 @@ When `menu` runs `curl`, it executes our script instead, spawning a root shell.
 
 ### Key takeaway
 Always use absolute paths when calling system utilities in custom SUID binaries.
+
+
+### How the three services chained together
+1. **SMB (`445/tcp`)**: Anonymous access to the `anonymous` share exposed `log.txt`, which revealed ProFTPD's configuration and the exact path to Kenobi's SSH key (`/home/kenobi/.ssh/id_rsa`).
+2. **ProFTPD (`21/tcp`) + NFS (`2049/tcp`)**: Even without FTP login credentials, `mod_copy` allowed `SITE CPFR` / `SITE CPTO` over raw `nc <ip> 21` to copy `id_rsa` into `/var/tmp`, which was exported over NFS (`showmount -e <ip>`).
+3. **SUID `/usr/bin/menu`**: Running `strings /usr/bin/menu` showed it called `curl -I localhost` without `/usr/bin/curl`. Creating an executable `/tmp/curl` containing `/bin/sh` and prepending `PATH=/tmp:$PATH` hijacked execution as `root`.

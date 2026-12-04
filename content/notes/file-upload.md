@@ -45,3 +45,10 @@ The web server (Apache or Nginx) executes the PHP code and returns the server's 
 1. **Store outside the web root**: Store uploaded files in an isolated private directory or object storage bucket (e.g. S3) that cannot be executed by the web server.
 2. **Re-encode media files**: Do not store original uploaded byte streams directly. Load images through an image library and re-save them as clean PNGs or JPEGs.
 3. **Randomize filenames**: Replace the user's filename with a generated UUID and assign the extension based on verified file content, not client headers.
+
+
+### Bypass techniques I test
+1. **Content-Type spoofing**: Changing `application/x-php` to `image/jpeg` in Burp Suite when the server trusts the request header.
+2. **Alternative & double extensions**: `.php5`, `.phtml`, `.phar`, or `shell.php.jpg` when Apache/Nginx misparses multiple dots.
+3. **Magic bytes + polyglots**: Prepending `GIF89a;` or valid JPEG headers before `<?php system($_GET['cmd']); ?>` to pass `getimagesize()` / MIME sniffing.
+4. **`.htaccess` / `web.config` upload**: Uploading a custom server config that tells Apache to execute `.jpg` files as PHP (`AddType application/x-httpd-php .jpg`).

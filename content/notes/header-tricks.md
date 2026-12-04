@@ -47,3 +47,9 @@ The front-end proxy sees a benign request to `/` and lets it pass. The backend r
 ### How to defend against it
 1. **Strip untrusted headers**: The ingress reverse proxy must explicitly strip or overwrite all `X-Forwarded-*` headers coming from external clients.
 2. **Never rely on headers for authentication**: Use robust session tokens and mutual TLS rather than IP-based allowlists for sensitive administrative routes.
+
+
+### Other header tricks worth testing
+- **Host header poisoning**: Sending `Host: evil.com` or `X-Forwarded-Host: evil.com` during a password-reset request can cause the backend to email a reset link pointing to the attacker's domain (`https://evil.com/reset?token=...`).
+- **Cache poisoning via unkeyed headers**: If a CDN caches responses using only the URL path as the cache key, injecting `X-Forwarded-Host: evil.com` into a cached page can serve malicious `<script src="https://evil.com/...">` links to every visitor.
+- **Method override headers**: `X-HTTP-Method-Override: DELETE` can sometimes smuggle destructive verbs past WAF rules that only inspect the outer `POST` method.

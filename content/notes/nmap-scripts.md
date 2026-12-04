@@ -44,3 +44,15 @@ Nmap tests open web ports against known vulnerability signatures and reports CVE
 ### Key takeaways
 - **Scan all ports**: Attackers and administrators often run sensitive services on non-standard ports (e.g. running SSH on port 2222 or HTTP on 8080).
 - **Audit your own assets**: Use Nmap regularly to verify that unexpected ports are not inadvertently exposed to the internet.
+
+
+### Useful NSE categories & scripts from my notes
+From my port enumeration notes, combining `-sV` with targeted scripts saves huge amounts of time without noisy `--script vuln` floods:
+- **HTTP**: `nmap -p 80,443 --script=http-enum,http-robots.txt,ssl-cert,ssl-enum-ciphers <target>`
+- **SMB**: `nmap -p 445 --script=smb-enum-shares,smb-security-mode <target>`
+- **SSH**: `nmap -p 22 --script=ssh-hostkey,ssh2-enum-algos <target>`
+- **SNMP (UDP)**: `nmap -sU -p 161 -sV --script=snmp-brute <target>`
+- **RDP / LDAP**: `nmap -sV -p 3389 --script=rdp-ntlm-info <target>` and `nmap -p 389 --script="ldap*" <target>`
+
+### Practical workflow tip
+Run a fast all-port TCP sweep first (`nmap -p- --min-rate 2000 <target>`), then run `-sC -sV` **only** on the discovered open ports so you get deep version & script output in seconds instead of waiting 20 minutes.

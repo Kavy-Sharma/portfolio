@@ -200,7 +200,7 @@ export default function NotesPage() {
             <span className="tag">Floor 3 &middot; Field Research &middot; {allNotes.length} Topics</span>
             <h1 className="notes-title">The Vulnerability Table</h1>
             <p className="lead notes-lead">
-              One short post per topic. Pick a block, read it in two minutes. Built automatically from <code>content/notes/*.md</code>.
+              One short post per topic. Pick a block, read it in minutes.
             </p>
           </header>
 

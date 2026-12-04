@@ -41,6 +41,15 @@ Once connected, an attacker uses standard FTP commands:
 
 If the FTP root folder coincides with an Apache web folder (such as `/var/www/html`), an attacker who can upload files can place a webshell on the server and trigger it via HTTP, escalating from file transfer to full system control.
 
+### Enumerating FTP with Nmap NSE
+From my port notes, two NSE scripts quickly confirm anonymous access and server banner details before even opening an interactive client:
+```bash
+nmap -sV -p 21 --script=ftp-anon,ftp-syst <target_ip>
+```
+- **FTP Plain** (port 21): no encryption at all.
+- **FTPS / FTPES**: wraps FTP in TLS/SSL.
+- **SFTP** (port 22): file transfer over an encrypted SSH channel.
+
 ### How to defend against it
 1. **Disable anonymous login**: In `/etc/vsftpd.conf`, explicitly disallow anonymous access:
    ```ini

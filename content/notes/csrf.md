@@ -48,3 +48,10 @@ If you visit `attacker.com` while your session on `bank.local` is still active, 
    ```
    The server checks that the token matches the value stored in the user's session. Since `attacker.com` cannot read the victim's token due to the Same-Origin Policy, forged requests are rejected.
 2. **SameSite Cookie Attribute**: Set `SameSite=Strict` or `SameSite=Lax` on session cookies. This instructs modern browsers not to attach session cookies to cross-site requests.
+
+
+### Edge cases & common bypasses I test
+1. **Token validation skipped on GET**: Some apps accept the same state-changing action over `GET /transfer?to=attacker&amt=500` and only enforce CSRF tokens on `POST`.
+2. **Token not tied to the user's session**: If the server only checks that a token exists (or matches any valid token from an attacker's own session), you can reuse your own token in the victim's forged form.
+3. **JSON endpoints with `text/plain`**: Even if an API expects `application/json`, an HTML `<form enctype="text/plain">` can still send valid-looking JSON if the server ignores the `Content-Type` header.
+4. **Referer / Origin bypasses**: Regex checks like `origin.includes("bank.local")` can be bypassed with `bank.local.attacker.com` or by omitting `Referer` with `<meta name="referrer" content="no-referrer">`.

@@ -44,3 +44,11 @@ If a standard binary like `/usr/bin/python` or `/usr/bin/find` has the SUID bit 
 1. **Never trust client-submitted roles**: The client should never dictate its own authorization level. Role assignment must only happen through dedicated, restricted administrative APIs.
 2. **Deny by default**: When a new API route or admin panel is deployed, access should be blocked by default unless explicitly granted to verified admin roles.
 3. **Audit operating system permissions**: Regularly review `sudoers` files and SUID bits to ensure binaries do not give unprivileged users a route to root.
+
+
+### Full post-foothold Linux checklist
+Once I land an unprivileged shell (`www-data`, `jan`, `kenobi`), I run these checks in order before reaching for automated scripts:
+1. **`sudo -l`**: Any binary with `NOPASSWD` (like `vim`, `less`, `awk`, `python`, or `env`) can usually spawn a root shell via GTFOBins, or preload a malicious shared object if `env_keep+=LD_PRELOAD` is set.
+2. **SUID / SGID binaries**: `find / -perm -4000 -type f 2>/dev/null` — look for custom binaries calling commands without absolute paths (`curl` instead of `/usr/bin/curl`), which are vulnerable to `$PATH` hijacking.
+3. **Linux Capabilities**: `getcap -r / 2>/dev/null` — `cap_setuid+ep` on Python or Perl gives instant root without SUID.
+4. **Cron jobs & writable scripts**: Check `/etc/crontab` and `/etc/cron*` for root-owned tasks executing group- or world-writable scripts.

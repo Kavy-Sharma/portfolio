@@ -88,9 +88,28 @@ function parseFrontmatter(rawContent, fallbackSlug) {
   if (!metadata.category) {
     metadata.category = 'Access';
   }
-  if (!metadata.readTime) {
-    const words = markdownBody.trim().split(/\s+/).length;
-    metadata.readTime = Math.max(1, Math.round(words / 150));
+  // Compute realistic readTime based on actual content + interactive lab depth
+  const words = markdownBody.trim() ? markdownBody.trim().split(/\s+/).length : 0;
+  const baseMin = Math.ceil(words / 160);
+  const slugKey = metadata.slug || fallbackSlug;
+  const STORY_SLUGS = new Set(['sql-injection', 'xss']);
+  const DEMO_FRAME_SLUGS = new Set([
+    'command-injection',
+    'ssti',
+    'path-traversal',
+    'file-upload',
+    'access-control',
+    'broken-authentication',
+    'business-logic',
+    'race-conditions',
+    'csrf'
+  ]);
+  if (STORY_SLUGS.has(slugKey)) {
+    metadata.readTime = Math.max(5, baseMin + 3);
+  } else if (DEMO_FRAME_SLUGS.has(slugKey)) {
+    metadata.readTime = Math.max(4, baseMin + 1);
+  } else {
+    metadata.readTime = Math.max(3, baseMin + 1);
   }
 
   return {
@@ -128,11 +147,11 @@ parsedNotes.forEach((note, idx) => {
 });
 
 export function getAllNotes() {
-  return parsedNotes;
+  return parsedNotes.filter((n) => !n.draft);
 }
 
 export function getNoteBySlug(slug) {
-  return parsedNotes.find((n) => n.slug === slug) || null;
+  return parsedNotes.find((n) => n.slug === slug && !n.draft) || null;
 }
 
 export function getCategories() {

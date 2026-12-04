@@ -47,3 +47,9 @@ The attacker successfully applies a single-use $20 coupon 30 times, reducing an 
    ```
    If zero rows were affected, the coupon has already been claimed.
 2. **Pessimistic locking**: Wrap operations in database transactions with row-level locks (`SELECT ... FOR UPDATE`).
+
+
+### Testing race conditions in practice
+- **Last-byte synchronization (single-packet attack)**: In Burp Repeater / Turbo Intruder, send all 20 requests except their final byte, then release the final bytes together in one TCP packet so they hit the server within microseconds.
+- **Common high-value targets**: Coupon/promo redemption, gift-card balance transfers, MFA code brute-forcing before lockout counters increment, and password-reset token generation.
+- **Atomic fix pattern**: Use `UPDATE accounts SET balance = balance - 100 WHERE id = ? AND balance >= 100` (check + update in one database statement) or row-level locks (`SELECT ... FOR UPDATE`).

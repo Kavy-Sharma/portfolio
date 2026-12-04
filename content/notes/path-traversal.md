@@ -59,3 +59,9 @@ Developers often try naive string replacements, which attackers easily evade:
        raise ValueError("Access Denied: Path outside base directory")
    ```
 2. **Use an allowlist or database index**: Store files using random alphanumeric IDs and map them to physical paths in a database.
+
+
+### Subtle path-validation pitfalls
+- **Prefix check bug**: Notice in the Python snippet above, `target_path.startswith(base_dir)` without a trailing separator can be bypassed if a sibling directory shares the prefix (e.g. `/var/www/shop/images_private/secret.png` starts with `/var/www/shop/images`). Always append `os.sep` (`os.path.commonpath([base_dir, target_path]) == base_dir`).
+- **Windows vs. Linux separators**: On mixed stacks or reverse proxies, test both `../` and `..\` as well as absolute paths (`/etc/passwd`, `C:\Windows\win.ini`).
+- **Symlink escapes**: Even if a filename stays inside `images/`, a symlink inside that folder pointing to `/etc/shadow` can still leak sensitive files if the server follows symlinks.

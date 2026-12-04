@@ -35,3 +35,9 @@ UDP does not establish a handshake, track connection state, or verify delivery. 
 ### Key takeaways
 1. **TCP port scanning** (like `nmap -sT` or `-sS`) looks for SYN-ACK responses to identify open services.
 2. **UDP port scanning** (like `nmap -sU`) is much slower because open ports often do not respond at all unless queried with application-specific probes.
+
+
+### How TCP vs. UDP affects Nmap scans
+- **TCP SYN scan (`nmap -sS`)**: Sends a `SYN`, waits for `SYN-ACK` (open) or `RST` (closed), and sends `RST` instead of completing the handshake. Fast, reliable, and unambiguous.
+- **UDP scan (`nmap -sU`)**: Sends a UDP datagram. An `ICMP Port Unreachable` means `closed`, a service reply means `open`, and **no reply** means `open|filtered`—which makes UDP scans much slower because Nmap must wait for timeouts and rate-limits.
+- **Common ports from my notes**: TCP (`21` FTP, `22` SSH, `23` Telnet, `80/443` HTTP/S, `445` SMB) vs. UDP (`53` DNS, `67/68` DHCP, `161/162` SNMP).
