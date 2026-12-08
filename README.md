@@ -2,24 +2,32 @@
 
 > Personal cybersecurity and AI security portfolio structured as an interactive 5-floor building, featuring defensive architecture simulations, offensive lab walkthroughs, and field research notes.
 >
-> **Live Site:** [https://kavysharma.dev](https://kavysharma.dev) &nbsp;|&nbsp; **Stack:** React 18, Vite 6, GSAP 3.12, Lenis smooth scrolling, and vanilla CSS custom properties.
+> **Live Site:** [https://kavysharma-portfolio.vercel.app](https://kavysharma-portfolio.vercel.app) &nbsp;|&nbsp; **Stack:** React 18, React Router 7, Vite 6, GSAP 3.12, Lenis smooth scrolling, and vanilla CSS custom properties.
 
 ---
 
 ## 🏛️ Concept & Themes
 - **Defend (Daylight)**: Calm, light default theme representing defensive verification, parameter guards, and reverse proxies (`#EEF2F5`).
-- **Attack (Night)**: Dark adversary theme representing penetration testing, prompt injection fuzzing, and exploit paths (`#150C11`).
+- **Night**: Dark mode for low-light reading and offensive/defensive walkthroughs (`#150C11`).
+- **Attack Mode**: Red adversary overlay toggled from the building header, highlighting offensive paths, attack surfaces, and vulnerability proofs.
 - **Signature Visual**: Smooth, slow-drifting contour lines rendered dynamically via marching squares on HTML5 canvas (~20fps, throttled, pauses offscreen, static when `prefers-reduced-motion` is enabled).
+- **Interactive Spaces**:
+  - **5-Level Building** (Floors 1–4 + Ground Door): Window-grow transitions into 10 project/proof stories, lift-door Prev/Next navigation, and an interactive **Room** (`/room`) with a phone, Web3Forms letter composer, and executive resume folder.
+  - **Field Notes & Interactive Labs** (`/notes`, `/notes/:slug`): 28 Markdown notes paired with live client-side vulnerability demos (`src/components/vulns/`) and step-by-step writeups (`src/components/writeups/`).
+  - **1-Page Resume** (`/resume` & `public/resume.pdf`): Generated from `data/resume.json`.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
-- **Core**: React 18, Vite 6
-- **Motion & Scrolling**: GSAP 3.12, ScrollTrigger, Lenis smooth scrolling
+- **Core**: React 18, React Router 7 (`/`, `/project/:id`, `/room`, `/notes`, `/notes/:slug`, `/resume`), Vite 6
+- **Motion & Scrolling**: GSAP 3.12, Lenis smooth scrolling, Web Animations API (`#grow`, lift doors, door zoom), and View Transitions API
 - **Design System**: Vanilla CSS custom properties with WCAG AA compliance (contrast ratio $\ge 4.5:1$)
-- **Typography**: Google Fonts — *Bricolage Grotesque* (display), *Instrument Sans* (body), *Geist Mono* (metrics and labels)
-- **Data Layer**: Eagerly loaded Markdown notes (`/content/notes/*.md`), standalone dynamic stats (`data/stats.json`), and automated GitHub telemetry (`data/github.json`)
+- **Typography**: Google Fonts — *Bricolage Grotesque* (display), *Instrument Sans* (body), *Geist Mono* (metrics and labels), *Caveat* (handwritten notes)
+- **Data & Content Layer**:
+  - Markdown field notes (`content/notes/*.md`) parsed with `marked`
+  - Central display metrics (`src/data/site.json`), TryHackMe sync (`data/thm.json`), stats snapshot (`data/stats.json`), GitHub telemetry (`data/github.json`), and resume data (`data/resume.json`)
+  - Structured proof/lab tables (`src/data/arsenalSkills.json`, `src/data/labs.json`, `src/data/thm-rooms.json`, `src/data/vulns.json`)
 
 ---
 
@@ -47,13 +55,14 @@ Open `http://localhost:5173` in your browser.
 
 ### 4. Production Build & Preview
 ```bash
-# Build production bundle
+# Build production bundle + regenerate public/resume.pdf
+# (Note: scripts/make-resume-pdf.mjs captures /resume from http://127.0.0.1:4173 using Playwright/Edge)
 npm run build
 
 # Preview production build locally
 npm run preview
 ```
-Open `http://localhost:4173` to view the optimized build.
+Open `http://localhost:4173` to view the optimized build. If running `npm run build` locally, start `npm run preview -- --port 4173` first so `make-resume-pdf.mjs` can render `/resume` into `public/resume.pdf` (or run `npx vite build` for the bundle alone).
 
 ---
 
@@ -130,22 +139,29 @@ The site automatically indexes and generates reader pages for any Markdown file 
 5. That's it! Vite's `import.meta.glob` data layer will automatically index the note as a card in the Field Notes section and render it in the reader modal.
 
 ### 2. How to Update Stats & Proof Numbers
-Every metric on the site (PortSwigger solved count, TryHackMe global percent, CTF rank, certificates, client test counts) lives **strictly in `data/stats.json`**. No changing numbers are hardcoded in template text.
+Display metrics and proof counts are stored in JSON data files rather than hardcoded in components:
+- **[`src/data/site.json`](src/data/site.json)**: Central display metrics (PortSwigger `120+`, TryHackMe rank/streak, CTF/AI cert metadata, internship counts, and AegisAgent benchmark stats: `436` tests, `226` pipeline cases, `80` office cases, `11/60` / `18.3%` detector-only rate).
+- **[`data/thm.json`](data/thm.json)**: TryHackMe global rank (`8`), streak (`73`), and sync date.
+- **[`data/stats.json`](data/stats.json)**: Snapshot of PortSwigger tier counts, TryHackMe rank (`top 8%`), HTB Starting Point rooms, CTF, certificates, and client tests.
+- **[`data/resume.json`](data/resume.json)**: Source data for `/resume` and the generated 1-page `public/resume.pdf`.
 
-To update stats directly from **github.com**:
+To update `data/stats.json` directly from **github.com**:
 1. Navigate to `data/stats.json` on GitHub.
 2. Click the pencil icon (**Edit this file**).
 3. Update the relevant values (e.g. increment `portswigger` solved counts, change `updated` date):
    ```json
    {
-     "updated": "2026-11-25",
+     "asOf": "2026-12-03",
+     "portswiggerLabs": "120+",
+     "thmRank": "top 8%",
+     "updated": "2026-12-03",
      "portswigger": {
        "apprentice": [31, 64],
        "practitioner": [67, 175],
        "expert": [7, 40]
      },
      "tryhackme": {
-       "top_percent": 7,
+       "top_percent": 8,
        "profile_url": "https://tryhackme.com/p/kavysharma196"
      },
      "htb_starting_point": ["Meow", "Fawn", "Dancing"],
@@ -170,12 +186,12 @@ To update stats directly from **github.com**:
    ```
 4. Commit your changes. Vercel will automatically re-deploy the updated numbers.
 
-### 3. Automated Daily GitHub Activity Sync
-The repository includes a GitHub Actions workflow (`.github/workflows/refresh.yml`) that runs daily at **06:00 UTC** and supports manual triggers:
-- Fetches all public repositories for `github.com/Kavy-Sharma` via GitHub REST API using `GITHUB_TOKEN`.
-- Writes the latest active repository and push timestamp to `data/github.json`.
-- **Fail-safe**: If the API rate limits or network fails, the workflow gracefully keeps the existing good file without overwriting.
-- The portfolio is resilient and **never breaks** even if `data/github.json` is missing.
+### 3. Automated GitHub Actions Workflows
+The repository includes workflows under `.github/workflows/`:
+- **`refresh.yml` & `data.yml`**: Sync public GitHub repository activity into `data/github.json` without overwriting on API/network failures.
+- **`thm.yml`**: Sync TryHackMe rank/streak telemetry into `data/thm.json`.
+- **`previews.yml`**: Refresh project preview screenshots.
+- **`resume.yml`**: Regenerate the 1-page `public/resume.pdf` from `/resume`.
 
 ---
 
