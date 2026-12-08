@@ -85,17 +85,28 @@ export default function ResumePage() {
           <h1 className="resume-name">{resumeData.name}</h1>
           <p className="resume-tagline">{resumeData.tagline}</p>
           <div className="resume-contact-bar">
-            <span>{resumeData.contact.location}</span>
-            <span className="sep">&bull;</span>
-            <a href={`mailto:${resumeData.contact.email}`}>{resumeData.contact.email}</a>
-            <span className="sep">&bull;</span>
-            <a href={resumeData.contact.linkedin} target="_blank" rel="noopener noreferrer">
-              {resumeData.contact.linkedinLabel}
-            </a>
-            <span className="sep">&bull;</span>
-            <a href={resumeData.contact.github} target="_blank" rel="noopener noreferrer">
-              {resumeData.contact.githubLabel}
-            </a>
+            <div className="resume-contact-row">
+              <span>{resumeData.contact.location}</span>
+              <span className="sep">&bull;</span>
+              <a href={`tel:${resumeData.contact.phone.replace(/\s+/g, '')}`}>
+                {resumeData.contact.phone}
+              </a>
+              <span className="sep">&bull;</span>
+              <a href={`mailto:${resumeData.contact.email}`}>{resumeData.contact.email}</a>
+            </div>
+            <div className="resume-contact-row">
+              <a href={resumeData.contact.portfolio} target="_blank" rel="noopener noreferrer">
+                {resumeData.contact.portfolioLabel}
+              </a>
+              <span className="sep">&bull;</span>
+              <a href={resumeData.contact.linkedin} target="_blank" rel="noopener noreferrer">
+                {resumeData.contact.linkedinLabel}
+              </a>
+              <span className="sep">&bull;</span>
+              <a href={resumeData.contact.github} target="_blank" rel="noopener noreferrer">
+                {resumeData.contact.githubLabel}
+              </a>
+            </div>
           </div>
         </header>
 
