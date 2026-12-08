@@ -787,7 +787,7 @@ html.dark .sky-stars {
   border-radius: 28px 28px 0 0;
   background: var(--wood);
   transform-origin: left;
-  transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1);
+  transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .door span::after {
@@ -1744,7 +1744,7 @@ td, th {
   transform: translate(-50%, -50%);
   border-radius: 10px;
   box-shadow: 0 40px 80px #000b;
-  animation: desk-lift 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: desk-lift 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   padding: 24px;
 }
 
@@ -2065,7 +2065,7 @@ footer.row {
   z-index: 36;
   pointer-events: none;
   will-change: transform;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .cine.t {
@@ -2243,7 +2243,7 @@ footer.row {
 
 /* Forward transition: circle expands outwards */
 ::view-transition-new(root) {
-  animation: rev 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rev 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @keyframes rev {
@@ -2258,7 +2258,7 @@ footer.row {
 /* Reverse transition on Back / Close: circle shrinks back inwards into origin */
 :root.vt-back::view-transition-old(root),
 html.vt-back::view-transition-old(root) {
-  animation: rev-back 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rev-back 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
   z-index: 2;
 }
 
@@ -2478,10 +2478,17 @@ html.vt-back::view-transition-new(root) {
 
 .resume-contact-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 3px;
   font-size: 12px;
   color: #4b5563 !important;
+}
+
+.resume-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .resume-contact-bar a {
@@ -4798,21 +4805,21 @@ html.vt-back::view-transition-new(root) {
 
 .sr-sec > * {
   transition:
-    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 800ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    transform 800ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .sr-sec.sr-wait > * {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 36px, 0);
   will-change: transform, opacity;
 }
 
 .sr-sec > *:nth-child(1) { transition-delay: var(--sr-base, 0ms); }
-.sr-sec > *:nth-child(2) { transition-delay: calc(var(--sr-base, 0ms) + 70ms); }
-.sr-sec > *:nth-child(3) { transition-delay: calc(var(--sr-base, 0ms) + 140ms); }
-.sr-sec > *:nth-child(4) { transition-delay: calc(var(--sr-base, 0ms) + 210ms); }
-.sr-sec > *:nth-child(n+5) { transition-delay: calc(var(--sr-base, 0ms) + 280ms); }
+.sr-sec > *:nth-child(2) { transition-delay: calc(var(--sr-base, 0ms) + 100ms); }
+.sr-sec > *:nth-child(3) { transition-delay: calc(var(--sr-base, 0ms) + 200ms); }
+.sr-sec > *:nth-child(4) { transition-delay: calc(var(--sr-base, 0ms) + 300ms); }
+.sr-sec > *:nth-child(n+5) { transition-delay: calc(var(--sr-base, 0ms) + 400ms); }
 
 /* Desk sheet closing transition (Put back / Esc) */
 .desk .sheet.closing {

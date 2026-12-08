@@ -18,7 +18,17 @@ export function prefersReducedMotion() {
   );
 }
 
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+function nextFrames(count = 2) {
+  return new Promise((resolve) => {
+    const step = (n) => {
+      if (n <= 0) resolve();
+      else requestAnimationFrame(() => step(n - 1));
+    };
+    step(count);
+  });
+}
 
 function makeGrowLayer(initialTransform) {
   const el = document.createElement('div');
@@ -31,7 +41,7 @@ function makeGrowLayer(initialTransform) {
 }
 
 /**
- * (1) Clicking a building window grows it into the project page over 520ms.
+ * (1) Clicking a building window grows it into the project page over 780ms.
  * Animates transform & opacity only while preloading the target chunk.
  */
 export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
@@ -57,17 +67,18 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
           { transform: fromTransform, opacity: 1 },
           { transform: fullTransform, opacity: 1 }
         ],
-        { duration: 520, easing: EASE, fill: 'forwards' }
+        { duration: 780, easing: EASE, fill: 'forwards' }
       ).finished,
       preloadPromise
     ]);
 
     onSwap();
+    await nextFrames(2);
     onRevealReady?.();
 
     await growEl.animate(
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 200, easing: 'ease-out', fill: 'forwards' }
+      { duration: 280, easing: 'ease-out', fill: 'forwards' }
     ).finished;
   } finally {
     growEl.remove();
@@ -75,7 +86,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
 }
 
 /**
- * (2) Back shrinks the project page back into the originating window over 460ms.
+ * (2) Back shrinks the project page back into the originating window over 700ms.
  * Animates transform & opacity only while preserving home scroll position.
  */
 export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
@@ -106,15 +117,15 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
       await growEl.animate(
         [
           { transform: fullTransform, opacity: 1, offset: 0 },
-          { transform: toTransform, opacity: 1, offset: 0.88 },
+          { transform: toTransform, opacity: 1, offset: 0.9 },
           { transform: toTransform, opacity: 0, offset: 1 }
         ],
-        { duration: 460, easing: EASE, fill: 'forwards' }
+        { duration: 700, easing: EASE, fill: 'forwards' }
       ).finished;
     } else {
       await growEl.animate(
         [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 220, easing: 'ease-out', fill: 'forwards' }
+        { duration: 260, easing: 'ease-out', fill: 'forwards' }
       ).finished;
     }
   } finally {
@@ -133,9 +144,9 @@ export async function runLiftDoors({
   onSwap,
   onRevealReady,
   preload,
-  closeMs = 420,
-  holdMs = 480,
-  openMs = 440
+  closeMs = 560,
+  holdMs = 680,
+  openMs = 560
 }) {
   if (prefersReducedMotion()) {
     await preload?.().catch(() => {});
@@ -200,6 +211,7 @@ export async function runLiftDoors({
 
     await Promise.all([badgeAnim, preloadPromise]);
     onSwap();
+    await nextFrames(2);
 
     // 3. Doors open and reveal incoming project content
     onRevealReady?.();
@@ -310,14 +322,19 @@ export function setupScrollReveals({
     }
   );
 
+  let scrollRaf = 0;
   const revealByPosition = () => {
-    const curCutoff = getCutoff();
-    toObserve.forEach((el) => {
-      if (!el.classList.contains('sr-wait')) return;
-      if (el.getBoundingClientRect().top < curCutoff) {
-        revealEl(el);
-        io.unobserve(el);
-      }
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      const curCutoff = getCutoff();
+      toObserve.forEach((el) => {
+        if (!el.classList.contains('sr-wait')) return;
+        if (el.getBoundingClientRect().top < curCutoff) {
+          revealEl(el);
+          io.unobserve(el);
+        }
+      });
     });
   };
 
@@ -327,6 +344,7 @@ export function setupScrollReveals({
   return () => {
     cancelAnimationFrame(rafId1);
     cancelAnimationFrame(rafId2);
+    if (scrollRaf) cancelAnimationFrame(scrollRaf);
     scrollTarget.removeEventListener('scroll', revealByPosition);
     io.disconnect();
   };

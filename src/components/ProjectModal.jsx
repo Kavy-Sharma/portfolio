@@ -136,15 +136,20 @@ export default function ProjectModal({
       el.classList.remove('sr-wait');
     };
 
+    let scrollRaf = 0;
     const revealByPosition = () => {
-      const rr = rootEl.getBoundingClientRect();
-      const cutoff = rr.bottom - Math.min(80, rr.height * 0.08);
-      blocks.forEach((el) => {
-        if (!el.classList.contains('sr-wait')) return;
-        if (el.getBoundingClientRect().top < cutoff) {
-          revealEl(el);
-          io.unobserve(el);
-        }
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const rr = rootEl.getBoundingClientRect();
+        const cutoff = rr.bottom - Math.min(80, rr.height * 0.08);
+        toObserve.forEach((el) => {
+          if (!el.classList.contains('sr-wait')) return;
+          if (el.getBoundingClientRect().top < cutoff) {
+            revealEl(el);
+            io.unobserve(el);
+          }
+        });
       });
     };
 
@@ -166,6 +171,7 @@ export default function ProjectModal({
     return () => {
       cancelAnimationFrame(rafId1);
       cancelAnimationFrame(rafId2);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
       rootEl.removeEventListener('scroll', revealByPosition);
       io.disconnect();
     };

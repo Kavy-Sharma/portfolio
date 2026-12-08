@@ -397,10 +397,10 @@ export default function HomePage() {
       }
 
       doorBtn.classList.add('knock');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 750));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 850));
       doorBtn.classList.remove('knock');
       doorBtn.classList.add('opened');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 650));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 750));
 
       if (!calm && homeEl && lightEl) {
         document.body.style.overflow = 'hidden';
@@ -417,19 +417,19 @@ export default function HomePage() {
           [
             { transform: 'translate3d(0,0,0) scale(1)' },
             {
-              transform: `translate3d(${(window.innerWidth / 2 - cx) * 0.75}px, ${(window.innerHeight / 2 - cy) * 0.75}px, 0) scale(2.4)`,
-              offset: 0.48
+              transform: `translate3d(${(window.innerWidth / 2 - cx) * 0.72}px, ${(window.innerHeight / 2 - cy) * 0.72}px, 0) scale(2.2)`,
+              offset: 0.45
             },
             {
-              transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(10)`
+              transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(6.5)`
             }
           ],
-          { duration: 1350, easing: 'cubic-bezier(0.32, 0, 0.2, 1)', fill: 'forwards' }
+          { duration: 1700, easing: 'cubic-bezier(0.45, 0.05, 0.25, 1)', fill: 'forwards' }
         );
 
         const lightAnim = lightEl.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }],
-          { duration: 1350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          [{ opacity: 0 }, { opacity: 0, offset: 0.38 }, { opacity: 1, offset: 0.78 }, { opacity: 1 }],
+          { duration: 1700, easing: 'ease-in-out', fill: 'forwards' }
         );
 
         await Promise.all([
@@ -437,7 +437,7 @@ export default function HomePage() {
           lightAnim.finished.catch(() => {})
         ]);
 
-        // Hold #light solid at opacity 1 while swapping to /room so #home never flashes
+        // Hold #light solid at opacity 1 while swapping to /room and letting RoomModal commit
         lightEl.style.opacity = '1';
         lightEl.getAnimations().forEach((a) => a.cancel());
         flushSync(() => {
@@ -448,6 +448,7 @@ export default function HomePage() {
         homeEl.style.transformOrigin = '';
         homeEl.style.willChange = '';
         doorBtn.classList.remove('opened');
+        await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       } else {
         flushSync(() => {
           navigate('/room');
@@ -461,8 +462,8 @@ export default function HomePage() {
 
     if (!calm && lightEl) {
       const fadeOut = lightEl.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 700,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        duration: 850,
+        easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
         fill: 'forwards'
       });
       await fadeOut.finished.catch(() => {});
@@ -513,7 +514,10 @@ export default function HomePage() {
               unlocked={!showLockIntro}
               onOpenWindow={handleOpenWindow}
               onOpenRoom={handleOpenRoom}
-              onHoverWindow={(id) => setHoveredWindowId(id)}
+              onHoverWindow={(id) => {
+                setHoveredWindowId(id);
+                if (id && id !== 'notes') preloadProjectStory(id);
+              }}
               onLeaveWindow={() => setHoveredWindowId(null)}
             />
           </Hero>
