@@ -4744,6 +4744,19 @@ html.vt-back::view-transition-new(root) {
   will-change: transform, opacity;
 }
 
+.grow-border {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  border: 2px solid var(--ac);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ac) 35%, transparent),
+    0 20px 56px rgba(0, 0, 0, 0.28),
+    0 0 28px var(--glow);
+  contain: strict;
+  will-change: left, top, width, height, border-radius, opacity;
+}
+
 .lift-overlay {
   position: fixed;
   inset: 0;

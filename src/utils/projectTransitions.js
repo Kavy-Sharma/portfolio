@@ -40,11 +40,43 @@ function makeGrowLayer(initialTransform) {
   return el;
 }
 
+function makeGrowBorder(rect) {
+  const border = document.createElement('div');
+  border.className = 'grow-border';
+  border.setAttribute('aria-hidden', 'true');
+  border.style.left = `${rect.left}px`;
+  border.style.top = `${rect.top}px`;
+  border.style.width = `${rect.width}px`;
+  border.style.height = `${rect.height}px`;
+  border.style.borderRadius = '10px';
+  document.body.appendChild(border);
+  return border;
+}
+
+function computeBoxTransform(rect, vw, vh) {
+  const s = Math.max(0.08, Math.max(rect.width / vw, rect.height / vh));
+  const scaledW = vw * s;
+  const scaledH = vh * s;
+  const tx = rect.left + rect.width / 2 - scaledW / 2;
+  const ty = rect.top + rect.height / 2 - scaledH / 2;
+
+  const clipLeft = Math.max(0, (rect.left - tx) / s);
+  const clipRight = Math.max(0, (tx + scaledW - (rect.left + rect.width)) / s);
+  const clipTop = Math.max(0, (rect.top - ty) / s);
+  const clipBottom = Math.max(0, (ty + scaledH - (rect.top + rect.height)) / s);
+  const roundPx = Math.round(10 / s);
+
+  return {
+    transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`,
+    clipPath: `inset(${clipTop.toFixed(1)}px ${clipRight.toFixed(1)}px ${clipBottom.toFixed(1)}px ${clipLeft.toFixed(1)}px round ${roundPx}px)`
+  };
+}
+
 /**
- * (1) Clicking a building window grows it into the project page over 780ms.
- * Animates transform & opacity only while preloading the target chunk.
+ * (1) Clicking a building window spreads the real incoming page out of the clicked box
+ * with a glowing border over 760ms.
  */
-export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
+export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getTargetEl }) {
   if (prefersReducedMotion() || !rect || rect.width <= 0 || rect.height <= 0) {
     await preload?.().catch(() => {});
     onSwap();
@@ -52,42 +84,116 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload }) {
     return;
   }
 
+  await preload?.().catch(() => {});
+
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
-  const fromTransform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(${rect.width / vw}, ${rect.height / vh})`;
-  const fullTransform = 'translate3d(0px, 0px, 0) scale(1, 1)';
+  const fromBox = computeBoxTransform(rect, vw, vh);
+  const fullClip = 'inset(0px 0px 0px 0px round 0px)';
+  const fullTransform = 'translate3d(0px, 0px, 0) scale(1)';
 
-  const growEl = makeGrowLayer(fromTransform);
-  const preloadPromise = preload ? Promise.resolve(preload()).catch(() => {}) : Promise.resolve();
+  onSwap();
+
+  let targetEl = getTargetEl?.() || document.getElementById('page') || document.querySelector('.notes-page-wrap');
+  for (let i = 0; i < 6 && !targetEl; i++) {
+    await nextFrames(1);
+    targetEl = getTargetEl?.() || document.getElementById('page') || document.querySelector('.notes-page-wrap');
+  }
+
+  if (!targetEl) {
+    onRevealReady?.();
+    return;
+  }
+
+  const prevInline = {
+    position: targetEl.style.position,
+    inset: targetEl.style.inset,
+    zIndex: targetEl.style.zIndex,
+    overflow: targetEl.style.overflow,
+    background: targetEl.style.background,
+    transformOrigin: targetEl.style.transformOrigin,
+    willChange: targetEl.style.willChange
+  };
+
+  targetEl.style.position = 'fixed';
+  targetEl.style.inset = '0';
+  targetEl.style.zIndex = '40';
+  targetEl.style.overflow = 'hidden';
+  targetEl.style.background = 'var(--bg)';
+  targetEl.style.transformOrigin = 'top left';
+  targetEl.style.willChange = 'transform, clip-path, opacity';
+
+  // Wait 2 frames so React/browser finishes layout before starting the GPU spread
+  await nextFrames(2);
+  onRevealReady?.();
+
+  const borderEl = makeGrowBorder(rect);
+  const duration = 760;
 
   try {
+    const contentAnim = targetEl.animate(
+      [
+        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 0.35, offset: 0 },
+        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 1, offset: 0.12 },
+        { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 1 }
+      ],
+      { duration, easing: EASE }
+    );
+
+    const borderAnim = borderEl.animate(
+      [
+        {
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          borderRadius: '10px',
+          opacity: 0.95,
+          offset: 0
+        },
+        {
+          left: '0px',
+          top: '0px',
+          width: `${vw}px`,
+          height: `${vh}px`,
+          borderRadius: '0px',
+          opacity: 0.9,
+          offset: 0.82
+        },
+        {
+          left: '0px',
+          top: '0px',
+          width: `${vw}px`,
+          height: `${vh}px`,
+          borderRadius: '0px',
+          opacity: 0,
+          offset: 1
+        }
+      ],
+      { duration, easing: EASE, fill: 'forwards' }
+    );
+
     await Promise.all([
-      growEl.animate(
-        [
-          { transform: fromTransform, opacity: 1 },
-          { transform: fullTransform, opacity: 1 }
-        ],
-        { duration: 780, easing: EASE, fill: 'forwards' }
-      ).finished,
-      preloadPromise
+      contentAnim.finished.catch(() => {}),
+      borderAnim.finished.catch(() => {})
     ]);
-
-    onSwap();
-    await nextFrames(2);
-    onRevealReady?.();
-
-    await growEl.animate(
-      [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 280, easing: 'ease-out', fill: 'forwards' }
-    ).finished;
   } finally {
-    growEl.remove();
+    borderEl.remove();
+    if (targetEl && targetEl.isConnected) {
+      targetEl.style.position = prevInline.position;
+      targetEl.style.inset = prevInline.inset;
+      targetEl.style.zIndex = prevInline.zIndex;
+      targetEl.style.overflow = prevInline.overflow;
+      targetEl.style.background = prevInline.background;
+      targetEl.style.transformOrigin = prevInline.transformOrigin;
+      targetEl.style.willChange = prevInline.willChange;
+    }
   }
 }
 
 /**
- * (2) Back shrinks the project page back into the originating window over 700ms.
- * Animates transform & opacity only while preserving home scroll position.
+ * (2) Back shrinks a live visual clone of the current page back into the originating
+ * building window with a glowing border over 680ms.
  */
 export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
   if (prefersReducedMotion()) {
@@ -96,40 +202,106 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
     return;
   }
 
-  const fullTransform = 'translate3d(0px, 0px, 0) scale(1, 1)';
-  const growEl = makeGrowLayer(fullTransform);
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  const sourceEl = document.getElementById('page');
+
+  let cloneEl = null;
+  if (sourceEl) {
+    const savedScrollTop = sourceEl.scrollTop;
+    cloneEl = sourceEl.cloneNode(true);
+    cloneEl.removeAttribute('id');
+    cloneEl.className = 'layer grow-clone';
+    cloneEl.setAttribute('aria-hidden', 'true');
+    cloneEl.style.position = 'fixed';
+    cloneEl.style.inset = '0';
+    cloneEl.style.zIndex = '40';
+    cloneEl.style.overflow = 'hidden';
+    cloneEl.style.background = 'var(--bg)';
+    cloneEl.style.pointerEvents = 'none';
+    cloneEl.style.transformOrigin = 'top left';
+    cloneEl.style.willChange = 'transform, clip-path, opacity';
+    document.body.appendChild(cloneEl);
+    if (savedScrollTop > 0) {
+      cloneEl.scrollTop = savedScrollTop;
+    }
+  } else {
+    cloneEl = makeGrowLayer('translate3d(0px, 0px, 0) scale(1, 1)');
+  }
+
+  const borderEl = makeGrowBorder({ left: 0, top: 0, width: vw, height: vh });
 
   try {
     onSwap();
 
-    // Wait for React Router route swap + layout commit across separate <Route>s
     let rect = getTargetRect?.();
     for (let i = 0; i < 6 && (!rect || rect.width <= 0 || rect.height <= 0); i++) {
-      await new Promise((r) => requestAnimationFrame(r));
+      await nextFrames(1);
       rect = getTargetRect?.();
     }
 
-    const vw = Math.max(1, window.innerWidth);
-    const vh = Math.max(1, window.innerHeight);
+    const fullClip = 'inset(0px 0px 0px 0px round 0px)';
+    const fullTransform = 'translate3d(0px, 0px, 0) scale(1)';
 
     if (rect && rect.width > 0 && rect.height > 0) {
-      const toTransform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(${rect.width / vw}, ${rect.height / vh})`;
-      await growEl.animate(
+      const toBox = computeBoxTransform(rect, vw, vh);
+      const duration = 680;
+
+      const contentAnim = cloneEl.animate(
         [
-          { transform: fullTransform, opacity: 1, offset: 0 },
-          { transform: toTransform, opacity: 1, offset: 0.9 },
-          { transform: toTransform, opacity: 0, offset: 1 }
+          { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 0 },
+          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0.92, offset: 0.88 },
+          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0, offset: 1 }
         ],
-        { duration: 700, easing: EASE, fill: 'forwards' }
-      ).finished;
+        { duration, easing: EASE, fill: 'forwards' }
+      );
+
+      const borderAnim = borderEl.animate(
+        [
+          {
+            left: '0px',
+            top: '0px',
+            width: `${vw}px`,
+            height: `${vh}px`,
+            borderRadius: '0px',
+            opacity: 0.9,
+            offset: 0
+          },
+          {
+            left: `${rect.left}px`,
+            top: `${rect.top}px`,
+            width: `${rect.width}px`,
+            height: `${rect.height}px`,
+            borderRadius: '10px',
+            opacity: 0.95,
+            offset: 0.88
+          },
+          {
+            left: `${rect.left}px`,
+            top: `${rect.top}px`,
+            width: `${rect.width}px`,
+            height: `${rect.height}px`,
+            borderRadius: '10px',
+            opacity: 0,
+            offset: 1
+          }
+        ],
+        { duration, easing: EASE, fill: 'forwards' }
+      );
+
+      await Promise.all([
+        contentAnim.finished.catch(() => {}),
+        borderAnim.finished.catch(() => {})
+      ]);
     } else {
-      await growEl.animate(
-        [{ opacity: 1 }, { opacity: 0 }],
-        { duration: 260, easing: 'ease-out', fill: 'forwards' }
-      ).finished;
+      await Promise.all([
+        cloneEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}),
+        borderEl.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {})
+      ]);
     }
   } finally {
-    growEl.remove();
+    cloneEl.remove();
+    borderEl.remove();
     onDone?.();
   }
 }
