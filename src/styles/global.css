@@ -130,6 +130,11 @@ html[data-theme="defend"] {
   box-sizing: border-box;
 }
 
+::selection {
+  background: var(--ac);
+  color: var(--onac);
+}
+
 html {
   overflow-x: hidden;
 }
