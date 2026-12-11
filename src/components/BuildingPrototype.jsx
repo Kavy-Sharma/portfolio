@@ -1,9 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import site from '../data/site.json';
-import thmData from '../../data/thm.json';
+import { getThmStats } from '../utils/thmStats';
 
-const THM_RANK = thmData.rank ?? site.thm.rank;
-const THM_STREAK = thmData.streak ?? site.thm.streak;
+const { rank: THM_RANK, displayStreak: THM_STREAK, streakLabel: THM_STREAK_LABEL } = getThmStats();
 const NIGHT_LIT_IDS = new Set(['phish', 'notes', 'thm', 'td']);
 
 export const FLOORS = [
@@ -390,7 +389,7 @@ export default function BuildingPrototype({
                           onClick={(e) => handleWindowClick(id, floorIdx, e)}
                         >
                           {id === 'thm' && (
-                            <span className="win-streak-badge" aria-label={`${THM_STREAK} day streak`}>
+                            <span className="win-streak-badge" aria-label={`${THM_STREAK} ${THM_STREAK_LABEL}`}>
                               🔥 {THM_STREAK}
                             </span>
                           )}

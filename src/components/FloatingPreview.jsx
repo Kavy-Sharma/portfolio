@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import site from '../data/site.json';
-import thmData from '../../data/thm.json';
+import { getThmStats } from '../utils/thmStats';
 import CategoryArt from '../assets/art';
 
-const THM_RANK = thmData.rank ?? site.thm.rank;
-const THM_STREAK = thmData.streak ?? site.thm.streak;
+const { rank: THM_RANK, displayStreak: THM_STREAK, streakLabel: THM_STREAK_LABEL } = getThmStats();
 
 // Aegis rotating frames (overview -> setup -> hardware blocked red LED, 1.8s each)
 const AEGIS_FRAMES = [
@@ -412,7 +411,7 @@ export default function FloatingPreview({ hoveredId, isDark }) {
               </div>
               <div>
                 <div className="pv2-flame">{THM_STREAK}</div>
-                <small className="pv2-mu">day streak</small>
+                <small className="pv2-mu">{THM_STREAK_LABEL}</small>
               </div>
             </div>
             <p className="pv2-cap">Rank, streak and the rooms behind them.</p>

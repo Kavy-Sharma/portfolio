@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StorySection } from '../StoryLayout';
-import thmData from '../../../data/thm.json';
+import { getThmStats } from '../../utils/thmStats';
 import roomsData from '../../data/thm-rooms.json';
 import site from '../../data/site.json';
 import { prefersReducedMotion } from '../../utils/projectTransitions';
@@ -43,10 +43,14 @@ const FEATURED_ROOMS = [
 export default function ThmStory() {
   const groups = roomsData.groups;
   const listTotal = groups.reduce((acc, g) => acc + g.rooms.length, 0);
-  const totalRooms = thmData.rooms ?? listTotal;
-  const rank = thmData.rank;
-  const streak = thmData.streak;
-  const updated = thmData.updated;
+  const {
+    rank,
+    displayStreak: streak,
+    streakLabel,
+    rooms: thmRooms,
+    updated
+  } = getThmStats();
+  const totalRooms = thmRooms ?? listTotal;
   const maxGroupCount = Math.max(...groups.map((g) => g.rooms.length));
 
   const calm = prefersReducedMotion();
@@ -263,7 +267,7 @@ export default function ThmStory() {
               </span>
             </div>
             <p className="mu" style={{ margin: '10px 0 0' }}>
-              day streak, one room or more every day
+              {streakLabel}, one room or more every day
             </p>
             <span className="thm-badge mono">Active daily habit</span>
           </div>
