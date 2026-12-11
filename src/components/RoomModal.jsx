@@ -91,7 +91,7 @@ export default function RoomModal({
     if (isClosingSheet) return;
     if (!prefersReducedMotion() && activeObject && !isFlying) {
       setIsClosingSheet(true);
-      await wait(280);
+      await wait(420);
     }
     setIsClosingSheet(false);
     setActiveObject(null);

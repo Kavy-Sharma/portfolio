@@ -397,10 +397,10 @@ export default function HomePage() {
       }
 
       doorBtn.classList.add('knock');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 850));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 1000));
       doorBtn.classList.remove('knock');
       doorBtn.classList.add('opened');
-      await new Promise((r) => setTimeout(r, calm ? 0 : 750));
+      await new Promise((r) => setTimeout(r, calm ? 0 : 950));
 
       if (!calm && homeEl && lightEl) {
         document.body.style.overflow = 'hidden';
@@ -424,12 +424,12 @@ export default function HomePage() {
               transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(6.5)`
             }
           ],
-          { duration: 1700, easing: 'cubic-bezier(0.45, 0.05, 0.25, 1)', fill: 'forwards' }
+          { duration: 2200, easing: 'cubic-bezier(0.38, 0.05, 0.2, 1)', fill: 'forwards' }
         );
 
         const lightAnim = lightEl.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.38 }, { opacity: 1, offset: 0.78 }, { opacity: 1 }],
-          { duration: 1700, easing: 'ease-in-out', fill: 'forwards' }
+          [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1, offset: 0.82 }, { opacity: 1 }],
+          { duration: 2200, easing: 'ease-in-out', fill: 'forwards' }
         );
 
         await Promise.all([
@@ -462,7 +462,7 @@ export default function HomePage() {
 
     if (!calm && lightEl) {
       const fadeOut = lightEl.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 850,
+        duration: 1050,
         easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
         fill: 'forwards'
       });

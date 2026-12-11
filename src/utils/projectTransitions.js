@@ -18,7 +18,7 @@ export function prefersReducedMotion() {
   );
 }
 
-const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const EASE = 'cubic-bezier(0.33, 0, 0.2, 1)';
 
 function nextFrames(count = 2) {
   return new Promise((resolve) => {
@@ -128,13 +128,13 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   onRevealReady?.();
 
   const borderEl = makeGrowBorder(rect);
-  const duration = 760;
+  const duration = 1250;
 
   try {
     const contentAnim = targetEl.animate(
       [
-        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 0.35, offset: 0 },
-        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 1, offset: 0.12 },
+        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 0.45, offset: 0 },
+        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 1, offset: 0.1 },
         { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 1 }
       ],
       { duration, easing: EASE }
@@ -148,7 +148,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
           width: `${rect.width}px`,
           height: `${rect.height}px`,
           borderRadius: '10px',
-          opacity: 0.95,
+          opacity: 1,
           offset: 0
         },
         {
@@ -157,8 +157,8 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
           width: `${vw}px`,
           height: `${vh}px`,
           borderRadius: '0px',
-          opacity: 0.9,
-          offset: 0.82
+          opacity: 0.95,
+          offset: 0.9
         },
         {
           left: '0px',
@@ -245,12 +245,12 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
 
     if (rect && rect.width > 0 && rect.height > 0) {
       const toBox = computeBoxTransform(rect, vw, vh);
-      const duration = 680;
+      const duration = 1100;
 
       const contentAnim = cloneEl.animate(
         [
           { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 0 },
-          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0.92, offset: 0.88 },
+          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0.95, offset: 0.92 },
           { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0, offset: 1 }
         ],
         { duration, easing: EASE, fill: 'forwards' }
@@ -264,7 +264,7 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
             width: `${vw}px`,
             height: `${vh}px`,
             borderRadius: '0px',
-            opacity: 0.9,
+            opacity: 0.95,
             offset: 0
           },
           {
@@ -273,8 +273,8 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
             width: `${rect.width}px`,
             height: `${rect.height}px`,
             borderRadius: '10px',
-            opacity: 0.95,
-            offset: 0.88
+            opacity: 1,
+            offset: 0.92
           },
           {
             left: `${rect.left}px`,
@@ -316,9 +316,9 @@ export async function runLiftDoors({
   onSwap,
   onRevealReady,
   preload,
-  closeMs = 560,
-  holdMs = 680,
-  openMs = 560
+  closeMs = 760,
+  holdMs = 880,
+  openMs = 760
 }) {
   if (prefersReducedMotion()) {
     await preload?.().catch(() => {});
