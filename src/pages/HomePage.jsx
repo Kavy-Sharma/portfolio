@@ -411,24 +411,32 @@ export default function HomePage() {
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
 
+        // Hide below-the-fold sections during door zoom so GPU only composites Hero + Building
+        const hiddenBelow = Array.from(
+          homeEl.querySelectorAll('.wrap > section, .wrap > .alt, .wrap > footer')
+        );
+        hiddenBelow.forEach((el) => {
+          el.style.visibility = 'hidden';
+        });
+
         homeEl.style.willChange = 'transform';
         homeEl.style.transformOrigin = `${cx - h.left}px ${cy - h.top}px`;
         const zoomAnim = homeEl.animate(
           [
             { transform: 'translate3d(0,0,0) scale(1)' },
             {
-              transform: `translate3d(${(window.innerWidth / 2 - cx) * 0.72}px, ${(window.innerHeight / 2 - cy) * 0.72}px, 0) scale(2.2)`,
+              transform: `translate3d(${(window.innerWidth / 2 - cx) * 0.72}px, ${(window.innerHeight / 2 - cy) * 0.72}px, 0) scale(2.1)`,
               offset: 0.45
             },
             {
-              transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(6.5)`
+              transform: `translate3d(${window.innerWidth / 2 - cx}px, ${window.innerHeight / 2 - cy}px, 0) scale(5.5)`
             }
           ],
           { duration: 2200, easing: 'cubic-bezier(0.38, 0.05, 0.2, 1)', fill: 'forwards' }
         );
 
         const lightAnim = lightEl.animate(
-          [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1, offset: 0.82 }, { opacity: 1 }],
+          [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1, offset: 0.75 }, { opacity: 1 }],
           { duration: 2200, easing: 'ease-in-out', fill: 'forwards' }
         );
 
@@ -447,6 +455,9 @@ export default function HomePage() {
         homeEl.style.transform = '';
         homeEl.style.transformOrigin = '';
         homeEl.style.willChange = '';
+        hiddenBelow.forEach((el) => {
+          el.style.visibility = '';
+        });
         doorBtn.classList.remove('opened');
         await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       } else {

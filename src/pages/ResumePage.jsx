@@ -1,55 +1,18 @@
-import React, { useEffect, useCallback, useRef } from 'react';
-import { flushSync } from 'react-dom';
+import React, { useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 import resumeData from '../../data/resume.json';
 import site from '../data/site.json';
 import thmData from '../../data/thm.json';
-import { runWindowShrink } from '../utils/projectTransitions';
+import { navigateWithReveal } from '../utils/transitionNavigate';
 
 export default function ResumePage() {
   const navigate = useNavigate();
   const { isDark, setMode } = useTheme();
-  const busyRef = useRef(false);
 
-  const handleBack = useCallback(async (e) => {
+  const handleBack = useCallback((e) => {
     if (e && e.preventDefault) e.preventDefault();
-    if (busyRef.current) return;
-    busyRef.current = true;
-
-    let targetY = 0;
-    try {
-      const saved = sessionStorage.getItem('home_scroll_y');
-      if (saved) targetY = parseInt(saved, 10) || 0;
-      sessionStorage.setItem('restore_home_scroll', String(targetY));
-    } catch {}
-
-    let focusTarget = null;
-    try {
-      await runWindowShrink({
-        onSwap: () => {
-          flushSync(() => {
-            navigate('/');
-          });
-          window.scrollTo(0, targetY);
-          if (window.lenis) {
-            window.lenis.scrollTo(targetY, { immediate: true, force: true });
-          }
-        },
-        getTargetRect: () => {
-          const el = document.getElementById('hero-resume-btn');
-          focusTarget = el || null;
-          if (!el) return null;
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 ? r : null;
-        },
-        onDone: () => {
-          focusTarget?.focus({ preventScroll: true });
-        }
-      });
-    } finally {
-      busyRef.current = false;
-    }
+    navigateWithReveal(navigate, '/', e, { direction: 'back' });
   }, [navigate]);
 
   useEffect(() => {

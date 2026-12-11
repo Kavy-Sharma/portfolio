@@ -161,8 +161,37 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
   const fullRect = { left: 0, top: 0, width: vw, height: vh };
+  const { contentFrames, borderFrames } = buildSyncedKeyframes(rect, fullRect, vw, vh, { isEnter: true });
+
+  // Snapshot outgoing page in case onSwap() unmounts it (e.g. / -> /notes, /notes -> /notes/:slug)
+  const prevRoot =
+    document.querySelector('.note-detail-wrap') ||
+    document.querySelector('.notes-page-wrap') ||
+    document.getElementById('home');
+  let backdropClone = null;
+  if (prevRoot) {
+    const prevScroll = window.scrollY;
+    backdropClone = prevRoot.cloneNode(true);
+    backdropClone.removeAttribute('id');
+    backdropClone.className = 'layer grow-clone';
+    backdropClone.setAttribute('aria-hidden', 'true');
+    backdropClone.style.position = 'fixed';
+    backdropClone.style.inset = '0';
+    backdropClone.style.zIndex = '38';
+    backdropClone.style.overflow = 'hidden';
+    backdropClone.style.background = 'var(--bg)';
+    backdropClone.style.pointerEvents = 'none';
+    document.body.appendChild(backdropClone);
+    if (prevScroll > 0) backdropClone.scrollTop = prevScroll;
+  }
 
   onSwap();
+
+  // If the outgoing page stayed mounted (e.g. #home behind ProjectModal), drop the redundant backdrop
+  if (backdropClone && prevRoot?.isConnected) {
+    backdropClone.remove();
+    backdropClone = null;
+  }
 
   let targetEl = getTargetEl?.() || findActiveTransitionRoot();
   for (let i = 0; i < 6 && !targetEl; i++) {
@@ -171,6 +200,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   }
 
   if (!targetEl) {
+    backdropClone?.remove();
     onRevealReady?.();
     return;
   }
@@ -182,9 +212,13 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     overflow: targetEl.style.overflow,
     background: targetEl.style.background,
     transformOrigin: targetEl.style.transformOrigin,
-    willChange: targetEl.style.willChange
+    willChange: targetEl.style.willChange,
+    transform: targetEl.style.transform,
+    clipPath: targetEl.style.clipPath,
+    opacity: targetEl.style.opacity
   };
 
+  // Pin to initial box geometry immediately so targetEl never flashes fullscreen before animate() starts
   targetEl.dataset.spreading = '1';
   targetEl.style.position = 'fixed';
   targetEl.style.inset = '0';
@@ -193,6 +227,9 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   targetEl.style.background = 'var(--bg)';
   targetEl.style.transformOrigin = 'top left';
   targetEl.style.willChange = 'transform, clip-path, opacity';
+  targetEl.style.transform = contentFrames[0].transform;
+  targetEl.style.clipPath = contentFrames[0].clipPath;
+  targetEl.style.opacity = '0';
 
   // Wait 2 frames so React/browser finishes layout before starting the GPU spread
   await nextFrames(2);
@@ -200,7 +237,6 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
 
   const borderEl = makeGrowBorder(rect);
   const duration = 1250;
-  const { contentFrames, borderFrames } = buildSyncedKeyframes(rect, fullRect, vw, vh, { isEnter: true });
 
   try {
     const contentAnim = targetEl.animate(contentFrames, { duration, easing: 'linear' });
@@ -212,6 +248,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     ]);
   } finally {
     borderEl.remove();
+    backdropClone?.remove();
     if (targetEl && targetEl.isConnected) {
       delete targetEl.dataset.spreading;
       targetEl.style.position = prevInline.position;
@@ -221,6 +258,9 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
       targetEl.style.background = prevInline.background;
       targetEl.style.transformOrigin = prevInline.transformOrigin;
       targetEl.style.willChange = prevInline.willChange;
+      targetEl.style.transform = prevInline.transform;
+      targetEl.style.clipPath = prevInline.clipPath;
+      targetEl.style.opacity = prevInline.opacity;
     }
     window.dispatchEvent(new CustomEvent('grow-settled'));
   }

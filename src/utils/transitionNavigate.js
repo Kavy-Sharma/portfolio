@@ -8,6 +8,8 @@ import { flushSync } from 'react-dom';
  *   right back into the window or tile that originally opened it.
  * - Opens every page from top starting position (scrollTop = 0).
  */
+let activeVT = null;
+
 export function navigateWithReveal(navigate, to, event, options = {}) {
   let isBack = options.direction === 'back';
   if (!options.direction && typeof window !== 'undefined') {
@@ -22,9 +24,10 @@ export function navigateWithReveal(navigate, to, event, options = {}) {
 
   let x = typeof window !== 'undefined' ? window.innerWidth / 2 : 500;
   let y = typeof window !== 'undefined' ? window.innerHeight / 2 : 300;
+  let hasOrigin = false;
 
   if (isBack) {
-    // If closing, retrieve the stored origin of the window/tile that opened it (matching prototype.html)
+    // If closing, retrieve the stored origin of the window/tile/button that opened it
     try {
       const saved = sessionStorage.getItem('lastOpenOrigin');
       if (saved) {
@@ -32,25 +35,30 @@ export function navigateWithReveal(navigate, to, event, options = {}) {
         if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
           x = parsed.x;
           y = parsed.y;
+          hasOrigin = true;
         }
       }
     } catch {}
   }
 
-  // If not back or if no saved origin was found, extract from the event
-  if (!isBack || (x === window.innerWidth / 2 && y === window.innerHeight / 2)) {
+  // Extract origin from element rect (preferred for exact center) or pointer event
+  if (!isBack || !hasOrigin) {
     if (event) {
-      if (typeof event.clientX === 'number' && (event.clientX !== 0 || event.clientY !== 0)) {
+      if (event.currentTarget && typeof event.currentTarget.getBoundingClientRect === 'function') {
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
+        }
+      } else if (typeof event.clientX === 'number' && (event.clientX !== 0 || event.clientY !== 0)) {
         x = event.clientX;
         y = event.clientY;
-      } else if (event.currentTarget && typeof event.currentTarget.getBoundingClientRect === 'function') {
-        const rect = event.currentTarget.getBoundingClientRect();
-        x = rect.left + rect.width / 2;
-        y = rect.top + rect.height / 2;
       } else if (event.target && typeof event.target.getBoundingClientRect === 'function') {
         const rect = event.target.getBoundingClientRect();
-        x = rect.left + rect.width / 2;
-        y = rect.top + rect.height / 2;
+        if (rect.width > 0 && rect.height > 0) {
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
+        }
       }
     }
   }
@@ -63,6 +71,11 @@ export function navigateWithReveal(navigate, to, event, options = {}) {
   }
 
   if (typeof document !== 'undefined') {
+    if (activeVT && typeof activeVT.skipTransition === 'function') {
+      try {
+        activeVT.skipTransition();
+      } catch {}
+    }
     document.documentElement.style.setProperty('--x', `${x}px`);
     document.documentElement.style.setProperty('--y', `${y}px`);
     if (isBack) {
@@ -99,8 +112,12 @@ export function navigateWithReveal(navigate, to, event, options = {}) {
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
     const vt = document.startViewTransition(performNavigation);
+    activeVT = vt;
     vt.finished.finally(() => {
-      document.documentElement.classList.remove('vt-back');
+      if (activeVT === vt) {
+        activeVT = null;
+        document.documentElement.classList.remove('vt-back');
+      }
     });
   } else {
     performNavigation();

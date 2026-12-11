@@ -1,7 +1,6 @@
-import React, { useRef } from 'react';
-import { flushSync } from 'react-dom';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { runWindowGrow } from '../utils/projectTransitions';
+import { navigateWithReveal } from '../utils/transitionNavigate';
 import site from '../data/site.json';
 import thmData from '../../data/thm.json';
 
@@ -9,37 +8,10 @@ const THM_RANK = thmData.rank ?? site.thm.rank;
 
 export default function Hero({ onOpenRoom, demoteHeading = false, children }) {
   const navigate = useNavigate();
-  const busyRef = useRef(false);
 
-  const handleOpenResume = async (e) => {
+  const handleOpenResume = (e) => {
     e.preventDefault();
-    if (busyRef.current) return;
-    busyRef.current = true;
-
-    const currentY = window.scrollY;
-    try {
-      sessionStorage.setItem('home_scroll_y', String(currentY));
-      sessionStorage.setItem('restore_home_scroll', String(currentY));
-    } catch {}
-
-    const rect = e.currentTarget?.getBoundingClientRect?.() || null;
-
-    try {
-      await runWindowGrow({
-        rect,
-        onSwap: () => {
-          flushSync(() => {
-            navigate('/resume');
-          });
-          window.scrollTo(0, 0);
-          if (window.lenis) {
-            window.lenis.scrollTo(0, { immediate: true, force: true });
-          }
-        }
-      });
-    } finally {
-      busyRef.current = false;
-    }
+    navigateWithReveal(navigate, '/resume', e, { direction: 'forward' });
   };
   const HeadingTag = demoteHeading ? 'p' : 'h1';
   return (
