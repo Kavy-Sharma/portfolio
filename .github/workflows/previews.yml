@@ -41,6 +41,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No preview changes detected. Skipping commit."
           else
-            git commit -m "chore(previews): update daily project screenshots [skip ci]"
+            git commit -m "chore(previews): update daily project screenshots"
             git push
           fi

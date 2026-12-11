@@ -4,6 +4,19 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      streak:
+        description: 'Optional manual current streak override (when THM API blocks CI)'
+        required: false
+        type: string
+      rank:
+        description: 'Optional manual top % rank override (e.g. 8)'
+        required: false
+        type: string
+      rooms:
+        description: 'Optional manual completed rooms count'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -15,49 +28,75 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch public TryHackMe profile
+      - name: Fetch or apply TryHackMe stats
         id: fetch
+        env:
+          INPUT_STREAK: ${{ github.event.inputs.streak }}
+          INPUT_RANK: ${{ github.event.inputs.rank }}
+          INPUT_ROOMS: ${{ github.event.inputs.rooms }}
         run: |
           set +e
-          HTTP_CODE=$(curl -sS -L -A "Mozilla/5.0" -o /tmp/thm.json -w "%{http_code}" \
-            "https://tryhackme.com/api/v2/users/profile?username=kavysharma196")
-          echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
-
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "Endpoint returned HTTP $HTTP_CODE; keeping existing data/thm.json."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          node -e '
-            const fs = require("fs");
-            try {
-              const raw = JSON.parse(fs.readFileSync("/tmp/thm.json", "utf8"));
-              const d = raw.data || raw;
-              const rank = d.topPercentage ?? d.rankPercent ?? null;
-              const streak = d.streak ?? null;
-              const rooms = d.completedRoomsNumber ?? d.completedRooms ?? null;
-              if (rank == null && streak == null && rooms == null) {
-                console.log("No usable fields returned; keeping existing data/thm.json.");
-                process.exit(2);
-              }
+          if [ -n "$INPUT_STREAK" ] || [ -n "$INPUT_RANK" ] || [ -n "$INPUT_ROOMS" ]; then
+            node -e '
+              const fs = require("fs");
               const prev = JSON.parse(fs.readFileSync("data/thm.json", "utf8"));
+              const nextStreak = process.env.INPUT_STREAK ? Number(process.env.INPUT_STREAK) : prev.streak;
+              const nextRank = process.env.INPUT_RANK ? Number(process.env.INPUT_RANK) : prev.rank;
+              const nextRooms = process.env.INPUT_ROOMS ? Number(process.env.INPUT_ROOMS) : prev.rooms;
+              const prevBest = Number(prev.highestStreak ?? prev.streak ?? 0);
               const next = {
-                rank: rank ?? prev.rank,
-                streak: streak ?? prev.streak,
-                rooms: rooms ?? prev.rooms,
+                rank: Number.isFinite(nextRank) ? nextRank : prev.rank,
+                streak: Number.isFinite(nextStreak) ? nextStreak : prev.streak,
+                highestStreak: Math.max(prevBest, Number.isFinite(nextStreak) ? nextStreak : 0),
+                rooms: Number.isFinite(nextRooms) ? nextRooms : prev.rooms,
                 updated: new Date().toISOString().slice(0, 10)
               };
               fs.writeFileSync("data/thm.json", JSON.stringify(next, null, 2) + "\n");
-            } catch (e) {
-              console.error("Invalid JSON response:", e.message);
-              process.exit(2);
-            }
-          '
-          STATUS=$?
-          if [ "$STATUS" -ne 0 ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            '
+          else
+            HTTP_CODE=$(curl -sS -L -A "Mozilla/5.0" -o /tmp/thm.json -w "%{http_code}" \
+              "https://tryhackme.com/api/v2/users/profile?username=kavysharma196")
+            echo "http_code=$HTTP_CODE" >> "$GITHUB_OUTPUT"
+
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "TryHackMe endpoint returned HTTP $HTTP_CODE (anti-bot checkpoint); keeping existing data/thm.json."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            node -e '
+              const fs = require("fs");
+              try {
+                const raw = JSON.parse(fs.readFileSync("/tmp/thm.json", "utf8"));
+                const d = raw.data || raw;
+                const rank = d.topPercentage ?? d.rankPercent ?? null;
+                const streak = d.streak ?? null;
+                const rooms = d.completedRoomsNumber ?? d.completedRooms ?? null;
+                if (rank == null && streak == null && rooms == null) {
+                  console.log("No usable fields returned; keeping existing data/thm.json.");
+                  process.exit(2);
+                }
+                const prev = JSON.parse(fs.readFileSync("data/thm.json", "utf8"));
+                const nextStreak = streak ?? prev.streak;
+                const prevBest = Number(prev.highestStreak ?? prev.streak ?? 0);
+                const next = {
+                  rank: rank ?? prev.rank,
+                  streak: nextStreak,
+                  highestStreak: Math.max(prevBest, Number(nextStreak ?? 0)),
+                  rooms: rooms ?? prev.rooms,
+                  updated: new Date().toISOString().slice(0, 10)
+                };
+                fs.writeFileSync("data/thm.json", JSON.stringify(next, null, 2) + "\n");
+              } catch (e) {
+                console.error("Invalid JSON response:", e.message);
+                process.exit(2);
+              }
+            '
+            STATUS=$?
+            if [ "$STATUS" -ne 0 ]; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
 
           if git diff --quiet data/thm.json; then
@@ -72,5 +111,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/thm.json
-          git commit -m "chore: update TryHackMe stats [skip ci]"
+          git commit -m "chore: update TryHackMe stats"
           git push
