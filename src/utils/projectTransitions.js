@@ -53,7 +53,7 @@ function makeGrowBorder(rect) {
   return border;
 }
 
-function computeBoxTransform(rect, vw, vh) {
+function computeBoxTransform(rect, vw, vh, radiusPx = 10) {
   const s = Math.max(0.08, Math.max(rect.width / vw, rect.height / vh));
   const scaledW = vw * s;
   const scaledH = vh * s;
@@ -64,12 +64,75 @@ function computeBoxTransform(rect, vw, vh) {
   const clipRight = Math.max(0, (tx + scaledW - (rect.left + rect.width)) / s);
   const clipTop = Math.max(0, (rect.top - ty) / s);
   const clipBottom = Math.max(0, (ty + scaledH - (rect.top + rect.height)) / s);
-  const roundPx = Math.round(10 / s);
+  const roundPx = radiusPx > 0 ? (radiusPx / s).toFixed(1) : '0';
 
   return {
     transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`,
     clipPath: `inset(${clipTop.toFixed(1)}px ${clipRight.toFixed(1)}px ${clipBottom.toFixed(1)}px ${clipLeft.toFixed(1)}px round ${roundPx}px)`
   };
+}
+
+// Cubic-bezier(0.33, 0, 0.2, 1) evaluator so content & border share exact per-step geometry
+function easeProgress(t) {
+  const x1 = 0.33, y1 = 0, x2 = 0.2, y2 = 1;
+  let u = t;
+  for (let i = 0; i < 6; i++) {
+    const inv = 1 - u;
+    const bx = 3 * inv * inv * u * x1 + 3 * inv * u * u * x2 + u * u * u;
+    const dbx = 3 * inv * inv * x1 + 6 * inv * u * (x2 - x1) + 3 * u * u * (1 - x2);
+    if (Math.abs(dbx) < 1e-6) break;
+    u = Math.max(0, Math.min(1, u - (bx - t) / dbx));
+  }
+  const inv = 1 - u;
+  return 3 * inv * inv * u * y1 + 3 * inv * u * u * y2 + u * u * u;
+}
+
+function buildSyncedKeyframes(fromRect, toRect, vw, vh, { isEnter }) {
+  const STEPS = 20;
+  const contentFrames = [];
+  const borderFrames = [];
+
+  for (let i = 0; i <= STEPS; i++) {
+    const offset = i / STEPS;
+    const p = easeProgress(offset);
+    const cur = {
+      left: fromRect.left + (toRect.left - fromRect.left) * p,
+      top: fromRect.top + (toRect.top - fromRect.top) * p,
+      width: fromRect.width + (toRect.width - fromRect.width) * p,
+      height: fromRect.height + (toRect.height - fromRect.height) * p
+    };
+    const radius = isEnter ? 10 * (1 - p) : 10 * p;
+    const box = computeBoxTransform(cur, vw, vh, radius);
+
+    let contentOpacity = 1;
+    let borderOpacity = 0.96;
+    if (isEnter) {
+      contentOpacity = offset < 0.1 ? 0.45 + (offset / 0.1) * 0.55 : 1;
+      borderOpacity = offset > 0.9 ? Math.max(0, (1 - offset) / 0.1) * 0.96 : 0.96;
+    } else {
+      contentOpacity = offset > 0.9 ? Math.max(0, (1 - offset) / 0.1) : 1;
+      borderOpacity = offset > 0.9 ? Math.max(0, (1 - offset) / 0.1) * 0.96 : 0.96;
+    }
+
+    contentFrames.push({
+      transform: box.transform,
+      clipPath: box.clipPath,
+      opacity: contentOpacity,
+      offset
+    });
+
+    borderFrames.push({
+      left: `${cur.left.toFixed(2)}px`,
+      top: `${cur.top.toFixed(2)}px`,
+      width: `${cur.width.toFixed(2)}px`,
+      height: `${cur.height.toFixed(2)}px`,
+      borderRadius: `${radius.toFixed(1)}px`,
+      opacity: borderOpacity,
+      offset
+    });
+  }
+
+  return { contentFrames, borderFrames };
 }
 
 /**
@@ -88,9 +151,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
 
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
-  const fromBox = computeBoxTransform(rect, vw, vh);
-  const fullClip = 'inset(0px 0px 0px 0px round 0px)';
-  const fullTransform = 'translate3d(0px, 0px, 0) scale(1)';
+  const fullRect = { left: 0, top: 0, width: vw, height: vh };
 
   onSwap();
 
@@ -129,49 +190,11 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
 
   const borderEl = makeGrowBorder(rect);
   const duration = 1250;
+  const { contentFrames, borderFrames } = buildSyncedKeyframes(rect, fullRect, vw, vh, { isEnter: true });
 
   try {
-    const contentAnim = targetEl.animate(
-      [
-        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 0.45, offset: 0 },
-        { transform: fromBox.transform, clipPath: fromBox.clipPath, opacity: 1, offset: 0.1 },
-        { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 1 }
-      ],
-      { duration, easing: EASE }
-    );
-
-    const borderAnim = borderEl.animate(
-      [
-        {
-          left: `${rect.left}px`,
-          top: `${rect.top}px`,
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
-          borderRadius: '10px',
-          opacity: 1,
-          offset: 0
-        },
-        {
-          left: '0px',
-          top: '0px',
-          width: `${vw}px`,
-          height: `${vh}px`,
-          borderRadius: '0px',
-          opacity: 0.95,
-          offset: 0.9
-        },
-        {
-          left: '0px',
-          top: '0px',
-          width: `${vw}px`,
-          height: `${vh}px`,
-          borderRadius: '0px',
-          opacity: 0,
-          offset: 1
-        }
-      ],
-      { duration, easing: EASE, fill: 'forwards' }
-    );
+    const contentAnim = targetEl.animate(contentFrames, { duration, easing: 'linear' });
+    const borderAnim = borderEl.animate(borderFrames, { duration, easing: 'linear', fill: 'forwards' });
 
     await Promise.all([
       contentAnim.finished.catch(() => {}),
@@ -244,50 +267,12 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
     const fullTransform = 'translate3d(0px, 0px, 0) scale(1)';
 
     if (rect && rect.width > 0 && rect.height > 0) {
-      const toBox = computeBoxTransform(rect, vw, vh);
+      const fullRect = { left: 0, top: 0, width: vw, height: vh };
       const duration = 1100;
+      const { contentFrames, borderFrames } = buildSyncedKeyframes(fullRect, rect, vw, vh, { isEnter: false });
 
-      const contentAnim = cloneEl.animate(
-        [
-          { transform: fullTransform, clipPath: fullClip, opacity: 1, offset: 0 },
-          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0.95, offset: 0.92 },
-          { transform: toBox.transform, clipPath: toBox.clipPath, opacity: 0, offset: 1 }
-        ],
-        { duration, easing: EASE, fill: 'forwards' }
-      );
-
-      const borderAnim = borderEl.animate(
-        [
-          {
-            left: '0px',
-            top: '0px',
-            width: `${vw}px`,
-            height: `${vh}px`,
-            borderRadius: '0px',
-            opacity: 0.95,
-            offset: 0
-          },
-          {
-            left: `${rect.left}px`,
-            top: `${rect.top}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-            borderRadius: '10px',
-            opacity: 1,
-            offset: 0.92
-          },
-          {
-            left: `${rect.left}px`,
-            top: `${rect.top}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`,
-            borderRadius: '10px',
-            opacity: 0,
-            offset: 1
-          }
-        ],
-        { duration, easing: EASE, fill: 'forwards' }
-      );
+      const contentAnim = cloneEl.animate(contentFrames, { duration, easing: 'linear', fill: 'forwards' });
+      const borderAnim = borderEl.animate(borderFrames, { duration, easing: 'linear', fill: 'forwards' });
 
       await Promise.all([
         contentAnim.finished.catch(() => {}),
