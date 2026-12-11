@@ -40,17 +40,13 @@ function makeGrowLayer(initialTransform) {
   return el;
 }
 
-function makeGrowBorder(rect) {
-  const border = document.createElement('div');
-  border.className = 'grow-border';
-  border.setAttribute('aria-hidden', 'true');
-  border.style.left = `${rect.left}px`;
-  border.style.top = `${rect.top}px`;
-  border.style.width = `${rect.width}px`;
-  border.style.height = `${rect.height}px`;
-  border.style.borderRadius = '10px';
-  document.body.appendChild(border);
-  return border;
+function findActiveTransitionRoot() {
+  return (
+    document.getElementById('page') ||
+    document.querySelector('.note-detail-wrap') ||
+    document.querySelector('.notes-page-wrap') ||
+    document.querySelector('.resume-page-wrap')
+  );
 }
 
 function computeBoxTransform(rect, vw, vh, radiusPx = 10) {
@@ -135,8 +131,21 @@ function buildSyncedKeyframes(fromRect, toRect, vw, vh, { isEnter }) {
   return { contentFrames, borderFrames };
 }
 
+function makeGrowBorder(rect) {
+  const border = document.createElement('div');
+  border.className = 'grow-border';
+  border.setAttribute('aria-hidden', 'true');
+  border.style.left = `${rect.left}px`;
+  border.style.top = `${rect.top}px`;
+  border.style.width = `${rect.width}px`;
+  border.style.height = `${rect.height}px`;
+  border.style.borderRadius = '10px';
+  document.body.appendChild(border);
+  return border;
+}
+
 /**
- * (1) Clicking a building window spreads the real incoming page out of the clicked box
+ * (1) Clicking a building window / note / resume spreads the real incoming page out of the clicked box
  * with a glowing border over 760ms.
  */
 export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getTargetEl }) {
@@ -155,10 +164,10 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
 
   onSwap();
 
-  let targetEl = getTargetEl?.() || document.getElementById('page') || document.querySelector('.notes-page-wrap');
+  let targetEl = getTargetEl?.() || findActiveTransitionRoot();
   for (let i = 0; i < 6 && !targetEl; i++) {
     await nextFrames(1);
-    targetEl = getTargetEl?.() || document.getElementById('page') || document.querySelector('.notes-page-wrap');
+    targetEl = getTargetEl?.() || findActiveTransitionRoot();
   }
 
   if (!targetEl) {
@@ -176,6 +185,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     willChange: targetEl.style.willChange
   };
 
+  targetEl.dataset.spreading = '1';
   targetEl.style.position = 'fixed';
   targetEl.style.inset = '0';
   targetEl.style.zIndex = '40';
@@ -203,6 +213,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   } finally {
     borderEl.remove();
     if (targetEl && targetEl.isConnected) {
+      delete targetEl.dataset.spreading;
       targetEl.style.position = prevInline.position;
       targetEl.style.inset = prevInline.inset;
       targetEl.style.zIndex = prevInline.zIndex;
@@ -211,6 +222,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
       targetEl.style.transformOrigin = prevInline.transformOrigin;
       targetEl.style.willChange = prevInline.willChange;
     }
+    window.dispatchEvent(new CustomEvent('grow-settled'));
   }
 }
 
@@ -218,7 +230,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
  * (2) Back shrinks a live visual clone of the current page back into the originating
  * building window with a glowing border over 680ms.
  */
-export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
+export async function runWindowShrink({ onSwap, getTargetRect, onDone, getSourceEl }) {
   if (prefersReducedMotion()) {
     onSwap();
     onDone?.();
@@ -227,11 +239,11 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone }) {
 
   const vw = Math.max(1, window.innerWidth);
   const vh = Math.max(1, window.innerHeight);
-  const sourceEl = document.getElementById('page');
+  const sourceEl = getSourceEl?.() || findActiveTransitionRoot();
 
   let cloneEl = null;
   if (sourceEl) {
-    const savedScrollTop = sourceEl.scrollTop;
+    const savedScrollTop = sourceEl.id === 'page' ? sourceEl.scrollTop : window.scrollY;
     cloneEl = sourceEl.cloneNode(true);
     cloneEl.removeAttribute('id');
     cloneEl.className = 'layer grow-clone';

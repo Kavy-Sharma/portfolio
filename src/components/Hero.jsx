@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { navigateWithReveal } from '../utils/transitionNavigate';
+import { runWindowGrow } from '../utils/projectTransitions';
 import site from '../data/site.json';
 import thmData from '../../data/thm.json';
 
@@ -8,10 +9,37 @@ const THM_RANK = thmData.rank ?? site.thm.rank;
 
 export default function Hero({ onOpenRoom, demoteHeading = false, children }) {
   const navigate = useNavigate();
+  const busyRef = useRef(false);
 
-  const handleOpenResume = (e) => {
+  const handleOpenResume = async (e) => {
     e.preventDefault();
-    navigateWithReveal(navigate, '/resume', e);
+    if (busyRef.current) return;
+    busyRef.current = true;
+
+    const currentY = window.scrollY;
+    try {
+      sessionStorage.setItem('home_scroll_y', String(currentY));
+      sessionStorage.setItem('restore_home_scroll', String(currentY));
+    } catch {}
+
+    const rect = e.currentTarget?.getBoundingClientRect?.() || null;
+
+    try {
+      await runWindowGrow({
+        rect,
+        onSwap: () => {
+          flushSync(() => {
+            navigate('/resume');
+          });
+          window.scrollTo(0, 0);
+          if (window.lenis) {
+            window.lenis.scrollTo(0, { immediate: true, force: true });
+          }
+        }
+      });
+    } finally {
+      busyRef.current = false;
+    }
   };
   const HeadingTag = demoteHeading ? 'p' : 'h1';
   return (
@@ -52,6 +80,7 @@ export default function Hero({ onOpenRoom, demoteHeading = false, children }) {
             Knock and come in
           </button>
           <a
+            id="hero-resume-btn"
             className="btn"
             href="/resume"
             onClick={handleOpenResume}

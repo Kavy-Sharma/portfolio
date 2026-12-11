@@ -115,10 +115,26 @@ export default function ThmStory() {
       rafId = requestAnimationFrame(tick);
     };
 
+    const startWhenReady = () => {
+      const pageEl = document.getElementById('page');
+      if (pageEl?.dataset?.spreading === '1') {
+        const onSettled = () => {
+          window.removeEventListener('grow-settled', onSettled);
+          runAnimation();
+        };
+        window.addEventListener('grow-settled', onSettled, { once: true });
+        return () => window.removeEventListener('grow-settled', onSettled);
+      }
+      runAnimation();
+      return null;
+    };
+
+    let cleanupSettled = null;
     const el = heroRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      runAnimation();
+      cleanupSettled = startWhenReady();
       return () => {
+        cleanupSettled?.();
         clearTimeout(timerId);
         cancelAnimationFrame(rafId);
       };
@@ -128,7 +144,7 @@ export default function ThmStory() {
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          runAnimation();
+          cleanupSettled = startWhenReady();
           io.disconnect();
         }
       },
@@ -138,6 +154,7 @@ export default function ThmStory() {
 
     return () => {
       io.disconnect();
+      cleanupSettled?.();
       clearTimeout(timerId);
       cancelAnimationFrame(rafId);
     };
