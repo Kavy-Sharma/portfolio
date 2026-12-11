@@ -3,7 +3,11 @@ import site from '../data/site.json';
 import { getThmStats } from '../utils/thmStats';
 import CategoryArt from '../assets/art';
 
-const { rank: THM_RANK, displayStreak: THM_STREAK, streakLabel: THM_STREAK_LABEL } = getThmStats();
+const {
+  rank: THM_RANK,
+  displayStreakText: THM_STREAK_TEXT,
+  streakLabel: THM_STREAK_LABEL
+} = getThmStats();
 
 // Aegis rotating frames (overview -> setup -> hardware blocked red LED, 1.8s each)
 const AEGIS_FRAMES = [
@@ -410,7 +414,7 @@ export default function FloatingPreview({ hoveredId, isDark }) {
                 <div>Top {THM_RANK}%</div>
               </div>
               <div>
-                <div className="pv2-flame">{THM_STREAK}</div>
+                <div className="pv2-flame">{THM_STREAK_TEXT}</div>
                 <small className="pv2-mu">{THM_STREAK_LABEL}</small>
               </div>
             </div>

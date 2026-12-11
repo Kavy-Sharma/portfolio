@@ -46,6 +46,7 @@ export default function ThmStory() {
   const {
     rank,
     displayStreak: streak,
+    displayStreakText: streakText,
     streakLabel,
     rooms: thmRooms,
     updated
@@ -76,7 +77,7 @@ export default function ThmStory() {
     if (calm) {
       setRingOffset(targetOffset);
       if (rankNumRef.current) rankNumRef.current.textContent = `${rank}%`;
-      if (streakNumRef.current) streakNumRef.current.textContent = `${streak}`;
+      if (streakNumRef.current) streakNumRef.current.textContent = streakText;
       if (roomsNumRef.current) roomsNumRef.current.textContent = `${totalRooms}`;
       return;
     }
@@ -102,7 +103,7 @@ export default function ThmStory() {
           rankNumRef.current.textContent = `${Math.round(50 - eased * (50 - rank))}%`;
         }
         if (streakNumRef.current) {
-          streakNumRef.current.textContent = `${Math.round(eased * streak)}`;
+          streakNumRef.current.textContent = t >= 1 ? streakText : `${Math.round(eased * streak)}`;
         }
         if (roomsNumRef.current) {
           roomsNumRef.current.textContent = `${Math.round(eased * totalRooms)}`;
@@ -263,7 +264,7 @@ export default function ThmStory() {
                 &#128293;
               </span>
               <span ref={streakNumRef} className="thm-big thm-gold">
-                {calm ? streak : 0}
+                {calm ? streakText : 0}
               </span>
             </div>
             <p className="mu" style={{ margin: '10px 0 0' }}>
@@ -326,7 +327,7 @@ export default function ThmStory() {
 
               <div className="thm-heat-key">
                 <span>
-                  <i className="thm-key-box on" /> {streak} active days
+                  <i className="thm-key-box on" /> {streakText} active days
                 </span>
                 <span>
                   <i className="thm-key-box" /> Earlier days untracked

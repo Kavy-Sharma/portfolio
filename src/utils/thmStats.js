@@ -17,6 +17,7 @@ export function getThmStats() {
     currentStreak,
     highestStreak,
     displayStreak,
+    displayStreakText: `${displayStreak}+`,
     isOngoingHighest,
     streakLabel: isOngoingHighest ? 'day streak' : 'best day streak',
     rooms: thmData.rooms ?? site.thm.rooms ?? null,
