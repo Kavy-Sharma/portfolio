@@ -135,6 +135,103 @@ html[data-theme="defend"] {
   color: var(--onac);
 }
 
+/* Custom Theme-Aware Scrollbar */
+html,
+.layer,
+.desk .sheet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ln) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ln);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ac);
+}
+
+/* Subtle GPU Custom Cursor Ring & Dot (desktop fine pointer only) */
+.cc-ring,
+.cc-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.cc-ring {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--ac) 55%, transparent);
+  transition:
+    opacity 0.2s ease,
+    width 0.2s cubic-bezier(0.33, 0, 0.2, 1),
+    height 0.2s cubic-bezier(0.33, 0, 0.2, 1),
+    margin 0.2s cubic-bezier(0.33, 0, 0.2, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.cc-ring.on {
+  opacity: 1;
+}
+
+.cc-ring.hot {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 8%, transparent);
+}
+
+.cc-ring.down {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+}
+
+.cc-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--ac);
+}
+
+.cc-dot.on {
+  opacity: 0.9;
+}
+
+.cc-dot.hot {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse), print {
+  .cc-ring,
+  .cc-dot {
+    display: none !important;
+  }
+}
+
 html {
   overflow-x: hidden;
 }
