@@ -8946,3 +8946,467 @@ small:not(.building small) {
     margin-left: 0;
   }
 }
+
+
+/* ================================================================
+   3D TRACE ROUTE (HYBRID SCROLL + TOUR HUD)
+   ================================================================ */
+
+.r3d-sec {
+  max-width: 1288px;
+}
+
+.r3d-sub {
+  color: var(--mu);
+  margin: 10px 0 0;
+  max-width: 64ch;
+}
+
+.r3d-aw {
+  position: relative;
+  margin-top: 24px;
+}
+
+.r3d-stage {
+  position: sticky;
+  top: 64px;
+  height: min(78vh, 720px);
+  min-height: 480px;
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 20px 50px -22px rgba(0, 0, 0, 0.45);
+}
+
+.r3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.r3d-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.r3d-tags .tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font: 500 12px/1 var(--m);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surf) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  padding: 6px 11px;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.r3d-tags .tag.big {
+  font: 700 14px/1 var(--d);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  padding: 8px 14px;
+  border-color: var(--ac);
+}
+
+.r3d-tags .tag.huge {
+  font: 800 24px/1 var(--d);
+  padding: 8px 16px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ac);
+  border: 1.5px solid var(--ac);
+}
+
+.r3d-tags .tag.minor {
+  color: var(--mu);
+  box-shadow: none;
+}
+
+.r3d-tags .tag.bad {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.r3d-tags .tag.ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.r3d-ov {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 4;
+}
+
+.r3d-ov a,
+.r3d-ov button {
+  pointer-events: auto;
+}
+
+.r3d-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r3d-rail {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: color-mix(in srgb, var(--surf) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 8px 12px;
+  overflow: hidden;
+}
+
+.r3d-rail .rn {
+  all: unset;
+  pointer-events: auto;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font: 500 12px/1.15 var(--m);
+  letter-spacing: 0.02em;
+  color: var(--mu);
+  padding: 2px 4px;
+}
+
+.r3d-rail .rn span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.r3d-rail .rn i {
+  display: block;
+  height: 3px;
+  border-radius: 9px;
+  background: var(--ln);
+  position: relative;
+  overflow: hidden;
+}
+
+.r3d-rail .rn i b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, var(--ac), var(--h2));
+}
+
+.r3d-rail .rn.dn {
+  color: var(--ink);
+}
+
+.r3d-rail .rn.on {
+  color: var(--ac);
+}
+
+.r3d-ctrls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.r3d-pill {
+  cursor: pointer;
+  font: 600 12px/1 var(--m);
+  padding: 7px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--ln);
+  background: color-mix(in srgb, var(--surf) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.r3d-pill:hover:not(:disabled) {
+  border-color: var(--ac);
+  color: var(--ac);
+}
+
+.r3d-pill:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.r3d-pill.on {
+  border-color: var(--ac);
+  background: var(--ac);
+  color: var(--onac);
+}
+
+.r3d-pill.skip {
+  color: var(--mu);
+}
+
+.r3d-card {
+  align-self: flex-start;
+  width: min(420px, 100%);
+  background: color-mix(in srgb, var(--surf) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 16px 18px;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.r3d-card.out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.r3d-card.r {
+  align-self: flex-end;
+}
+
+.r3d-card .r3d-eyebrow {
+  font: 600 12px/1.2 var(--m);
+  letter-spacing: 0.08em;
+  color: var(--ac);
+  text-transform: uppercase;
+}
+
+.r3d-card h3 {
+  font: 700 24px/1.1 var(--d);
+  margin: 6px 0 8px;
+  color: var(--ink);
+}
+
+.r3d-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.r3d-card .r3d-extra {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--ln);
+  font: 400 12px/1.45 var(--m);
+  color: var(--mu);
+}
+
+.r3d-card .r3d-lens {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+  font: 400 12.5px/1.45 var(--b);
+  color: var(--ink);
+}
+
+.r3d-card .r3d-lens b {
+  display: block;
+  font: 600 12px/1.2 var(--m);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ac);
+  margin-bottom: 3px;
+}
+
+.r3d-lk {
+  all: unset;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--ac);
+  font: 600 14px var(--b);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  margin-top: 10px;
+  display: inline-block;
+}
+
+.r3d-stats {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: min(370px, 46%);
+  background: color-mix(in srgb, var(--surf) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.r3d-stats.on {
+  opacity: 1;
+}
+
+.r3d-stats b {
+  display: block;
+  font: 800 24px/1 var(--d);
+  color: var(--ac);
+}
+
+.r3d-stats span {
+  font: 400 12px/1.35 var(--m);
+  color: var(--mu);
+}
+
+.r3d-log {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: min(310px, 38%);
+  background: color-mix(in srgb, var(--surf) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 10px 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+
+.r3d-log.on {
+  opacity: 1;
+}
+
+.r3d-log .lh {
+  display: flex;
+  justify-content: space-between;
+  font: 500 12px var(--m);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mu);
+  margin-bottom: 4px;
+}
+
+.r3d-log .lr {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--ln);
+  animation: in 400ms ease;
+}
+
+.r3d-log .lr .t {
+  font: 400 12px var(--m);
+  color: var(--mu);
+}
+
+.r3d-log .lr .m {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.r3d-log .lr .p {
+  font: 600 12px var(--m);
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.r3d-log .lr .p.bad {
+  color: var(--bad);
+}
+
+.r3d-log .lr .p.ok {
+  color: var(--ok);
+}
+
+.r3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  font: 500 12px var(--m);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ac);
+  transition: opacity 350ms ease;
+  background: color-mix(in srgb, var(--surf) 84%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--ln);
+  border-radius: 99px;
+  padding: 5px 12px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .r3d-stage {
+    top: 56px;
+    height: min(80vh, 660px);
+  }
+
+  .r3d-rail .rn span {
+    display: none;
+  }
+
+  .r3d-ctrls {
+    justify-content: flex-start;
+  }
+
+  .r3d-card {
+    width: 100%;
+    padding: 12px 14px;
+  }
+
+  .r3d-card h3 {
+    font-size: 19px;
+  }
+
+  .r3d-card p {
+    font-size: 13.5px;
+  }
+
+  .r3d-card .r3d-extra,
+  .r3d-card .r3d-lens {
+    display: none;
+  }
+
+  .r3d-log,
+  .r3d-stats,
+  .r3d-hint {
+    display: none;
+  }
+}
