@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StorySection } from '../StoryLayout';
+import StoryBrief from '../StoryBrief';
 import { prefersReducedMotion } from '../../utils/projectTransitions';
 
 const SCENARIOS = [
@@ -119,6 +120,11 @@ export default function SentinelFlowStory() {
         <p className="story-lede">
           I built an offline intrusion detector that reads packet captures, watches 5-second windows, and explains why an alert fired.
         </p>
+        <StoryBrief
+          problem="Signature rules miss novel anomalies while black-box ML detectors fail to explain why a flow was flagged."
+          architecture="Offline PCAP parser + 5-second per-source flow windowing pairing deterministic rules with unsupervised Isolation Forest and MITRE ATT&CK mapping."
+          proof="Evaluated across baseline, port-scan, SYN-flood, brute-force, and C2-style captures with calibrated 1% target false-positive thresholds."
+        />
       </StorySection>
 
       {/* Chapter 1: Quiet traffic -> attack starts */}

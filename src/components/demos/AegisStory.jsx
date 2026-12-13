@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StorySection } from '../StoryLayout';
+import StoryBrief from '../StoryBrief';
 import { prefersReducedMotion } from '../../utils/projectTransitions';
 import site from '../../data/site.json';
 
@@ -182,6 +183,11 @@ export default function AegisStory({ isDark, scrollRef }) {
         <p className="story-lede">
           I gave an AI model a light, an alarm and a door lock. Then I asked what happens when someone talks it into misusing them.
         </p>
+        <StoryBrief
+          problem="LLM agents wired to real tools or hardware can be tricked via prompt injection into unsafe physical or office actions."
+          architecture="Nine-gate security gateway (Detection, Intent Lock, Model, RBAC, Param Guard, Rate Limit, Human Approval, Device, Output Scan) + SHA-256 hash-chained log."
+          proof={`${site.aegis.tests} automated tests; 0 of 110 attack prompts reached the door/alarm across ${site.aegis.pipelineCases} pipeline cases, plus ${site.aegis.officeCases} office-sandbox cases (tested on ESP32 hardware).`}
+        />
         <figure className="story-stage">
           <img
             src="/a/board-setup.webp"

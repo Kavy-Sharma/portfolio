@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StorySection } from '../StoryLayout';
+import StoryBrief from '../StoryBrief';
 
 const RECON_DOMAINS = [
   {
@@ -360,6 +361,11 @@ export default function PhishSimStory({ isDark }) {
         <p className="mono mu" style={{ marginTop: '10px', fontSize: '12px' }}>
           Users &amp; workspaces: multi-tenant access, audit logs, and API keys live behind sign-in.
         </p>
+        <StoryBrief
+          problem="Teams need safe, realistic phishing readiness training plus external reconnaissance checks without risking real outbound leaks."
+          architecture="Python, Flask, and MySQL platform with role-aware AI email generation, PhishRecon domain/SPF/DMARC/TLS checks, and live open/click/report telemetry."
+          proof="Live deployment on Render (sandbox mode with zero real outbound emails) with campaign analytics and email-header/URL/breach inspection tools."
+        />
       </StorySection>
 
       {/* Chapter 1: Before the first email */}

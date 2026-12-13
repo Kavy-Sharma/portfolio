@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StorySection } from '../StoryLayout';
+import StoryBrief from '../StoryBrief';
 
 const STAGES = [
   {
@@ -142,6 +143,11 @@ export default function TechDefenceStory() {
           environments in finance, startups, and other sectors. Client details are confidential,
           so every example below is fictional (&ldquo;Example Corp&rdquo;).
         </p>
+        <StoryBrief
+          problem="External web apps and perimeter firewalls often expose misconfigurations, legacy services, and authorization gaps."
+          architecture="6-stage VAPT lifecycle (Scope → Recon → Find → Prove → Report → Present) combining Burp Suite, Nmap, Nessus, Kali Linux, and CIS/firewall reviews."
+          proof="Tested 20+ client environments across finance and startups; validated SQLi, XSS, IDOR, and firewall issues with non-destructive PoCs and client walkthroughs."
+        />
 
         <div className="story-stage">
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>

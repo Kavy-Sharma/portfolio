@@ -47,6 +47,20 @@ export const FLOORS = [
   ]
 ];
 
+const ATTACK_SUBTITLES = {
+  phish: 'Lookalike domains & payload lure',
+  aegis: 'Prompt injection & tool abuse',
+  sent: 'Port scans, brute force, DoS',
+  safe: 'WAF bypass testing, in progress',
+  notes: '28 attack vectors & live labs',
+  writeups: 'Shells, privesc & root flags',
+  ps: 'SQLi, XSS, OAuth, IDOR',
+  thm: `Top ${THM_RANK}% · guided pentests`,
+  ctf: 'Sea of Secrets · solo',
+  td: 'Exposed admin UI, SQLi, IDOR',
+  drdo: 'Airspace breach & re-routing'
+};
+
 export const SKILLS = [
   ['Web & network VAPT', ['td', 'ps', 'thm', 'safe']],
   ['AI agent defence', ['aegis', 'ctf']],
@@ -329,6 +343,9 @@ export default function BuildingPrototype({
             id="floors"
             onPointerLeave={() => setHoveredFloor(null)}
           >
+            {/* Elevator Shaft Track Rail */}
+            <div className={`shaft-rail ${hoveredFloor !== null ? 'active' : ''}`} aria-hidden="true" />
+
             {/* Visible Animated Elevator Car */}
             <div
               ref={carRef}
@@ -401,7 +418,7 @@ export default function BuildingPrototype({
                             <WindowIcon id={id} />
                           </span>
                           <b>{title}</b>
-                          <small>{subtitle}</small>
+                          <small>{darkMode ? (ATTACK_SUBTITLES[id] || subtitle) : subtitle}</small>
                         </button>
                       );
                     })}

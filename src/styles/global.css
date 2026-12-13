@@ -763,6 +763,36 @@ html.dark .sky-stars {
 }
 
 /* Elevator Car inside Building */
+.shaft-rail {
+  position: absolute;
+  left: 26px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 99px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--ln) 85%, transparent) 10%,
+    color-mix(in srgb, var(--ln) 85%, transparent) 90%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.shaft-rail.active {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--ac) 55%, transparent) 12%,
+    color-mix(in srgb, var(--ac) 55%, transparent) 88%,
+    transparent
+  );
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 28%, transparent);
+}
+
 .car {
   position: absolute;
   left: 5px;
@@ -1654,6 +1684,149 @@ td, th {
   inset: 8px;
   border-radius: 9px;
   border: 1px dashed rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+/* Interactive Brass Desk Lamp (toggles Day/Night light) */
+.desk-lamp {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 112px;
+  height: 112px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 4;
+  filter: drop-shadow(8px 14px 16px rgba(0, 0, 0, 0.55));
+  transition: transform 0.35s cubic-bezier(0.33, 0, 0.2, 1), filter 0.35s ease;
+}
+
+.desk-lamp:hover,
+.desk-lamp:focus-visible {
+  transform: scale(1.05);
+}
+
+.desk-lamp-arm {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  width: 58px;
+  height: 10px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #caa35a, #7d5f26);
+  transform: rotate(34deg);
+  transform-origin: left center;
+}
+
+.desk-lamp-head {
+  position: absolute;
+  left: 36px;
+  top: 24px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #dfb96d 0%, #8f6b29 65%, #4a3510 100%);
+  border: 1px solid rgba(255, 232, 178, 0.38);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.28);
+}
+
+.desk-lamp.lit .desk-lamp-head {
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.28),
+    0 0 42px 14px rgba(255, 198, 108, 0.42);
+}
+
+/* Tilted Cipher Sticky Note */
+.desk .sticky-note {
+  left: 22.5%;
+  top: 12%;
+  width: 118px;
+  transform: rotate(-6deg);
+}
+
+.desk .sticky-pad {
+  display: grid !important;
+  gap: 4px;
+  padding: 14px 10px 12px;
+  border-radius: 3px;
+  background: linear-gradient(155deg, #fbf0a8 0%, #f1dc74 100%);
+  color: #2b230d;
+  text-align: left;
+  position: relative;
+  box-shadow:
+    inset 0 12px 0 rgba(0, 0, 0, 0.04),
+    2px 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.desk .sticky-note.solved .sticky-pad {
+  background: linear-gradient(155deg, #d7f5e3 0%, #a9e5c2 100%);
+  color: #0f2c1c;
+}
+
+.sticky-pin {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #9e2718);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.sticky-kicker {
+  font: 700 8.5px/1 var(--m);
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+
+.sticky-code {
+  font: 600 10px/1.25 var(--m);
+  word-break: break-all;
+}
+
+.desk .sheet.sticky {
+  background: linear-gradient(155deg, #fcf4ba, #f2e087);
+  color: #261e09;
+  width: min(400px, 90%);
+  border: 1px solid rgba(120, 95, 20, 0.25);
+}
+
+.desk .sheet.sticky h2 {
+  padding-right: 96px;
+}
+
+.desk .sheet.sticky input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(60, 46, 12, 0.28);
+  background: rgba(255, 255, 255, 0.75);
+  color: #1f1806;
+  font: 500 14px var(--m);
+}
+
+.desk .sheet.sticky button {
+  background: #2b230d;
+  color: #fdf6d2;
+  border-color: transparent;
+}
+
+.sticky-cipher-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(38, 30, 9, 0.08);
+  font-size: 13px;
+  margin: 0 0 12px;
+  user-select: all;
+}
+
+.sticky-unlocked p {
+  font: 500 15px/1.55 var(--b);
+  margin: 0 0 14px;
 }
 
 :root[data-theme="dark"] .desk .top,
@@ -2293,6 +2466,27 @@ td, th {
   }
   .desk-mat {
     inset: 6% 6%;
+  }
+  .desk-lamp {
+    width: 82px;
+    height: 82px;
+  }
+  .desk-lamp-head {
+    left: 26px;
+    top: 18px;
+    width: 42px;
+    height: 42px;
+  }
+  .desk .sticky-note {
+    left: 5%;
+    top: 26%;
+    width: 84px;
+  }
+  .desk .sticky-pad {
+    padding: 10px 7px 8px;
+  }
+  .sticky-code {
+    font-size: 8.5px;
   }
   .desk .letter {
     left: 27%;
@@ -3577,6 +3771,202 @@ html.vt-back::view-transition-new(root) {
   border: 1px solid color-mix(in srgb, var(--c, var(--ac)) 38%, transparent);
   border-radius: 99px;
   padding: 3px 7px;
+}
+
+/* Global Ctrl+K Command Palette */
+.cmdk-trigger {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+  opacity: 0.85;
+}
+
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 13, 22, 0.56);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(12vh, 96px) 16px 24px;
+}
+
+.cmdk-box {
+  width: min(600px, 100%);
+  background: var(--surf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34), 0 0 0 1px color-mix(in srgb, var(--ac) 18%, transparent);
+  overflow: hidden;
+  animation: fadeScaleIn 0.18s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.cmdk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ln);
+}
+
+.cmdk-prompt {
+  color: var(--ac);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.cmdk-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px/1.4 var(--b);
+  outline: none;
+}
+
+.cmdk-input::placeholder {
+  color: var(--mu);
+}
+
+.cmdk-esc {
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  color: var(--mu);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cmdk-list {
+  max-height: min(56vh, 420px);
+  overflow: auto;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.cmdk-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.cmdk-item.active,
+.cmdk-item:hover {
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+  border-color: color-mix(in srgb, var(--ac) 28%, transparent);
+}
+
+.cmdk-item-main {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.cmdk-item-main b {
+  font: 600 14px/1.25 var(--d);
+  color: var(--ink);
+}
+
+.cmdk-item-main small {
+  font: 400 12px/1.25 var(--b);
+  color: var(--mu);
+}
+
+.cmdk-item-group {
+  flex: none;
+  font-size: 12px;
+  color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 10%, transparent);
+  border-radius: 99px;
+  padding: 3px 9px;
+}
+
+.cmdk-empty {
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--mu);
+  font: 500 14px var(--b);
+}
+
+/* 10-Second Recruiter Brief Strip */
+.story-brief {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surf);
+  border: 1px solid var(--ln);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+}
+
+.story-brief-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.story-brief-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ac);
+}
+
+.story-brief-copy {
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.story-brief-copy:hover {
+  border-color: var(--ac);
+}
+
+.story-brief-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.story-brief-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mu);
+  margin-bottom: 4px;
+}
+
+.story-brief-grid p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .story-brief-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .notes-footer-nav {

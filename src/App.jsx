@@ -8,6 +8,7 @@ import NoteDetailPage from './pages/NoteDetailPage';
 import ResumePage from './pages/ResumePage';
 import NotFoundPage from './pages/NotFoundPage';
 import SpareKeyModal from './components/SpareKeyModal';
+import CommandPalette from './components/CommandPalette';
 import './styles/global.css';
 
 function RouteScrollSync() {
@@ -44,6 +45,7 @@ export default function App() {
           <RouteScrollSync />
           <div className="portfolio-app">
             <SpareKeyModal />
+            <CommandPalette />
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/project/notes" element={<Navigate to="/notes" replace />} />

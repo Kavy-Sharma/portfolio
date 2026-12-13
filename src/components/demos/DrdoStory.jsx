@@ -1,5 +1,6 @@
 import React from 'react';
 import { StorySection } from '../StoryLayout';
+import StoryBrief from '../StoryBrief';
 import DrdoSimulation from '../DrdoSimulation';
 
 const EARLY_TASKS = [
@@ -26,6 +27,11 @@ export default function DrdoStory() {
           flight-path simulations in MATLAB App Designer with monitoring logic that flags routes
           entering restricted zones.
         </p>
+        <StoryBrief
+          problem="Monitoring multiple UAVs over a 2 × 1 km airspace requires immediate detection and coordinated re-routing when a restricted boundary is breached."
+          architecture="8 progressive MATLAB R2025a / App Designer (classdef OOP) modules with timer()-driven flight paths, concentric safety zones (0.2 / 0.15 / 0.1 km), and emergency intercept routing."
+          proof="Delivered all 8 simulation & geospatial visualization tasks at DLJ-DRDO under Scientist 'E' Mr. Vivek Bhatnagar, plus an interactive browser rebuild below."
+        />
 
         <div className="story-two story-stage">
           <div className="card">

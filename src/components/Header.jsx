@@ -57,6 +57,16 @@ export default function Header({
           Come in
         </button>
 
+        <button
+          type="button"
+          className="btn cmdk-trigger"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+          aria-label="Open quick search command palette (Ctrl+K)"
+          title="Quick jump (Ctrl+K or /)"
+        >
+          <span className="mono">Ctrl K</span>
+        </button>
+
         {/* Day / Night Toggle Pill */}
         <div className="tog" role="group" aria-label="Display Mode">
           <button

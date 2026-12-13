@@ -9,7 +9,21 @@ const THM_RANK = thmData.rank ?? site.thm.rank;
 
 const MAIL = 'kavysharma196@gmail.com';
 const LETTER_STARTERS = ["I'm hiring", "I'd like to collaborate", 'I have a question'];
+const CIPHER_B64 = 'Q2xvc2UgdGhlIGRvb3I=';
+const CIPHER_ANS = 'close the door';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function getLiveClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  return {
+    time: `${hh}:${mm}`,
+    date: `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`
+  };
+}
 
 export default function RoomModal({
   isOpen,
@@ -19,9 +33,13 @@ export default function RoomModal({
   onToast
 }) {
   const navigate = useNavigate();
-  const [activeObject, setActiveObject] = useState(null); // 'phone' | 'letter' | 'folder' | null
+  const [activeObject, setActiveObject] = useState(null); // 'phone' | 'letter' | 'folder' | 'sticky' | null
   const [transformOrigin, setTransformOrigin] = useState('');
   const [copiedMail, setCopiedMail] = useState(false);
+  const [clock, setClock] = useState(getLiveClock);
+  const [cipherInput, setCipherInput] = useState('');
+  const [cipherSolved, setCipherSolved] = useState(false);
+  const [showCipherHint, setShowCipherHint] = useState(false);
 
   // Letter form state
   const [noteName, setNoteName] = useState('');
@@ -51,6 +69,14 @@ export default function RoomModal({
       setSendError('');
       setShowMailFallback(false);
     }
+  }, [isOpen]);
+
+  // Live visitor clock for the desk phone
+  useEffect(() => {
+    if (!isOpen) return;
+    setClock(getLiveClock());
+    const id = setInterval(() => setClock(getLiveClock()), 15000);
+    return () => clearInterval(id);
   }, [isOpen]);
 
   // Escape closes active object sheet first; if none open, closes room
@@ -252,6 +278,16 @@ export default function RoomModal({
             <div className="desk-mat" aria-hidden="true" />
             <button
               type="button"
+              className={`desk-lamp ${isDark ? 'lit' : ''}`}
+              onClick={(e) => onToggleTheme && onToggleTheme(isDark ? 'light' : 'dark', e)}
+              aria-label={isDark ? 'Switch desk lamp to Daylight mode' : 'Switch desk lamp to Night mode'}
+              title={isDark ? 'Click to switch to Day mode' : 'Click to turn on Night desk lamp'}
+            >
+              <span className="desk-lamp-arm" aria-hidden="true" />
+              <span className="desk-lamp-head" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
               className="obj phone"
               data-o="phone"
               onClick={(e) => openObject('phone', e)}
@@ -266,8 +302,8 @@ export default function RoomModal({
                     </span>
                   </span>
                   <span className="phone-lock-clock" aria-hidden="true">
-                    <span className="phone-date">SUN, DEC 13</span>
-                    <span className="phone-clock">23:12</span>
+                    <span className="phone-date">{clock.date}</span>
+                    <span className="phone-clock">{clock.time}</span>
                   </span>
                   <span className="phone-card">
                     <span className="phone-avatar" aria-hidden="true">K</span>
@@ -319,6 +355,20 @@ export default function RoomModal({
               </span>
               <span className="tag">Take a copy</span>
             </button>
+
+            <button
+              type="button"
+              className={`obj sticky-note ${cipherSolved ? 'solved' : ''}`}
+              data-o="sticky"
+              onClick={(e) => openObject('sticky', e)}
+            >
+              <span className="sticky-pad">
+                <span className="sticky-pin" aria-hidden="true" />
+                <span className="sticky-kicker">{cipherSolved ? 'UNLOCKED' : 'BASE64'}</span>
+                <span className="sticky-code">{cipherSolved ? 'Close the door' : CIPHER_B64}</span>
+              </span>
+              <span className="tag">{cipherSolved ? 'Note unlocked' : 'Decode note'}</span>
+            </button>
           </div>
 
           {/* Focused Object Sheet */}
@@ -329,6 +379,8 @@ export default function RoomModal({
                   ? 'paper'
                   : activeObject === 'phone'
                   ? 'dev'
+                  : activeObject === 'sticky'
+                  ? 'sticky'
                   : 'doc'
               } ${isFolding ? 'fold' : ''} ${isClosingSheet ? 'closing' : ''}`}
               role="dialog"
@@ -338,6 +390,8 @@ export default function RoomModal({
                   ? 'Write a letter'
                   : activeObject === 'phone'
                   ? 'Reach me'
+                  : activeObject === 'sticky'
+                  ? 'Decoded researcher note'
                   : 'Resume summary'
               }
             >
@@ -457,6 +511,55 @@ export default function RoomModal({
                   >
                     TryHackMe &#x2197;
                   </a>
+                </>
+              )}
+
+              {activeObject === 'sticky' && (
+                <>
+                  <span className="mono" style={{ opacity: 0.72, fontSize: '12px' }}>
+                    DESK PUZZLE &middot; BASE64
+                  </span>
+                  <h2 style={{ margin: '6px 0 10px' }}>
+                    {cipherSolved ? 'You decoded it.' : 'Decode this sticky note'}
+                  </h2>
+                  <p className="sticky-cipher-box mono">{CIPHER_B64}</p>
+                  {!cipherSolved ? (
+                    <>
+                      <input
+                        type="text"
+                        value={cipherInput}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCipherInput(val);
+                          if (val.trim().toLowerCase() === CIPHER_ANS) {
+                            setCipherSolved(true);
+                            if (onToast) onToast('Desk note unlocked');
+                          }
+                        }}
+                        placeholder="Type decoded text…"
+                        aria-label="Decoded Base64 text"
+                      />
+                      <div className="row" style={{ marginTop: '10px', gap: '8px' }}>
+                        <button type="button" onClick={() => setShowCipherHint((h) => !h)}>
+                          {showCipherHint ? 'Hide hint' : 'Reveal hint'}
+                        </button>
+                      </div>
+                      {showCipherHint && (
+                        <p className="mono" style={{ marginTop: '10px', fontSize: '12px', opacity: 0.85 }}>
+                          Hint: Base64 → 3 words matching the hero headline (&ldquo;___ the door&rdquo;).
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="sticky-unlocked">
+                      <p>
+                        Thanks for actually checking the details. Every project on this site is something I built, broke, and documented myself — if you&apos;re hiring for VAPT or AI security, let&apos;s talk.
+                      </p>
+                      <button type="button" onClick={handleCopyMail}>
+                        {copiedMail ? 'Email copied ✓' : `Copy ${MAIL}`}
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
 
