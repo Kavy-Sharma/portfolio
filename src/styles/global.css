@@ -1738,6 +1738,23 @@ td, th {
     0 0 42px 14px rgba(255, 198, 108, 0.42);
 }
 
+.desk-lamp-cone {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(62% 72% at 14% 12%, rgba(255, 206, 120, 0.26), rgba(255, 184, 88, 0.08) 42%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.92);
+  transform-origin: 48px 48px;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.65s cubic-bezier(0.33, 0, 0.2, 1), transform 0.65s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+.desk-lamp-cone.lit {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* Tilted Cipher Sticky Note */
 .desk .sticky-note {
   left: 22.5%;
@@ -3776,8 +3793,15 @@ html.vt-back::view-transition-new(root) {
 /* Global Ctrl+K Command Palette */
 .cmdk-trigger {
   font-size: 12px !important;
-  padding: 6px 10px !important;
-  opacity: 0.85;
+  padding: 5px 10px !important;
+  opacity: 0.9;
+  box-shadow: 0 2px 0 var(--ln);
+  transition: transform 0.12s cubic-bezier(0.33, 0, 0.2, 1), box-shadow 0.12s cubic-bezier(0.33, 0, 0.2, 1), border-color 0.2s ease !important;
+}
+
+.cmdk-trigger:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--ln);
 }
 
 .cmdk-backdrop {

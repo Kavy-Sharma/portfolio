@@ -276,6 +276,7 @@ export default function RoomModal({
             inert={activeObject ? '' : undefined}
           >
             <div className="desk-mat" aria-hidden="true" />
+            <div className={`desk-lamp-cone ${isDark ? 'lit' : ''}`} aria-hidden="true" />
             <button
               type="button"
               className={`desk-lamp ${isDark ? 'lit' : ''}`}
