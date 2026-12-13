@@ -368,6 +368,19 @@ export function mountRoute3D({
   const floorGridMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1 });
   scene.add(new THREE.LineSegments(floorGridGeo, floorGridMat));
 
+  // Subtle parallax data-dust starfield for depth between stations
+  const dustCount = 260;
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 80;
+    dustPos[i * 3 + 1] = (Math.random() - 0.5) * 32;
+    dustPos[i * 3 + 2] = 20 - Math.random() * 820;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.18, transparent: true, opacity: 0.35 });
+  scene.add(new THREE.Points(dustGeo, dustMat));
+
   const ST = [];
   const S = {};
   const DZ = 64;
@@ -632,8 +645,9 @@ export function mountRoute3D({
         grp.add(wireBox(1.55, 1.55, 1.55, mOkLine, 0, 0.85, 0));
         grp.add(rbox(0.75, 0.75, 0.75, 0.08, mt).translateY(0.85));
       } else {
-        // THM: sleek vertical server blade
-        grp.add(rbox(1.3, 2.2, 0.9, 0.1, M.ink).translateY(1.1));
+        // THM: sleek vertical server blade with crisp wireframe outline
+        grp.add(rbox(1.3, 2.2, 0.9, 0.1, M.surf2).translateY(1.1));
+        grp.add(wireBox(1.34, 2.24, 0.94, mAccLine, 0, 1.1, 0));
         grp.add(rbox(0.95, 0.16, 0.08, 0.02, mt).translateY(1.7).translateZ(0.46));
         grp.add(rbox(0.95, 0.16, 0.08, 0.02, mt).translateY(1.35).translateZ(0.46));
       }
@@ -644,7 +658,9 @@ export function mountRoute3D({
       grp.add(beam);
 
       g.add(grp);
-      T(o, NM[i], x, 2.8, 0, '');
+      // Stagger middle THM label height so ROOTME & KENOBI never overlap
+      const labelY = i === 4 ? 3.55 : 2.8;
+      T(o, NM[i], x, labelY, 0, '');
       return { grp, mt, beam, x, on: 0 };
     });
 
@@ -849,7 +865,7 @@ export function mountRoute3D({
     prismWire.position.set(0, 1.6, 0);
     g.add(prismWire);
 
-    T(o, '120+ LABS', 0, 3.4, 0, 'huge');
+    T(o, '120+ LABS', 0, 4.25, 0, 'huge');
 
     const F = [31 / 64, 67 / 175, 7 / 40];
     const Rd = [2.4, 3.6, 4.8];
@@ -923,10 +939,10 @@ export function mountRoute3D({
     // CSV roster sheets
     for (let k = 0; k < 3; k++) {
       const sh = rbox(1.9, 0.1, 2.4, 0.04, M.paper);
-      sh.position.set(-6.8 + k * 0.12, 0.1 + k * 0.15, -1.6 + k * 0.1);
+      sh.position.set(-7.0 + k * 0.12, 0.1 + k * 0.15, -2.2 + k * 0.1);
       g.add(sh);
     }
-    T(o, 'employees.csv', -6.8, 1.15, -1.6, '');
+    T(o, 'employees.csv', -7.0, 1.55, -2.2, '');
 
     // AI Faceted Core
     const aiCore = mesh(new THREE.IcosahedronGeometry(1.15, 0), M.acc, -3.4, 1.5, 0);
@@ -950,9 +966,10 @@ export function mountRoute3D({
         const m = mk('surf2', 0.4);
         const x = 0.8 + c * 1.65;
         const z = -2.4 + r * 2.4;
-        const desk = rbox(0.95, 0.65, 0.75, 0.06, M.ink);
+        const desk = rbox(0.95, 0.65, 0.75, 0.06, M.surf2);
         desk.position.set(x, 0.34, z);
         g.add(desk);
+        g.add(wireBox(0.98, 0.68, 0.78, mDim, x, 0.34, z));
         const screen = rbox(0.8, 0.52, 0.08, 0.02, m);
         screen.position.set(x, 0.95, z - 0.12);
         g.add(screen);
@@ -982,6 +999,12 @@ export function mountRoute3D({
     gg.position.set(4.6, 4.1, -4.6);
     g.add(gg);
     gg.add(mesh(geo('g02', () => new THREE.TorusGeometry(gR, 0.24, 10, 64)), M.surf2));
+    gg.add(
+      new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.TorusGeometry(gR, 0.25, 6, 48)),
+        mDim
+      )
+    );
     const NG = 40;
     const gim = new THREE.InstancedMesh(
       geo('gb2', () => {
@@ -1162,31 +1185,31 @@ export function mountRoute3D({
     g.add(scanPlane);
     T(o, 'NESSUS · NMAP', -6.8, 4.4, 0.4, 'minor');
 
-    // CIS Glass Dossier
-    const cb = mesh(new THREE.BoxGeometry(2.7, 3.6, 0.14), glassMat, 4.4, 2.0, -0.4);
+    // CIS Glass Dossier (shifted slightly inward so nothing clips on right)
+    const cb = mesh(new THREE.BoxGeometry(2.5, 3.4, 0.14), glassMat, 3.4, 2.0, -0.4);
     g.add(cb);
-    g.add(wireBox(2.74, 3.64, 0.16, mAccLine, 4.4, 2.0, -0.4));
+    g.add(wireBox(2.54, 3.44, 0.16, mAccLine, 3.4, 2.0, -0.4));
     const ck = [];
     for (let i = 0; i < 5; i++) {
-      const ln = rbox(1.3, 0.08, 0.04, 0.01, M.line);
-      ln.position.set(4.7, 3.0 - i * 0.58, -0.32);
+      const ln = rbox(1.2, 0.08, 0.04, 0.01, M.line);
+      ln.position.set(3.7, 2.9 - i * 0.56, -0.32);
       g.add(ln);
       const tk = rbox(0.24, 0.24, 0.08, 0.03, M.ok);
-      tk.position.set(3.6, 3.0 - i * 0.58, -0.32);
+      tk.position.set(2.65, 2.9 - i * 0.56, -0.32);
       tk.visible = false;
       g.add(tk);
       ck.push(tk);
     }
-    T(o, 'CIS AUDIT DOSSIER', 4.4, 4.2, -0.4, '');
+    T(o, 'CIS AUDIT DOSSIER', 3.4, 4.35, -0.4, '');
 
     const pgs = [];
     for (let i = 0; i < 3; i++) {
-      const pg2 = rbox(2.0, 2.6, 0.08, 0.04, M.paper);
-      pg2.position.set(7.2 - i * 0.12, 1.5 + i * 0.06, -0.4 + i * 0.28);
+      const pg2 = rbox(1.9, 2.5, 0.08, 0.04, M.paper);
+      pg2.position.set(6.0 - i * 0.12, 1.4 + i * 0.06, -0.3 + i * 0.26);
       g.add(pg2);
       pgs.push(pg2);
     }
-    T(o, 'TECHNICAL REPORT', 7.2, 3.4, -0.2, '');
+    T(o, 'TECHNICAL REPORT', 6.0, 3.2, -0.2, '');
     T(o, 'FICTIONAL EXAMPLE · NO CLIENT DATA', 0, 0.2, 4.4, 'minor');
 
     o.upd = (t, a, dt) => {
@@ -1614,8 +1637,8 @@ export function mountRoute3D({
   Pp.push(new V3(-4.5, YS[5] + 2.8, zP + 13.0));
   Lp.push(new V3(4.5, YS[5] + 1.4, zP - 1.5));
 
-  Pp.push(new V3(-4, YS[6] + 2.2, -DZ * 6 + 13.5));
-  Lp.push(new V3(2.6, YS[6], -DZ * 6));
+  Pp.push(new V3(-4.2, YS[6] + 2.4, -DZ * 6 + 15.2));
+  Lp.push(new V3(1.8, YS[6], -DZ * 6));
 
   Pp.push(new V3(0, 0, TZ + 34));
   Lp.push(new V3(0, 0, TZ));
@@ -1649,7 +1672,7 @@ export function mountRoute3D({
   const CUM = [0];
   W.forEach((w) => CUM.push(CUM[CUM.length - 1] + w));
   const TOT = CUM[NP - 1];
-  const hopIdx = [0, 1, 2, 3, 4, 5, 8, 10, 20, 21];
+  const hopIdx = [0, 1, 2, 3, 4, 5, 8, 9, 20, 21];
 
   function hopOf(j) {
     if (j <= 4) return j;
@@ -1708,10 +1731,10 @@ export function mountRoute3D({
     PAL.bad.set(d ? '#FF7B6B' : '#FF6B57');
     PAL.ok.set(d ? '#6FE0A6' : '#3ED598');
     PAL.line.set(d ? '#2D3F63' : '#1E4652');
-    PAL.surf.set(d ? '#141F36' : '#102A33');
-    PAL.surf2.set(d ? '#1E2D4C' : '#173A45');
+    PAL.surf.set(d ? '#1A2844' : '#13333E');
+    PAL.surf2.set(d ? '#26395E' : '#1D4754');
     PAL.paper.set('#EAF2F8');
-    PAL.ink.set(d ? '#0F172A' : '#0D2229');
+    PAL.ink.set(d ? '#19263F' : '#153440');
     PAL.hi.set(d ? '#FFC56B' : '#F4D35E');
     PAL.pcb.set(d ? '#111C33' : '#0D252E');
     PAL.hex = d ? '#FFC56B' : '#22C7B8';
@@ -1730,6 +1753,7 @@ export function mountRoute3D({
     mOkLine.color.copy(PAL.ok);
     glassMat.color.copy(PAL.acc);
     floorGridMat.color.copy(PAL.line);
+    dustMat.color.copy(PAL.hi);
     if (S.ribbon) S.ribbon.color.copy(PAL.acc);
 
     Object.keys(M).forEach((k) => {
@@ -2028,7 +2052,7 @@ export function mountRoute3D({
       onCardChange(payload);
     }
 
-    if (logEl) logEl.classList.toggle('on', j >= 11 && j <= 18);
+    if (logEl) logEl.classList.toggle('on', j >= 10 && j <= 18);
     if (statsEl) statsEl.classList.toggle('on', j === 19 || (j === 18 && q.f > 0.5));
 
     ST.forEach((o) => {
