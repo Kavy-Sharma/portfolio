@@ -258,16 +258,29 @@ export default function RoomModal({
             >
               <span>
                 <span className="screen">
-                  <span className="phone-notch" aria-hidden="true" />
-                  <span className="phone-status" aria-hidden="true">
-                    <span>23:12</span>
-                    <span>5G</span>
+                  <span className="phone-topbar" aria-hidden="true">
+                    <span className="phone-net">5G</span>
+                    <span className="phone-notch" />
+                    <span className="phone-batt">
+                      <span className="phone-batt-fill" />
+                    </span>
+                  </span>
+                  <span className="phone-lock-clock" aria-hidden="true">
+                    <span className="phone-date">SUN, DEC 13</span>
+                    <span className="phone-clock">23:12</span>
                   </span>
                   <span className="phone-card">
-                    <b>Kavy Sharma</b>
-                    <small>VAPT · AI Security</small>
+                    <span className="phone-avatar" aria-hidden="true">K</span>
+                    <span className="phone-card-txt">
+                      <b>Kavy Sharma</b>
+                      <small>VAPT &middot; AI Security</small>
+                    </span>
                   </span>
-                  <span className="phone-bar" aria-hidden="true" />
+                  <span className="phone-bottom" aria-hidden="true">
+                    <span className="phone-quick" />
+                    <span className="phone-bar" />
+                    <span className="phone-quick" />
+                  </span>
                 </span>
               </span>
               <span className="tag">Reach me</span>
@@ -280,6 +293,7 @@ export default function RoomModal({
               onClick={(e) => openObject('letter', e)}
             >
               <span className="paper">
+                <span className="paper-stamp" aria-hidden="true">JODHPUR &middot; 2026</span>
                 Dear Kavy,
                 <br />
                 <br />
@@ -297,9 +311,10 @@ export default function RoomModal({
             >
               <span>
                 <span className="folder-paper" aria-hidden="true" />
+                <span className="folder-clip" aria-hidden="true" />
                 <span className="folder-plate">
                   <b>RESUME</b>
-                  <small>DOSSIER · 2026</small>
+                  <small>DOSSIER &middot; 2026</small>
                 </span>
               </span>
               <span className="tag">Take a copy</span>

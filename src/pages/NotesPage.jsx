@@ -5,6 +5,7 @@ import Header from '../components/Header';
 import CategoryArt from '../assets/art';
 import { useTheme } from '../context/ThemeContext';
 import { getAllNotes, getCategories } from '../utils/notesLoader';
+import vulnsData from '../data/vulns.json';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 import {
   runWindowGrow,
@@ -303,7 +304,15 @@ export default function NotesPage() {
                   <span className="n">{note.number} &middot; {note.category}</span>
                   <span className="s">{note.symbol}</span>
                   <span className="t">{note.title}</span>
-                  <span className="vt-time">{note.readTime}m read</span>
+                  <span className="vt-foot">
+                    <span className="vt-time">{note.readTime}m read</span>
+                    {(Boolean(vulnsData.topics?.[note.slug]) ||
+                      note.slug === 'xss' ||
+                      note.slug === 'sqli' ||
+                      note.slug === 'path-traversal') && (
+                      <span className="vt-lab-badge">LAB</span>
+                    )}
+                  </span>
                 </button>
               );
             })}
