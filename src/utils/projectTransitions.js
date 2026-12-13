@@ -186,7 +186,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     if (prevScroll > 0) backdropClone.scrollTop = prevScroll;
   }
 
-  // Hide incoming route root before flushSync so it can never flash fullscreen for a single frame
+  // Hide incoming route root before navigate so it can never flash fullscreen before animate()
   const hideStyle = document.createElement('style');
   hideStyle.id = 'grow-hide-next';
   hideStyle.textContent = '.note-detail-wrap, .notes-page-wrap, .resume-page-wrap { opacity: 0 !important; }';
@@ -194,16 +194,21 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
 
   onSwap();
 
-  // If the outgoing page stayed mounted (e.g. #home behind ProjectModal), drop the redundant backdrop
-  if (backdropClone && prevRoot?.isConnected) {
-    backdropClone.remove();
-    backdropClone = null;
+  // Wait for React Router v7 to actually commit the new route (new targetEl !== prevRoot)
+  let targetEl = null;
+  for (let i = 0; i < 16; i++) {
+    const candidate = getTargetEl?.() || findActiveTransitionRoot();
+    if (candidate && candidate !== prevRoot) {
+      targetEl = candidate;
+      break;
+    }
+    await nextFrames(1);
   }
 
-  let targetEl = getTargetEl?.() || findActiveTransitionRoot();
-  for (let i = 0; i < 6 && !targetEl; i++) {
-    await nextFrames(1);
-    targetEl = getTargetEl?.() || findActiveTransitionRoot();
+  // If the outgoing page stayed mounted behind a modal (#home behind #page), drop the redundant backdrop
+  if (backdropClone && prevRoot?.id === 'home' && prevRoot.isConnected && targetEl?.id === 'page') {
+    backdropClone.remove();
+    backdropClone = null;
   }
 
   if (!targetEl) {
