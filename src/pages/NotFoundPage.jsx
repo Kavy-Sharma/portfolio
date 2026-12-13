@@ -26,56 +26,53 @@ export default function NotFoundPage() {
           padding: '60px 16px 100px'
         }}
       >
-        <div
-          style={{
-            width: '100px',
-            height: '100px',
-            border: '2px solid var(--ln)',
-            borderRadius: '20px',
-            background: 'var(--surf)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginBottom: '28px'
-          }}
-        >
-          <span
-            style={{
-              font: '800 36px var(--d)',
-              color: 'var(--ac)',
-              lineHeight: 1
-            }}
-          >
-            404
-          </span>
-          <span
-            className="mono"
-            style={{
-              fontSize: '12px',
-              marginTop: '4px',
-              letterSpacing: '0.12em',
-              color: 'var(--mu)'
-            }}
-          >
-            NOT FOUND
+        <div className="nf-badge">
+          <span className="nf-code">404</span>
+          <span className="mono nf-scope">
+            HTTP 404 &middot; OUTSIDE TARGET SCOPE
           </span>
         </div>
 
         <h1 className="gh" style={{ fontSize: 'clamp(28px, 4vw, 42px)', marginBottom: '14px' }}>
           Floor not found
         </h1>
-        <p style={{ maxWidth: '440px', color: 'var(--mu)', marginBottom: '32px' }}>
-          The lift doesn't stop here. The floor you are looking for might have moved or been decommissioned.
+        <p style={{ maxWidth: '460px', color: 'var(--mu)', marginBottom: '26px' }}>
+          The lift doesn&apos;t stop here. This route is outside the building&apos;s target scope or has been decommissioned.
         </p>
 
-        <button
-          type="button"
-          className="btn p"
-          onClick={() => navigate('/')}
-        >
-          &larr; Return to building
-        </button>
+        <div className="nf-links">
+          <button
+            type="button"
+            className="btn p"
+            onClick={() => navigate('/')}
+          >
+            &larr; Return to building
+          </button>
+          <button
+            type="button"
+            className="chip"
+            onClick={() => navigate('/notes')}
+          >
+            Lab Notes
+          </button>
+          <button
+            type="button"
+            className="chip"
+            onClick={() => navigate('/room')}
+          >
+            Desk Room
+          </button>
+          <button
+            type="button"
+            className="chip"
+            onClick={() => navigate('/resume')}
+          >
+            Resume
+          </button>
+        </div>
+        <p className="mono" style={{ fontSize: '12px', color: 'var(--mu)', marginTop: '18px' }}>
+          Tip: press Ctrl+K anywhere to jump to any project or note.
+        </p>
       </main>
     </div>
   );

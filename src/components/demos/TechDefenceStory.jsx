@@ -124,9 +124,34 @@ const FIREWALL_CHECKS = [
   }
 ];
 
+const REMEDIATION_DIFFS = [
+  {
+    key: 'sqli',
+    label: 'Search Query (SQLi)',
+    vulnTitle: 'Before · Concatenated input',
+    vulnCode: `query = "SELECT id, name FROM assets WHERE name LIKE '%" + q + "%'"\ncursor.execute(query)`,
+    vulnNote: "Unescaped input lets `' UNION SELECT version(), ...--` alter the query.",
+    fixTitle: 'After · Parameterized query',
+    fixCode: `query = "SELECT id, name FROM assets WHERE name LIKE %s"\ncursor.execute(query, (f"%{q}%",))`,
+    fixNote: 'Driver binds user input strictly as data—SQL structure cannot change.'
+  },
+  {
+    key: 'fw',
+    label: 'Firewall Admin UI',
+    vulnTitle: 'Before · Exposed management port',
+    vulnCode: `config system interface\n  edit "wan1"\n    set allowaccess https ssh telnet`,
+    vulnNote: 'Management UI & legacy Telnet reachable from untrusted public subnets.',
+    fixTitle: 'After · Trusted-host & HTTPS only',
+    fixCode: `config system interface\n  edit "wan1"\n    set allowaccess https\n    set trusthost1 10.20.0.0 255.255.255.0`,
+    fixNote: 'Disables Telnet/SSH on WAN and restricts HTTPS admin to the management VLAN.'
+  }
+];
+
 export default function TechDefenceStory() {
   const [stageIndex, setStageIndex] = useState(0);
   const [fwFilter, setFwFilter] = useState('all');
+  const [diffIdx, setDiffIdx] = useState(0);
+  const [diffMode, setDiffMode] = useState('both');
 
   const activeStage = STAGES[stageIndex];
   const visibleChecks =
@@ -329,6 +354,72 @@ export default function TechDefenceStory() {
               </tbody>
             </table>
           </div>
+        </div>
+      </StorySection>
+
+      <StorySection chapter="Fix diff" num="Chapter 4">
+        <h2>From finding to exact fix</h2>
+        <p className="story-why">
+          Reporting a bug is only half the engagement. Every finding shipped with the exact
+          configuration or query change needed to close it (fictional Example Corp samples):
+        </p>
+
+        <div className="story-stage">
+          <div className="td-diff-controls">
+            <div className="row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+              {REMEDIATION_DIFFS.map((d, idx) => (
+                <button
+                  key={d.key}
+                  type="button"
+                  className="btn"
+                  style={{ padding: '6px 13px', fontSize: '13px' }}
+                  aria-pressed={diffIdx === idx}
+                  onClick={() => setDiffIdx(idx)}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+            <div className="row" style={{ gap: '6px', flexWrap: 'wrap' }}>
+              {[
+                ['both', 'Side by side'],
+                ['vuln', 'Vulnerable'],
+                ['fix', 'Hardened']
+              ].map(([m, lbl]) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="chip"
+                  aria-pressed={diffMode === m}
+                  onClick={() => setDiffMode(m)}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(() => {
+            const active = REMEDIATION_DIFFS[diffIdx];
+            return (
+              <div className={`td-diff-grid ${diffMode === 'both' ? 'two' : 'one'}`}>
+                {diffMode !== 'fix' && (
+                  <div className="card td-diff-card vuln">
+                    <span className="mono td-diff-tag vuln">{active.vulnTitle}</span>
+                    <pre className="td-diff-pre"><code>{active.vulnCode}</code></pre>
+                    <p>{active.vulnNote}</p>
+                  </div>
+                )}
+                {diffMode !== 'vuln' && (
+                  <div className="card td-diff-card fix">
+                    <span className="mono td-diff-tag fix">{active.fixTitle}</span>
+                    <pre className="td-diff-pre"><code>{active.fixCode}</code></pre>
+                    <p>{active.fixNote}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </StorySection>
     </>

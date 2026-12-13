@@ -3,6 +3,7 @@ import site from '../data/site.json';
 
 export default function IdBadge() {
   const [flipped, setFlipped] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const badgeRef = useRef(null);
 
   const handlePointerMove = (e) => {
@@ -14,6 +15,14 @@ export default function IdBadge() {
     badge.style.setProperty('--ry', `${(x - 0.5) * 14}deg`);
     badge.style.setProperty('--rx', `${(0.5 - y) * 10}deg`);
     badge.style.setProperty('--sh', `${x * 200 - 100}%`);
+    badge.style.setProperty('--fx', `${(x * 100).toFixed(1)}%`);
+    badge.style.setProperty('--fy', `${(y * 100).toFixed(1)}%`);
+  };
+
+  const handleFlip = () => {
+    setScanning(true);
+    setTimeout(() => setScanning(false), 620);
+    setFlipped((f) => !f);
   };
 
   const handlePointerLeave = () => {
@@ -32,10 +41,10 @@ export default function IdBadge() {
         <button
           ref={badgeRef}
           type="button"
-          className={`badge ${flipped ? 'flip' : ''}`}
+          className={`badge ${flipped ? 'flip' : ''} ${scanning ? 'scanning' : ''}`}
           id="badge"
-          aria-label="Flip the ID card"
-          onClick={() => setFlipped(!flipped)}
+          aria-label="Scan and flip the ID card"
+          onClick={handleFlip}
           onPointerMove={handlePointerMove}
           onMouseMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
@@ -44,6 +53,8 @@ export default function IdBadge() {
           <span>
             {/* Front Face */}
             <span className="face">
+              <span className="badge-foil" aria-hidden="true" />
+              <span className="badge-scan-beam" aria-hidden="true" />
               <span className="idtop">
                 <span className="av">KS</span>
                 <span>

@@ -8705,3 +8705,244 @@ small:not(.building small) {
   font: 500 11.5px/1.2 var(--b);
   color: rgba(230, 223, 209, 0.72);
 }
+
+
+/* ================================================================
+   PORTFOLIO UPGRADES: DIFF CARD, ID FOIL, ARSENAL FILTER, 404 SCOPE, STORY NAV
+   ================================================================ */
+
+/* TechDefence Before vs After Remediation Diff Card */
+.td-diff-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.td-diff-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.td-diff-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.td-diff-grid.one {
+  grid-template-columns: 1fr;
+}
+
+.td-diff-card {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+}
+
+.td-diff-card.vuln {
+  border-left: 3px solid var(--bad, #e5534b);
+}
+
+.td-diff-card.fix {
+  border-left: 3px solid var(--ok, #2ea043);
+}
+
+.td-diff-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.td-diff-tag.vuln {
+  color: var(--bad, #e5534b);
+}
+
+.td-diff-tag.fix {
+  color: var(--ok, #2ea043);
+}
+
+.td-diff-pre {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  font: 500 12.5px/1.55 var(--m);
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 700px) {
+  .td-diff-grid.two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ID Badge Foil Sheen + Scan Sweep */
+.badge-foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 170px at var(--fx, 50%) var(--fy, 30%),
+    rgba(255, 255, 255, 0.22),
+    rgba(196, 108, 63, 0.1) 42%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+  z-index: 3;
+}
+
+.badge:hover .badge-foil {
+  opacity: 1;
+}
+
+.badge-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--ac), transparent);
+  box-shadow: 0 0 14px var(--ac);
+  z-index: 4;
+}
+
+.badge.scanning .badge-scan-beam {
+  animation: badgeScanSweep 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes badgeScanSweep {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    top: 96%;
+    opacity: 0;
+  }
+}
+
+/* Arsenal Live Demos Filter */
+.arsenal-live-toggle {
+  margin-left: auto;
+  border-style: dashed;
+}
+
+.skl button.dim {
+  opacity: 0.34;
+  filter: grayscale(0.5);
+}
+
+/* 404 Outside Target Scope Card */
+.nf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  margin-bottom: 24px;
+}
+
+.nf-code {
+  font: 800 22px/1 var(--d);
+  color: var(--ac);
+}
+
+.nf-scope {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--mu);
+}
+
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ProjectModal Prev / Next Mini Floor Preview Cards */
+.story-foot-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ln);
+}
+
+.story-foot-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.story-next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--surf);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.story-next-card:hover {
+  border-color: var(--ac);
+  transform: translateY(-2px);
+}
+
+.story-next-card.next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.story-next-dir {
+  font: 600 12px/1.2 var(--m);
+  color: var(--ac);
+}
+
+.story-next-title {
+  font: 700 15px/1.25 var(--d);
+  color: var(--ink);
+}
+
+.story-next-sub {
+  font: 400 12.5px/1.35 var(--b);
+  color: var(--mu);
+}
+
+@media (max-width: 700px) {
+  .story-foot-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .story-next-card.next {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .arsenal-live-toggle {
+    margin-left: 0;
+  }
+}

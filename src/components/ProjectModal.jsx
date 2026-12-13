@@ -330,40 +330,36 @@ export default function ProjectModal({
   const nextProject = getProjectData(nextId);
 
   const footerNav = (
-    <div
-      className="row sr-sec"
-      style={{
-        marginTop: '44px',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}
-    >
-      <div className="row" style={{ gap: '8px', flexWrap: 'wrap' }}>
+    <div className="story-foot-nav sr-sec">
+      <div className="story-foot-cards">
         {prevProject && (
           <button
             type="button"
-            className="btn"
+            className="story-next-card prev"
             onClick={(e) => onOpenProject && onOpenProject(prevId, e)}
             data-open={prevId}
           >
-            &larr; Prev: {prevProject.t}
+            <span className="mono story-next-kicker">&larr; PREV &middot; {prevProject.f}</span>
+            <b>{prevProject.t}</b>
           </button>
         )}
+
         <button type="button" className="btn" onClick={onClose} data-close>
           Back to where you were
         </button>
+
+        {nextProject && (
+          <button
+            type="button"
+            className="story-next-card next"
+            onClick={(e) => onOpenProject && onOpenProject(nextId, e)}
+            data-open={nextId}
+          >
+            <span className="mono story-next-kicker">NEXT &middot; {nextProject.f} &rarr;</span>
+            <b>{nextProject.t}</b>
+          </button>
+        )}
       </div>
-      {nextProject && (
-        <button
-          type="button"
-          className="btn p"
-          onClick={(e) => onOpenProject && onOpenProject(nextId, e)}
-          data-open={nextId}
-        >
-          Next: {nextProject.t} &rarr;
-        </button>
-      )}
     </div>
   );
 

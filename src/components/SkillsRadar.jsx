@@ -4,6 +4,7 @@ import arsenalData from '../data/arsenalSkills.json';
 
 const { groups, workHabits = [], proofs = {} } = arsenalData;
 export const AR = groups.map((g) => [g.name, g.skills]);
+const LIVE_TARGETS = new Set(['aegis', 'phish', 'sent', 'drdo', 'notes']);
 
 const pt = (a, r) => [
   200 + r * Math.cos((a * Math.PI) / 180),
@@ -14,6 +15,18 @@ export default function SkillsRadar({ onOpenProject }) {
   const navigate = useNavigate();
   const [selectedGroup, setSelectedGroup] = useState(0);
   const [selectedSkill, setSelectedSkill] = useState(null);
+  const [liveOnly, setLiveOnly] = useState(false);
+
+  const isLiveSkill = (skillName) => {
+    const p = proofs[skillName];
+    if (!p) return false;
+    const isLiveTarget = (t) =>
+      Boolean(t && (LIVE_TARGETS.has(t) || t.startsWith('/notes')));
+    return (
+      isLiveTarget(p.target) ||
+      Boolean(p.links && p.links.some((l) => isLiveTarget(l.target)))
+    );
+  };
 
   const sectorCount = AR.length;
   const angleStep = 360 / sectorCount;
@@ -170,20 +183,33 @@ export default function SkillsRadar({ onOpenProject }) {
                 {q[0]} &middot; {q[1].length}
               </button>
             ))}
+            <button
+              type="button"
+              className="chip arsenal-live-toggle"
+              aria-pressed={liveOnly}
+              onClick={() => setLiveOnly((v) => !v)}
+            >
+              Live demos only
+            </button>
           </div>
 
           <div className="skl" id="skl">
-            {AR[selectedGroup][1].map((skillName, k) => (
-              <button
-                key={skillName}
-                type="button"
-                className={selectedSkill === k ? 'sel' : ''}
-                style={{ animationDelay: `${k * 30}ms` }}
-                onClick={() => handleSelectSkill(selectedGroup, k)}
-              >
-                {skillName}
-              </button>
-            ))}
+            {AR[selectedGroup][1].map((skillName, k) => {
+              const dim = liveOnly && !isLiveSkill(skillName);
+              return (
+                <button
+                  key={skillName}
+                  type="button"
+                  className={[selectedSkill === k ? 'sel' : '', dim ? 'dim' : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                  style={{ animationDelay: `${k * 30}ms` }}
+                  onClick={() => handleSelectSkill(selectedGroup, k)}
+                >
+                  {skillName}
+                </button>
+              );
+            })}
           </div>
 
           <div
