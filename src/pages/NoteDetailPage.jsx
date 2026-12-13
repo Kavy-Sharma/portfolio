@@ -13,8 +13,8 @@ import { useTheme } from '../context/ThemeContext';
 import { getNoteBySlug } from '../utils/notesLoader';
 import { navigateWithReveal } from '../utils/transitionNavigate';
 import {
-  runWindowGrow,
   runWindowShrink,
+  runLiftDoors,
   setupScrollReveals
 } from '../utils/projectTransitions';
 
@@ -207,11 +207,15 @@ export default function NoteDetailPage() {
     if (busyRef.current) return;
     busyRef.current = true;
 
-    const rect = e?.currentTarget?.getBoundingClientRect?.() || null;
+    const targetNote = getNoteBySlug(nextSlug);
+    const targetTopic = vulnsData.topics[nextSlug];
+    const floorLabel = targetNote?.category || 'FIELD NOTE';
+    const titleLabel = targetTopic?.title || targetNote?.title || nextSlug;
 
     try {
-      await runWindowGrow({
-        rect,
+      await runLiftDoors({
+        floor: floorLabel,
+        title: titleLabel,
         onSwap: () => {
           flushSync(() => {
             navigate(`/notes/${nextSlug}`);

@@ -249,6 +249,7 @@ export default function RoomModal({
             style={transformOrigin ? { transformOrigin } : undefined}
             inert={activeObject ? '' : undefined}
           >
+            <div className="desk-mat" aria-hidden="true" />
             <button
               type="button"
               className="obj phone"
@@ -257,9 +258,16 @@ export default function RoomModal({
             >
               <span>
                 <span className="screen">
-                  KS
-                  <br />
-                  &#9742;
+                  <span className="phone-notch" aria-hidden="true" />
+                  <span className="phone-status" aria-hidden="true">
+                    <span>23:12</span>
+                    <span>5G</span>
+                  </span>
+                  <span className="phone-card">
+                    <b>Kavy Sharma</b>
+                    <small>VAPT · AI Security</small>
+                  </span>
+                  <span className="phone-bar" aria-hidden="true" />
                 </span>
               </span>
               <span className="tag">Reach me</span>
@@ -287,7 +295,13 @@ export default function RoomModal({
               data-o="folder"
               onClick={(e) => openObject('folder', e)}
             >
-              <span>RESUME</span>
+              <span>
+                <span className="folder-paper" aria-hidden="true" />
+                <span className="folder-plate">
+                  <b>RESUME</b>
+                  <small>DOSSIER · 2026</small>
+                </span>
+              </span>
               <span className="tag">Take a copy</span>
             </button>
           </div>

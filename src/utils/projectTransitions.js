@@ -178,12 +178,19 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     backdropClone.style.position = 'fixed';
     backdropClone.style.inset = '0';
     backdropClone.style.zIndex = '38';
-    backdropClone.style.overflow = 'hidden';
+    backdropClone.style.overflow = 'auto';
+    backdropClone.style.scrollbarWidth = 'none';
     backdropClone.style.background = 'var(--bg)';
     backdropClone.style.pointerEvents = 'none';
     document.body.appendChild(backdropClone);
     if (prevScroll > 0) backdropClone.scrollTop = prevScroll;
   }
+
+  // Hide incoming route root before flushSync so it can never flash fullscreen for a single frame
+  const hideStyle = document.createElement('style');
+  hideStyle.id = 'grow-hide-next';
+  hideStyle.textContent = '.note-detail-wrap, .notes-page-wrap, .resume-page-wrap { opacity: 0 !important; }';
+  document.head.appendChild(hideStyle);
 
   onSwap();
 
@@ -200,6 +207,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   }
 
   if (!targetEl) {
+    hideStyle.remove();
     backdropClone?.remove();
     onRevealReady?.();
     return;
@@ -218,7 +226,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     opacity: targetEl.style.opacity
   };
 
-  // Pin to initial box geometry immediately so targetEl never flashes fullscreen before animate() starts
+  // Pin to initial box geometry immediately before lifting hideStyle
   targetEl.dataset.spreading = '1';
   targetEl.style.position = 'fixed';
   targetEl.style.inset = '0';
@@ -230,6 +238,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   targetEl.style.transform = contentFrames[0].transform;
   targetEl.style.clipPath = contentFrames[0].clipPath;
   targetEl.style.opacity = '0';
+  hideStyle.remove();
 
   // Wait 2 frames so React/browser finishes layout before starting the GPU spread
   await nextFrames(2);
@@ -247,6 +256,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
       borderAnim.finished.catch(() => {})
     ]);
   } finally {
+    hideStyle.remove();
     borderEl.remove();
     backdropClone?.remove();
     if (targetEl && targetEl.isConnected) {
