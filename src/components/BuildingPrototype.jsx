@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import site from '../data/site.json';
+import projectsData from '../../data/projects.json';
 import { getThmStats } from '../utils/thmStats';
 
 const {
@@ -7,7 +8,44 @@ const {
   displayStreakText: THM_STREAK_TEXT,
   streakLabel: THM_STREAK_LABEL
 } = getThmStats();
-const NIGHT_LIT_IDS = new Set(['phish', 'notes', 'thm', 'td']);
+
+const githubModules = import.meta.glob('../../data/github.json', { eager: true });
+const githubData =
+  githubModules['../../data/github.json']?.default ??
+  githubModules['../../data/github.json'] ??
+  null;
+
+const PROJECT_REPOS = {
+  phish: ['phishsim-core', 'phishsim-ai'],
+  aegis: ['AegisAgent'],
+  sent: ['SentinelFlow'],
+  safe: ['safeline-dvwa-waf-lab']
+};
+
+const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+
+function hasCommitInLast14Days(id) {
+  if (!githubData || !githubData.lastPushByRepo) return false;
+  const repos = PROJECT_REPOS[id];
+  if (!repos || repos.length === 0) return false;
+  const now = Date.now();
+  return repos.some((repoName) => {
+    const pushedAt =
+      githubData.lastPushByRepo[repoName] || githubData.repos?.[repoName]?.pushedAt;
+    if (!pushedAt) return false;
+    const pushedMs = Date.parse(pushedAt);
+    if (Number.isNaN(pushedMs)) return false;
+    const ageMs = now - pushedMs;
+    return ageMs >= 0 && ageMs <= FOURTEEN_DAYS_MS;
+  });
+}
+
+const safeProject = Array.isArray(projectsData)
+  ? projectsData.find((p) => p.id === 'safe')
+  : null;
+const safeStatus = String(safeProject?.status || '').trim().toLowerCase();
+const isSafeInProgress =
+  safeStatus !== 'done' && safeStatus !== 'complete' && safeStatus !== 'completed';
 
 export const FLOORS = [
   [
@@ -17,7 +55,7 @@ export const FLOORS = [
       ['phish', 'PhishSim AI', 'Phishing training, live demo'],
       ['aegis', 'AegisAgent', '9 gates, real hardware'],
       ['sent', 'SentinelFlow', 'Network attack detector'],
-      ['safe', 'SafeLine lab', 'WAF, in progress']
+      ['safe', 'SafeLine lab', isSafeInProgress ? 'WAF, in progress' : 'WAF lab, done']
     ]
   ],
   [
@@ -51,7 +89,7 @@ const ATTACK_SUBTITLES = {
   phish: 'Lookalike domains & payload lure',
   aegis: 'Prompt injection & tool abuse',
   sent: 'Port scans, brute force, DoS',
-  safe: 'WAF bypass testing, in progress',
+  safe: isSafeInProgress ? 'WAF bypass testing, in progress' : 'WAF bypass testing, done',
   notes: '28 attack vectors & live labs',
   writeups: 'Shells, privesc & root flags',
   ps: 'SQLi, XSS, OAuth, IDOR',
@@ -343,9 +381,6 @@ export default function BuildingPrototype({
             id="floors"
             onPointerLeave={() => setHoveredFloor(null)}
           >
-            {/* Elevator Shaft Track Rail */}
-            <div className={`shaft-rail ${hoveredFloor !== null ? 'active' : ''}`} aria-hidden="true" />
-
             {/* Visible Animated Elevator Car */}
             <div
               ref={carRef}
@@ -393,12 +428,18 @@ export default function BuildingPrototype({
                     {wins.map(([id, title, subtitle]) => {
                       const litClass = isLit(id) ? 'lit' : '';
                       const liveClass = id === 'phish' || id === 'aegis' ? 'live' : '';
-                      const nightLitClass = darkMode && NIGHT_LIT_IDS.has(id) ? 'night-lit' : '';
+                      const commitLitClass = hasCommitInLast14Days(id) ? 'commit-lit' : '';
+                      const isSafeAjar = id === 'safe' && isSafeInProgress;
+                      const safeAjarClass = isSafeAjar
+                        ? darkMode
+                          ? 'win-ajar'
+                          : 'win-locked'
+                        : '';
                       return (
                         <button
                           key={id}
                           type="button"
-                          className={`win ${liveClass} ${litClass} ${nightLitClass}`}
+                          className={`win ${liveClass} ${litClass} ${commitLitClass} ${safeAjarClass}`}
                           data-open={id}
                           onPointerMove={handleWindowMove}
                           onPointerLeave={handleWindowLeave}
@@ -417,6 +458,23 @@ export default function BuildingPrototype({
                           <span className="win-ico" aria-hidden="true">
                             <WindowIcon id={id} />
                           </span>
+                          {isSafeAjar && darkMode && (
+                            <span className="win-ajar-sill" aria-hidden="true">
+                              <svg
+                                className="win-rope"
+                                viewBox="0 0 14 34"
+                                fill="none"
+                              >
+                                <path
+                                  d="M7 2v26M5 9l4 2M5 17l4 2M5 25l4 2"
+                                  stroke="currentColor"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                />
+                                <circle cx="7" cy="30" r="2.2" fill="currentColor" />
+                              </svg>
+                            </span>
+                          )}
                           <b>{title}</b>
                           <small>{darkMode ? (ATTACK_SUBTITLES[id] || subtitle) : subtitle}</small>
                         </button>
@@ -446,7 +504,6 @@ export default function BuildingPrototype({
               </button>
               <div className="ground">
                 <div className="door-wrap">
-                  <span className="door-glow" aria-hidden="true" />
                   <button
                     type="button"
                     className="door"
@@ -454,6 +511,11 @@ export default function BuildingPrototype({
                     onClick={onOpenRoom}
                     aria-label="Knock on the door"
                   >
+                    <svg className="door-lamp" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+                      <line x1="12" y1="0" x2="12" y2="9" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M6 15h12l-2-6H8l-2 6z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                      <circle className="door-lamp-bulb" cx="12" cy="17" r="2.2" />
+                    </svg>
                     <span />
                   </button>
                 </div>

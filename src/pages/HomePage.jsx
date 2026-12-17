@@ -17,7 +17,10 @@ import Header from '../components/Header';
 import Hero from '../components/Hero';
 import BuildingPrototype from '../components/BuildingPrototype';
 import SkillsRadar from '../components/SkillsRadar';
-import TraceRoute from '../components/TraceRoute';
+import AegisTunnelSection from '../components/scenes/AegisTunnelSection';
+import CaseFileSection from '../components/scenes/CaseFileSection';
+import PhishPondSection from '../components/scenes/PhishPondSection';
+import ChapterMap from '../components/ChapterMap';
 import IdBadge from '../components/IdBadge';
 import Footer from '../components/Footer';
 import RoomModal from '../components/RoomModal';
@@ -35,6 +38,7 @@ export default function HomePage() {
   const savedYRef = useRef(0);
   const fromElRef = useRef(null);
   const fromIdRef = useRef(null);
+  const openedByKeyboardRef = useRef(false);
   const transBusyRef = useRef(false);
   const [pageRevealReady, setPageRevealReady] = useState(true);
 
@@ -181,6 +185,7 @@ export default function HomePage() {
 
     fromElRef.current = originEl || null;
     fromIdRef.current = id;
+    openedByKeyboardRef.current = Boolean(clickEvent && clickEvent.detail === 0);
 
     let rect = originEl?.getBoundingClientRect?.() || null;
     if (!rect || rect.width <= 0 || rect.height <= 0) {
@@ -332,7 +337,11 @@ export default function HomePage() {
         onDone: () => {
           window.scrollTo(0, targetY);
           scrollTo(targetY, { immediate: true, force: true });
-          focusTarget?.focus({ preventScroll: true });
+          if (openedByKeyboardRef.current) {
+            focusTarget?.focus({ preventScroll: true });
+          } else if (document.activeElement && document.activeElement !== document.body) {
+            document.activeElement.blur?.();
+          }
           setPageRevealReady(true);
         }
       });
@@ -509,6 +518,7 @@ export default function HomePage() {
 
       {/* 2. Main Page Container */}
       <div id="home" inert={openProjectId || isRoomOpen ? true : undefined}>
+        <ChapterMap onScrollTo={(targetId) => scrollTo('#' + targetId, { duration: 1.35 })} />
         <div className="wrap">
           {/* Header */}
           <Header
@@ -535,10 +545,18 @@ export default function HomePage() {
 
           {/* Skills Radar (The Arsenal) */}
           <SkillsRadar onOpenProject={handleOpenWindow} />
+        </div>
 
-          {/* Trace Route (Journey) */}
-          <TraceRoute onOpenHop={handleOpenWindow} />
+        {/* AegisAgent Nine-Gate Tunnel */}
+        <AegisTunnelSection />
 
+        {/* Case File (Journey) */}
+        <CaseFileSection />
+
+        {/* PhishSim Pond */}
+        <PhishPondSection onOpenProject={handleOpenWindow} />
+
+        <div className="wrap">
           {/* 3D ID Badge (Who I Am) */}
           <IdBadge />
 

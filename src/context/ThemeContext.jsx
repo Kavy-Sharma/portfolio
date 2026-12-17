@@ -76,6 +76,9 @@ export function ThemeProvider({ children }) {
         return;
       }
       if (e.key === 't' || e.key === 'T') {
+        if (document.activeElement && document.activeElement !== document.body) {
+          document.activeElement.blur?.();
+        }
         setMode(isDark ? 'light' : 'dark');
       }
     };

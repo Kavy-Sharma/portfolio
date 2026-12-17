@@ -12,8 +12,8 @@ export function ScrollProvider({ children }) {
     if (calm) return;
 
     const lenis = new Lenis({
-      lerp: 0.11,
-      wheelMultiplier: 1.1,
+      lerp: 0.075,
+      wheelMultiplier: 0.95,
       smoothWheel: true,
     });
 

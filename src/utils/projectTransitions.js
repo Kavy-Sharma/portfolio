@@ -84,7 +84,7 @@ function easeProgress(t) {
 }
 
 function buildSyncedKeyframes(fromRect, toRect, vw, vh, { isEnter }) {
-  const STEPS = 20;
+  const STEPS = 48;
   const contentFrames = [];
   const borderFrames = [];
 
@@ -163,7 +163,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   const fullRect = { left: 0, top: 0, width: vw, height: vh };
   const { contentFrames, borderFrames } = buildSyncedKeyframes(rect, fullRect, vw, vh, { isEnter: true });
 
-  // Snapshot outgoing page in case onSwap() unmounts it (e.g. / -> /notes, /notes -> /notes/:slug)
+  // Snapshot outgoing page (strip heavy canvases) so the building stays visible behind the growing window
   const prevRoot =
     document.querySelector('.note-detail-wrap') ||
     document.querySelector('.notes-page-wrap') ||
@@ -173,6 +173,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     const prevScroll = window.scrollY;
     backdropClone = prevRoot.cloneNode(true);
     backdropClone.removeAttribute('id');
+    backdropClone.querySelectorAll('canvas').forEach((c) => c.remove());
     backdropClone.className = 'layer grow-clone';
     backdropClone.setAttribute('aria-hidden', 'true');
     backdropClone.style.position = 'fixed';
@@ -245,8 +246,8 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   targetEl.style.opacity = '0';
   hideStyle.remove();
 
-  // Wait 2 frames so React/browser finishes layout before starting the GPU spread
-  await nextFrames(2);
+  // Wait 1 frame so React/browser finishes layout before starting the GPU spread
+  await nextFrames(1);
   onRevealReady?.();
 
   const borderEl = makeGrowBorder(rect);
@@ -323,6 +324,7 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone, getSource
 
   try {
     onSwap();
+    await nextFrames(1);
 
     let rect = getTargetRect?.();
     for (let i = 0; i < 6 && (!rect || rect.width <= 0 || rect.height <= 0); i++) {
@@ -330,27 +332,32 @@ export async function runWindowShrink({ onSwap, getTargetRect, onDone, getSource
       rect = getTargetRect?.();
     }
 
-    const fullClip = 'inset(0px 0px 0px 0px round 0px)';
-    const fullTransform = 'translate3d(0px, 0px, 0) scale(1)';
+    // If origin element is missing or scrolled off-screen, shrink into a centered window box
+    // so closing always has a smooth, visible transition.
+    const isOffscreen =
+      !rect ||
+      rect.width <= 0 ||
+      rect.height <= 0 ||
+      rect.bottom <= 0 ||
+      rect.top >= vh ||
+      rect.right <= 0 ||
+      rect.left >= vw;
 
-    if (rect && rect.width > 0 && rect.height > 0) {
-      const fullRect = { left: 0, top: 0, width: vw, height: vh };
-      const duration = 1100;
-      const { contentFrames, borderFrames } = buildSyncedKeyframes(fullRect, rect, vw, vh, { isEnter: false });
+    const targetRect = isOffscreen
+      ? { left: vw * 0.5 - 120, top: vh * 0.5 - 80, width: 240, height: 160 }
+      : rect;
 
-      const contentAnim = cloneEl.animate(contentFrames, { duration, easing: 'linear', fill: 'forwards' });
-      const borderAnim = borderEl.animate(borderFrames, { duration, easing: 'linear', fill: 'forwards' });
+    const fullRect = { left: 0, top: 0, width: vw, height: vh };
+    const duration = 1100;
+    const { contentFrames, borderFrames } = buildSyncedKeyframes(fullRect, targetRect, vw, vh, { isEnter: false });
 
-      await Promise.all([
-        contentAnim.finished.catch(() => {}),
-        borderAnim.finished.catch(() => {})
-      ]);
-    } else {
-      await Promise.all([
-        cloneEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}),
-        borderEl.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {})
-      ]);
-    }
+    const contentAnim = cloneEl.animate(contentFrames, { duration, easing: 'linear', fill: 'forwards' });
+    const borderAnim = borderEl.animate(borderFrames, { duration, easing: 'linear', fill: 'forwards' });
+
+    await Promise.all([
+      contentAnim.finished.catch(() => {}),
+      borderAnim.finished.catch(() => {})
+    ]);
   } finally {
     cloneEl.remove();
     borderEl.remove();

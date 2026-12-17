@@ -28,6 +28,7 @@ export default function NotesPage() {
   const { isDark, setMode } = useTheme();
   const [selectedCat, setSelectedCat] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [hoveredNote, setHoveredNote] = useState(null);
   const pageRef = useRef(null);
   const previousActiveElement = useRef(null);
   const busyRef = useRef(false);
@@ -114,7 +115,9 @@ export default function NotesPage() {
           return r.width > 0 && r.height > 0 ? r : null;
         },
         onDone: () => {
-          focusTarget?.focus({ preventScroll: true });
+          if (document.activeElement && document.activeElement !== document.body) {
+            document.activeElement.blur?.();
+          }
         }
       });
     } finally {
@@ -212,6 +215,7 @@ export default function NotesPage() {
                 <button
                   key={cat}
                   type="button"
+                  role="tab"
                   className={`chip-btn ${selectedCat === cat ? 'on' : ''}`}
                   onClick={() => setSelectedCat(cat)}
                   aria-selected={selectedCat === cat}
@@ -277,6 +281,25 @@ export default function NotesPage() {
             </div>
           )}
 
+          {/* Quick TL;DR Preview Bar */}
+          <div className="vt-preview-bar" aria-live="polite">
+            {hoveredNote ? (
+              <>
+                <span className="vt-prev-badge mono" style={{ '--c': hoveredNote.color }}>
+                  {hoveredNote.number} &middot; {hoveredNote.symbol}
+                </span>
+                <strong className="vt-prev-title">{hoveredNote.title}:</strong>
+                <span className="vt-prev-tldr">
+                  {hoveredNote.tldr || `${hoveredNote.category} field note (${hoveredNote.readTime} min read)`}
+                </span>
+              </>
+            ) : (
+              <span className="vt-prev-hint mono">
+                Hover or focus any tile to preview its TL;DR before opening.
+              </span>
+            )}
+          </div>
+
           {/* Periodic Table Grid */}
           <div className="grid-vt sr-sec" role="region" aria-label="Vulnerability tiles grid">
             {allNotes.map((note) => {
@@ -298,6 +321,9 @@ export default function NotesPage() {
                   className={`el ${isVisible ? '' : 'off'}`}
                   style={{ '--c': note.color }}
                   onClick={(e) => handleSelectNote(note.slug, e)}
+                  onMouseEnter={() => setHoveredNote(note)}
+                  onMouseLeave={() => setHoveredNote(null)}
+                  onFocus={() => setHoveredNote(note)}
                   aria-label={`${note.number} ${note.category}: ${note.title}`}
                   tabIndex={isVisible ? 0 : -1}
                 >
