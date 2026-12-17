@@ -1,0 +1,59 @@
+{
+  "gates": [
+    {
+      "name": "Detection",
+      "summary": "Rules look for known attack patterns first.",
+      "detail": "Alone, the rules catch only 11 of 60 bypass tries. That is why there are more gates."
+    },
+    {
+      "name": "Intent lock",
+      "summary": "Fixes what the request is for, so it cannot be swapped halfway.",
+      "detail": "Stops a later trick from changing the goal."
+    },
+    {
+      "name": "LLM",
+      "summary": "A language model reads the request and decides if it makes sense.",
+      "detail": "Understands meaning, not just keywords."
+    },
+    {
+      "name": "RBAC + intent check",
+      "summary": "Checks who is asking and whether they are allowed to do this.",
+      "detail": "A guest cannot open the door."
+    },
+    {
+      "name": "Parameter guard",
+      "summary": "Checks the details: which device, which value, how long.",
+      "detail": "Right action, wrong detail, still blocked."
+    },
+    {
+      "name": "Rate limit",
+      "summary": "Slows down floods of repeated requests.",
+      "detail": "No brute force at speed."
+    },
+    {
+      "name": "Approval",
+      "summary": "Risky actions wait for a human to say yes.",
+      "detail": "The agent cannot approve itself."
+    },
+    {
+      "name": "Device bridge",
+      "summary": "Only approved commands reach the real ESP32 board.",
+      "detail": "The last step before the real world."
+    },
+    {
+      "name": "Output scan",
+      "summary": "The reply is scanned before it leaves.",
+      "detail": "Nothing secret goes out in the answer."
+    }
+  ],
+  "stats": {
+    "bypassBlocked": "59/60",
+    "attacksReachedHardware": "0/110"
+  },
+  "auditNote": "The line under the tunnel is the SHA-256 audit log. Tamper-evident, not tamper-proof.",
+  "board": {
+    "photo": "/a/board-ok.webp",
+    "alt": "The real ESP32 board with green, yellow, and red LEDs and a buzzer",
+    "caption": "The real board. Green, yellow, red LEDs and a buzzer."
+  }
+}
