@@ -98,6 +98,18 @@ export default function CommandPalette() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    if (q.startsWith('>')) {
+      return [
+        {
+          id: 'act-terminal',
+          group: 'Terminal',
+          title: 'Open Portfolio Terminal (>_) ',
+          sub: 'Interactive shell · Ctrl+`',
+          keywords: 'terminal shell',
+          run: () => window.dispatchEvent(new CustomEvent('open-portfolio-terminal'))
+        }
+      ];
+    }
     if (!q) return items.slice(0, 14);
     return items
       .filter(
@@ -179,6 +191,7 @@ export default function CommandPalette() {
   return (
     <div
       className="cmdk-backdrop"
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label="Quick navigation command palette"
@@ -204,7 +217,7 @@ export default function CommandPalette() {
           </button>
         </div>
 
-        <div className="cmdk-list" role="listbox">
+        <div className="cmdk-list" role="listbox" data-lenis-prevent>
           {filtered.length === 0 ? (
             <div className="cmdk-empty">No matching projects, notes, or actions.</div>
           ) : (
