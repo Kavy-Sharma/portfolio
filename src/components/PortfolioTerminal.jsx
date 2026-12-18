@@ -121,7 +121,7 @@ function buildFileSystem(allNotes) {
       'aegisagent.md': [
         '# AegisAgent',
         'Nine gates between a prompt and a real door.',
-        `${site.aegis.pipelineCases} pipeline cases, ${site.aegis.tests} tests. ${aegisData.stats.attacksReachedHardware} of 110 attack prompts reached the door.`,
+        `${site.aegis.pipelineCases} pipeline cases, ${site.aegis.tests} tests. ${aegisData.stats.attacksReachedHardware} attack prompts reached the door.`,
         'ESP32 with green, yellow and red LEDs and a buzzer.',
         aegisData.auditNote || 'Audit log is SHA-256 chained: tamper-evident, not tamper-proof.'
       ].join('\n'),
@@ -661,20 +661,20 @@ export default function PortfolioTerminal() {
           const target = arg.trim() || 'portfolio.local';
           const items = [
             { kind: 'dim', text: `Starting surface scan on ${target} ...` },
-            { kind: 'badge', badge: '443/tcp open', tone: 'ok', text: 'SafeLine HTTPS proxy (in progress · block tests pending)' },
-            { kind: 'badge', badge: '1883/tcp guard', tone: 'ok', text: 'AegisAgent MQTT bridge · 9-gate check + ESP32 hardware' },
-            { kind: 'badge', badge: '25/tcp locked', tone: 'warn', text: 'PhishSim SMTP · Sandbox Mode (0 real emails sent)' },
-            { kind: 'badge', badge: 'notes/28', tone: 'accent', text: `Vulnerability Table · ${site.portswigger.display} PortSwigger labs` }
+            { kind: 'badge-line', badge: '443/tcp open', tone: 'ok', text: 'SafeLine HTTPS proxy (in progress · block tests pending)' },
+            { kind: 'badge-line', badge: '1883/tcp guard', tone: 'ok', text: 'AegisAgent MQTT bridge · 9-gate check + ESP32 hardware' },
+            { kind: 'badge-line', badge: '25/tcp locked', tone: 'warn', text: 'PhishSim SMTP · Sandbox Mode (0 real emails sent)' },
+            { kind: 'badge-line', badge: 'notes/28', tone: 'accent', text: `Vulnerability Table · ${site.portswigger.display} PortSwigger labs` }
           ];
           return { textOut: items.map((i) => i.text).join('\n'), items };
         }
 
         case 'projects': {
           const items = [
-            { kind: 'badge', badge: 'sandbox', tone: 'ok', text: 'PhishSim AI · 6 stages · 37 automated tests' },
-            { kind: 'badge', badge: 'verified', tone: 'ok', text: `AegisAgent · 9 gates · ${site.aegis.tests} tests · 0/110 reached hardware` },
-            { kind: 'badge', badge: 'honest metric', tone: 'accent', text: 'SentinelFlow · 100% scenario · 0.43% window recall' },
-            { kind: 'badge', badge: 'in progress', tone: 'warn', text: 'SafeLine WAF lab · HTTPS proxy verified, attack tests pending' },
+            { kind: 'badge-line', badge: 'sandbox', tone: 'ok', text: 'PhishSim AI · 6 stages · 37 automated tests' },
+            { kind: 'badge-line', badge: 'verified', tone: 'ok', text: `AegisAgent · 9 gates · ${site.aegis.tests} tests · ${aegisData.stats.attacksReachedHardware} reached hardware` },
+            { kind: 'badge-line', badge: 'honest metric', tone: 'accent', text: 'SentinelFlow · 100% scenario · 0.43% window recall' },
+            { kind: 'badge-line', badge: 'in progress', tone: 'warn', text: 'SafeLine WAF lab · HTTPS proxy verified, attack tests pending' },
             { kind: 'dim', text: 'tip: click any file in ls projects/ or run window aegis' }
           ];
           return { textOut: items.map((i) => i.text).join('\n'), items };
@@ -685,11 +685,11 @@ export default function PortfolioTerminal() {
           const { rank } = getThmStats();
           const items = [
             { kind: 'dim', text: '[*] auditing portfolio posture against ground-truth json...' },
-            { kind: 'badge', badge: 'pass', tone: 'ok', text: `AegisAgent: ${aegisData.stats.attacksReachedHardware}/110 attack prompts reached hardware (${site.aegis.tests} tests)` },
-            { kind: 'badge', badge: 'sandbox', tone: 'ok', text: 'PhishSim public demo: 0 live emails sent (locked SMTP gate)' },
-            { kind: 'badge', badge: 'in progress', tone: 'warn', text: 'SafeLine WAF: HTTPS reverse proxy verified; block tests pending' },
-            { kind: 'badge', badge: 'disclosed', tone: 'accent', text: 'SentinelFlow: 100% scenario / 0.43% window recall shown openly' },
-            { kind: 'badge', badge: 'redacted', tone: 'ok', text: `Contact: phone omitted · TryHackMe Top ${rank}% · ${site.portswigger.display} labs` }
+            { kind: 'badge-line', badge: 'pass', tone: 'ok', text: `AegisAgent: ${aegisData.stats.attacksReachedHardware} attack prompts reached hardware (${site.aegis.tests} tests)` },
+            { kind: 'badge-line', badge: 'sandbox', tone: 'ok', text: 'PhishSim public demo: 0 live emails sent (locked SMTP gate)' },
+            { kind: 'badge-line', badge: 'in progress', tone: 'warn', text: 'SafeLine WAF: HTTPS reverse proxy verified; block tests pending' },
+            { kind: 'badge-line', badge: 'disclosed', tone: 'accent', text: 'SentinelFlow: 100% scenario / 0.43% window recall shown openly' },
+            { kind: 'badge-line', badge: 'redacted', tone: 'ok', text: `Contact: phone omitted · TryHackMe Top ${rank}% · ${site.portswigger.display} labs` }
           ];
           return { textOut: items.map((i) => i.text).join('\n'), items };
         }
@@ -711,7 +711,7 @@ export default function PortfolioTerminal() {
               verdict: res.verdict
             },
             {
-              kind: 'badge',
+              kind: 'badge-line',
               badge: res.verdict,
               tone: res.verdict === 'blocked' ? 'err' : 'warn',
               text: `gate: ${res.gate} · ${res.led}`
@@ -1197,7 +1197,7 @@ export default function PortfolioTerminal() {
           }}
         >
           {lines.map((line) => (
-            <div key={line.id} className={`term-line ${line.kind || 'text'}`}>
+            <div key={line.id} className={`term-line term-kind-${line.kind || 'text'}`}>
               {line.kind === 'cmd' ? (
                 <>
                   <span className="term-ps1">{line.prompt}$</span> {line.text}
@@ -1251,10 +1251,10 @@ export default function PortfolioTerminal() {
                     );
                   })}
                 </div>
-              ) : line.kind === 'badge' ? (
+              ) : line.kind === 'badge-line' ? (
                 <div className="term-badge-row">
                   <span className={`term-badge ${line.tone || 'ok'}`}>{line.badge}</span>
-                  <span>{line.text}</span>
+                  <span className="term-badge-text">{line.text}</span>
                 </div>
               ) : line.kind === 'note-hit' ? (
                 <button

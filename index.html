@@ -8,7 +8,7 @@
     <meta name="author" content="Kavy Sharma" />
     <link rel="canonical" href="https://kavysharma-portfolio.vercel.app/" />
     <meta name="theme-color" content="#E8F0EE" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#160F1E" media="(prefers-color-scheme: dark)" />
     
     <!-- OpenGraph / Social Preview -->
     <meta property="og:type" content="website" />
@@ -68,7 +68,7 @@
     }
     </script>
 
-    <!-- Prevent theme flash -->
+    <!-- Prevent theme & dark flash before CSS loads -->
     <script>
       (function() {
         try {
@@ -78,6 +78,14 @@
         } catch (e) {}
       })();
     </script>
+    <style>
+      html, body { margin: 0; background: #E8F0EE; color: #0C2A33; }
+      html[data-theme="dark"], html[data-theme="attack"],
+      html[data-theme="dark"] body, html[data-theme="attack"] body {
+        background: #160F1E;
+        color: #F1E9F2;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
