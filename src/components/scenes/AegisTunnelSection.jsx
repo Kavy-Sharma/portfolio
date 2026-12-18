@@ -399,7 +399,7 @@ export default function AegisTunnelSection() {
       }
       rafId = requestAnimationFrame(frame);
       const sd = getStageProgress(wrap);
-      if (!sd.vis) return;
+      if (!sd.vis || wrap.closest('[inert]')) return;
 
       const dt = Math.min(clock.getDelta(), 0.05);
       t += dt;

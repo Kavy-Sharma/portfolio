@@ -505,22 +505,29 @@ export default function CaseFileSection() {
         rafId = 0;
         return;
       }
-      rafId = requestAnimationFrame(tick);
 
       const r = wrap.getBoundingClientRect();
       const vh = window.innerHeight - TOP_OFFSET;
-      if (!(r.bottom > 0 && r.top < window.innerHeight)) return;
+      if (!(r.bottom > 0 && r.top < window.innerHeight)) {
+        rafId = 0;
+        return;
+      }
       const vw = stage.clientWidth;
       if (vw !== lastVw) {
         lastVw = vw;
         layout();
       }
-      if (!totalLen || !pinLengths.length) return;
+      if (!totalLen || !pinLengths.length) {
+        rafId = 0;
+        return;
+      }
 
       const span = Math.max(1, wrap.offsetHeight - vh);
       const p = clamp((TOP_OFFSET - r.top) / span, 0, 1);
       const tgt = clamp((p - 0.03) / 0.94, 0, 1);
-      pS += (tgt - pS) * 0.14;
+      const diff = tgt - pS;
+      pS = Math.abs(diff) < 0.0004 ? tgt : pS + diff * 0.18;
+
       if (Math.abs(tgt - lastProg) > 0.004) {
         lastProg = tgt;
         updateScrollRail(railRefs.current, tgt);
@@ -533,7 +540,6 @@ export default function CaseFileSection() {
       pack.setAttribute('cy', String(q.y));
       pulse.setAttribute('cx', String(q.x));
       pulse.setAttribute('cy', String(q.y));
-      pulse.setAttribute('r', String(14 + 3 * Math.sin(performance.now() / 260)));
 
       const tx = clamp(-(q.x - vw * 0.42), -(bw - vw), 0);
       board.style.transform = `translate3d(${tx}px, 0, 0)`;
@@ -556,6 +562,13 @@ export default function CaseFileSection() {
           el.classList.toggle('cur', j === bi);
           el.classList.toggle('past', j < bi);
         });
+      }
+
+      // Idle sleep once eased position settles
+      if (Math.abs(tgt - pS) >= 0.0004) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
       }
     }
 
@@ -587,11 +600,16 @@ export default function CaseFileSection() {
 
     const onResize = () => {
       lastVw = 0;
+      startLoop();
+    };
+    const onScroll = () => {
+      if (isVisible) startLoop();
     };
     const onVis = () => {
       if (!document.hidden && isVisible) startLoop();
     };
     window.addEventListener('resize', onResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVis);
 
     startLoop();
@@ -601,6 +619,7 @@ export default function CaseFileSection() {
       if (rafId) cancelAnimationFrame(rafId);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVis);
     };
   }, [reducedMotion]);

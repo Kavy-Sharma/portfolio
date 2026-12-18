@@ -84,7 +84,7 @@ function easeProgress(t) {
 }
 
 function buildSyncedKeyframes(fromRect, toRect, vw, vh, { isEnter }) {
-  const STEPS = 48;
+  const STEPS = 32;
   const contentFrames = [];
   const borderFrames = [];
 
@@ -173,7 +173,7 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
     const prevScroll = window.scrollY;
     backdropClone = prevRoot.cloneNode(true);
     backdropClone.removeAttribute('id');
-    backdropClone.querySelectorAll('canvas').forEach((c) => c.remove());
+    backdropClone.querySelectorAll('canvas, .aegis-pin, .case, .pond-pin, .aegis-static, .case-static, .pond-static').forEach((c) => c.remove());
     backdropClone.className = 'layer grow-clone';
     backdropClone.setAttribute('aria-hidden', 'true');
     backdropClone.style.position = 'fixed';
@@ -246,8 +246,8 @@ export async function runWindowGrow({ rect, onSwap, onRevealReady, preload, getT
   targetEl.style.opacity = '0';
   hideStyle.remove();
 
-  // Wait 1 frame so React/browser finishes layout before starting the GPU spread
-  await nextFrames(1);
+  // Wait 2 frames so React/browser finishes layout before starting the GPU spread
+  await nextFrames(2);
   onRevealReady?.();
 
   const borderEl = makeGrowBorder(rect);

@@ -13,7 +13,7 @@ export function createSceneEngine(canvas, stage, fogDensity = 0.017) {
     powerPreference: 'high-performance'
   });
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.2);
   renderer.setPixelRatio(dpr);
 
   const scene = new THREE.Scene();
@@ -26,9 +26,6 @@ export function createSceneEngine(canvas, stage, fogDensity = 0.017) {
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter
   });
-  if (renderer.capabilities.isWebGL2) {
-    rt.samples = 2;
-  }
 
   const post = new THREE.Scene();
   const pcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

@@ -923,7 +923,7 @@ export default function PhishPondSection({ onOpenProject }) {
 
       const r = wrap.getBoundingClientRect();
       const sh = window.innerHeight - TOP_OFFSET;
-      if (!(r.bottom > 0 && r.top < window.innerHeight)) return;
+      if (!(r.bottom > 0 && r.top < window.innerHeight) || wrap.closest('[inert]')) return;
       if (!W || W !== stage.clientWidth || H !== stage.clientHeight) resize();
 
       const now = performance.now();
